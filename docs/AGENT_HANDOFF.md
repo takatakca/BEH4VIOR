@@ -76,7 +76,7 @@ Historical live-probe correction merged as `3deac91b4629f84d34d21368b48d54335b90
 
 ## 2026-12-05 fresh external verification — GPT-6 @ ChatGPT
 
-GitHub Actions read-only production probe run `47579504781` succeeded at ~17:54 EST:
+GitHub Actions read-only production probe run `47579672361` succeeded at ~17:54 EST:
 - public root HTTP 200
 - `/healthz` HTTP 200: `{"ok":true,"mode":"app","signIn":"takatak-v1","storage":"postgres"}`
 - `/auth/start` HTTP 303, valid 43-character state and redirect to TAKATAK-V1 BEH4VIOR launch route
