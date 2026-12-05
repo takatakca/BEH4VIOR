@@ -10,15 +10,17 @@ One Node 22 container (`Dockerfile`, port 3000, health at `/healthz`) and one Po
 
 ## Order of work
 
-1. **Merge and deploy the V1 side first** (takatak-v1 PR #285: launch and exchange routes, dashboard entry). Follow V1's release rules and the owner's release switch.
-2. **Generate one service token** (long random, 32+ characters). Set it in V1 as `TAKATAK_BEH4VIOR_SERVICE_TOKEN`.
-3. **V1 runtime variables:**
+**Important: this is the original bootstrap checklist. The public endpoint is already live as verified on 2026-12-05. Do not repeat provisioning steps or rotate secrets blindly. First locate and inspect the existing Coolify app and V1 configuration. Only change them if a concrete mismatch is found and an authorized operator approves the coordinated change.**
+
+1. **TAKATAK-V1 bridge:** PR #285 (launch and exchange routes, dashboard entry) is already merged. Do not re-merge it; verify the production route and current release only.
+2. **Service token:** verify the existing `TAKATAK_BEH4VIOR_SERVICE_TOKEN` is configured identically in V1 and BEH4VIOR. Do not generate a replacement unless rotating both sides together is explicitly approved.
+3. **V1 runtime variables to verify (not overwrite blindly):**
    - `TAKATAK_BEH4VIOR_URL=https://beh4vior.takatak.ca`
    - `BEH4VIOR_EXPERIENCE_CALLBACK_URL=https://beh4vior.takatak.ca/auth/callback`
    - `TAKATAK_BEH4VIOR_SERVICE_TOKEN=<the token>`
-4. **DNS:** `beh4vior.takatak.ca` → the Coolify server (same target as the other Coolify apps).
-5. **Coolify:** locate the existing BEH4VIOR application first. Only if no matching application exists, create exactly one from this repository, branch `main`, Dockerfile build, domain `https://beh4vior.takatak.ca` (TLS by Coolify), health check path `/healthz`. Do not create a duplicate app or a staging copy. Confirm whether the existing Postgres database is present before provisioning another; backups must be on.
-6. **BEH4VIOR runtime variables** (see `.env.example`):
+4. **DNS:** verify `beh4vior.takatak.ca` still points to the existing Coolify production ingress. Do not change DNS if the current record serves the live app.
+5. **Coolify:** locate and inspect the existing BEH4VIOR application from this repository, branch `main`, Dockerfile build, domain `https://beh4vior.takatak.ca`, health check path `/healthz`. Create an app only if the operator proves none exists. Do not create a duplicate app or staging copy. Confirm the existing Postgres database and backups; do not provision a second database if one already exists.
+6. **BEH4VIOR runtime variables to verify, not overwrite blindly** (see `.env.example`):
    - `NODE_ENV=production`
    - `BEH4VIOR_PUBLIC_ORIGIN=https://beh4vior.takatak.ca`
    - `TAKATAK_BEH4VIOR_LAUNCH_URL=https://takatak.ca/api/experiences/beh4vior/launch`
@@ -27,7 +29,7 @@ One Node 22 container (`Dockerfile`, port 3000, health at `/healthz`) and one Po
    - `BEH4VIOR_SESSION_SECRET=<a different random value, 32+ characters>`
    - `BEH4VIOR_PILOT_MASTER_IDS=<one or more permitted adult TAKATAK masterIdentityId values>` **required**; private Coolify environment value only; never put names, school or child's details in this value
    - `DATABASE_URL=<the internal Postgres URL from Coolify>`
-7. **Smoke test, in this order:**
+7. **Smoke test, in this order:** The unauthenticated public checks below already passed on 2026-12-05; the remaining checks require a real adult session and explicit owner approval:
    - `GET https://beh4vior.takatak.ca/healthz` answers `{"ok":true,"signIn":"takatak-v1","storage":"postgres"}`. A 503 names what is missing.
    - Signed out, the page shows "Sign in with TAKATAK" and `/api/state` answers 401.
    - Sign in with the owner's TAKATAK account: lands back on the tracker, "Signed in as …" shows.
