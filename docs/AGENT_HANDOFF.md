@@ -4,7 +4,7 @@
 
 Revalidated current main: `bd71b76f1e5248843e9fb28acd599c5551743d28`. PR #10 is merged; PR head CI run 44755277614 and main push CI run 46080624742 both succeeded. PR #11 remains a draft accessibility-only change; CI run 47577486878 succeeded, but it is not a deployment dependency and has not been merged.
 
-Inspected the exact production runbook, Dockerfile, `.env.example`, privacy task queue and `.github/workflows/tests.yml`. The only workflow is **tests-only** (npm test, syntax, Chromium print QA, offline export); there is no Coolify deployment workflow. The production runbook still says nothing is deployed. No available connected Coolify/DNS administration tool or production secret-store access exists in this session. The public HTTPS health endpoint could not be independently verified. Therefore the requested hostname is **not confirmed live**; do not claim deployment or enter real child data.
+Inspected the exact production runbook, Dockerfile, `.env.example`, privacy task queue and `.github/workflows/tests.yml`. The only workflow is **tests-only** (npm test, syntax, Chromium print QA, offline export); there is no Coolify deployment workflow. Historical monitoring records (read from the owner's Gmail) show `beh4vior.takatak.ca` root and `/healthz` HTTP 200 on 2026-11-20, and root HTTP 200 again on 2026-11-21. The older runbook claim that nothing had ever been deployed was stale and is being corrected. This session could not perform a fresh public HTTPS probe because its network resolver cannot resolve any external hosts; therefore current availability is **unknown**, not confirmed down. No Coolify/DNS admin connection or production secret-store access exists in this session, and the historical checks do not prove the deployed image SHA, current V1 sign-in, Postgres isolation, or privacy acceptance. Do not claim a complete launch or enter real child data.
 
 PR #9 remains merged (main a5209d67): explicit adult identity allowlist, fail-closed production readiness and 22 tests. Exact operator procedure remains `docs/PRODUCTION_LAUNCH_2026-11-18.md`. Next is not more application code: an authorized operator must provision/configure the existing Coolify app + private Postgres, DNS/TLS, V1 and BEH4VIOR service/session secrets, approved adult pilot allowlist, then complete the real two-adult SSO/isolation smoke test. Do not switch to Vercel or another hosting provider, create staging, or create a duplicate app.
 
@@ -61,3 +61,9 @@ No schedule and no autonomous agent was created by this work.
 ### PR #12 closure — 2026-12-05
 
 Documentation checkpoint PR #12 merged to main as `cc2d9fd93e91af2b5ee9718db1f5a2167f2a02f5`; its pull-request CI run `47578575742` passed. The post-merge push workflow was still running at the time of this note. No application runtime or infrastructure changes were made. The hosting blockers and next operator actions above are unchanged.
+
+
+## 2026-12-05 historical probe correction — GPT-6 @ ChatGPT
+
+Owner Gmail monitoring record on 2026-11-20 ~17:18 EST documented root HTTP 200, `/healthz` HTTP 200, and DNS A resolution to the existing production host; a separate 2026-11-21 ~17:22 EST sweep documented root HTTP 200 again. Do not repeat the earlier "nothing was ever deployed" conclusion. A local container DNS test was not a valid public outage test because the same resolver failed for github.com, google.com and takatak.ca. Current public status remains unknown from this session. Deployment next step is a fresh external probe plus V1 login/Postgres/two-account isolation, not blindly creating a second app. The existing Coolify-only, no-staging constraint is unchanged.
+

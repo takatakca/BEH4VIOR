@@ -1,6 +1,6 @@
 # BEH4VIOR production launch checklist — 2026-11-18
 
-Status: **blocked on existing Coolify production / DNS access, credentials and private consent approval. Not live or verified.** No staging environment.
+Status: **historical public reachability was verified on 2026-11-20 and 2026-11-21; current status and full authenticated launch are not reverified.** Existing Coolify production only; no staging environment. The 2026-11-20 record showed root HTTP 200 and `/healthz` HTTP 200; 2026-11-21 recorded root HTTP 200. These checks do not prove the current image, present availability, live V1 sign-in, database isolation, or privacy acceptance.
 
 ## Confirmed in GitHub
 - BEH4VIOR main contains the Node 22 server (Dockerfile, port 3000, `/healthz`, PostgreSQL adapter).
@@ -9,7 +9,7 @@ Status: **blocked on existing Coolify production / DNS access, credentials and p
 - The four-fold editor and optional 3-goal print sheet are browser-local; the authenticated tracker still uses five daily goals.
 
 ## Production operator actions — execute only with authorized access
-1. In **the existing production Coolify**, create/locate exactly one `BEH4VIOR` application from `takatakca/BEH4VIOR` branch `main`, Dockerfile build, container port 3000. Never start a duplicate or staging installation.
+1. In **the existing production Coolify**, locate the existing `BEH4VIOR` application from `takatakca/BEH4VIOR` branch `main`, Dockerfile build, container port 3000. Only if no matching app exists, create exactly one. Never start a duplicate or staging installation.
 2. Create a private PostgreSQL database with backups and restricted inbound access. Provide its internal connection URL as a secret to BEH4VIOR; avoid logging it.
 3. Add to the **BEH4VIOR app's production secret store**:
    - `NODE_ENV=production`

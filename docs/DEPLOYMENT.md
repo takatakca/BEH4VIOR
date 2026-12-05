@@ -2,7 +2,7 @@
 
 — signed: Claude (Fable 5.2) @ claude.ai chat · 2026-11-11 00:40 EST
 
-**Nothing is deployed.** The agent that wrote this has no access to DNS, Coolify or any secret. This is the runbook for the owner's developer. Target: `https://beh4vior.takatak.ca`, private test for the owner's own account first.
+**Historical public reachability was verified; current status is not rechecked.** Owner monitoring records show `https://beh4vior.takatak.ca/` returned HTTP 200 and `/healthz` returned HTTP 200 on 2026-11-20; the root URL returned HTTP 200 again on 2026-11-21. These are historical HTTP probes, not proof of today's availability, deployed commit, successful TAKATAK-V1 sign-in, or account isolation. The earlier statement that nothing had ever been deployed was stale. This remains the runbook for the owner's developer. Target: `https://beh4vior.takatak.ca`, private test for the owner's own account first.
 
 ## What runs
 
@@ -17,7 +17,7 @@ One Node 22 container (`Dockerfile`, port 3000, health at `/healthz`) and one Po
    - `BEH4VIOR_EXPERIENCE_CALLBACK_URL=https://beh4vior.takatak.ca/auth/callback`
    - `TAKATAK_BEH4VIOR_SERVICE_TOKEN=<the token>`
 4. **DNS:** `beh4vior.takatak.ca` → the Coolify server (same target as the other Coolify apps).
-5. **Coolify:** new application from this repository, branch `main`, Dockerfile build, domain `https://beh4vior.takatak.ca` (TLS by Coolify), health check path `/healthz`. Add a Postgres database in the same project, with backups on.
+5. **Coolify:** locate the existing BEH4VIOR application first. Only if no matching application exists, create exactly one from this repository, branch `main`, Dockerfile build, domain `https://beh4vior.takatak.ca` (TLS by Coolify), health check path `/healthz`. Do not create a duplicate app or a staging copy. Confirm whether the existing Postgres database is present before provisioning another; backups must be on.
 6. **BEH4VIOR runtime variables** (see `.env.example`):
    - `NODE_ENV=production`
    - `BEH4VIOR_PUBLIC_ORIGIN=https://beh4vior.takatak.ca`
@@ -54,3 +54,12 @@ One Node 22 container (`Dockerfile`, port 3000, health at `/healthz`) and one Po
 The only GitHub Actions workflow currently present is `.github/workflows/tests.yml`. It runs tests, JavaScript syntax checks, headless Chromium print checks and offline export; it does **not** deploy to Coolify. PR #9's production identity allowlist is merged. PR #10 is merged and CI is green; PR #11 is a separate draft accessibility change and is not a hosting dependency.
 
 No successful production deployment or live V1 handoff has been recorded. Do not treat a green GitHub test run as a live release. Deployment still requires an authorized operator to configure the existing Coolify application, Postgres, DNS/TLS and runtime secrets as described above and in `docs/PRODUCTION_LAUNCH_2026-11-18.md`. Keep real child records out until the owner-signed privacy gate is complete.
+
+
+## Historical reachability evidence — 2026-11-20 and 2026-11-21
+
+Owner monitoring records documented:
+- 2026-11-20 ~17:18 EST: `beh4vior.takatak.ca` root HTTP 200, `/healthz` HTTP 200, and DNS A resolution to the existing production host.
+- 2026-11-21 ~17:22 EST: `beh4vior.takatak.ca` root HTTP 200 in a separate site sweep.
+
+No current public probe was available during the 2026-12-05 ChatGPT session. The recorded checks do not identify the running image SHA and do not document a real V1 login, PostgreSQL account isolation, or privacy acceptance. The current status must be established by fresh external HTTPS probes and an authorized authenticated smoke test. Do not describe the endpoint as down based only on a local resolver failure, and do not describe it as fully launched based only on a historical HTTP 200.
