@@ -1,6 +1,6 @@
 # BEH4VIOR production launch checklist — 2026-11-18
 
-Status: **historical public reachability was verified on 2026-11-20 and 2026-11-21; current status and full authenticated launch are not reverified.** Existing Coolify production only; no staging environment. The 2026-11-20 record showed root HTTP 200 and `/healthz` HTTP 200; 2026-11-21 recorded root HTTP 200. These checks do not prove the current image, present availability, live V1 sign-in, database isolation, or privacy acceptance.
+Status: **public application freshly verified on 2026-12-05; full authenticated launch and privacy acceptance remain pending.** Existing Coolify production only; no staging environment. A GitHub-hosted probe verified root 200, `/healthz` 200 (`ok=true`, `signIn=takatak-v1`, `storage=postgres`), `/auth/start` 303, V1 launch route 307 to `/login`, and unauthenticated `/api/state` 401. A real adult login and two-account live isolation are still unverified.
 
 ## Confirmed in GitHub
 - BEH4VIOR main contains the Node 22 server (Dockerfile, port 3000, `/healthz`, PostgreSQL adapter).
