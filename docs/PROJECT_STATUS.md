@@ -36,10 +36,16 @@ Last updated 2026-11-14. — signed: GPT-6 @ ChatGPT · 2026-11-14 (preserving o
 - **Dockerfile and runbook** (`docs/DEPLOYMENT.md`) for `beh4vior.takatak.ca`.
 - The owner also has a private page on claude.ai with his own family's first sheets. That data is not in this repository.
 
-## Public endpoint status — corrected 2026-12-05
+## Public endpoint status — verified 2026-12-05
 
-Historical owner monitoring records show `beh4vior.takatak.ca` returned HTTP 200 at the root and `/healthz` on 2026-11-20, and the root returned HTTP 200 again on 2026-11-21. Therefore the older statement that nothing had ever been deployed is stale. The exact running image SHA and present-day availability are not established by those records. They also do not prove a successful real TAKATAK-V1 sign-in, PostgreSQL two-account isolation, or privacy acceptance. Obtain a fresh external health check and authenticated two-adult smoke test before calling the service fully launched. No real child records before the owner-signed privacy gate.
+A fresh GitHub-hosted, read-only production probe on 2026-12-05 ~17:54 EST verified:
+- Root page: HTTP 200.
+- `/healthz`: HTTP 200 with `ok=true`, `mode=app`, `signIn=takatak-v1`, `storage=postgres`.
+- `/auth/start`: HTTP 303 to the TAKATAK-V1 BEH4VIOR launch route with a valid state.
+- Following that V1 route while unauthenticated: HTTP 307 to TAKATAK `/login`.
+- Unauthenticated `/api/state`: HTTP 401.
 
+The public app and its health-reported V1/Postgres configuration are live and responding. A credentialed adult sign-in, two-account live isolation, export/delete verification, and owner privacy acceptance remain unverified. The earlier blanket "nothing had ever been deployed" statement is stale. No real child records before the owner-signed privacy gate.
 ## Verified (2026-11-11, in the build sandbox)
 
 - `npm test`: 5 tests pass. Sign-in through a stand-in V1 exchange, save and read back, isolation between two accounts, rejected state / reused code / wrong product / cross-site write, production refusing to run half-configured.
