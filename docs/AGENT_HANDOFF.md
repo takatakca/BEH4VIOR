@@ -67,3 +67,8 @@ Documentation checkpoint PR #12 merged to main as `cc2d9fd93e91af2b5ee9718db1f5a
 
 Owner Gmail monitoring record on 2026-11-20 ~17:18 EST documented root HTTP 200, `/healthz` HTTP 200, and DNS A resolution to the existing production host; a separate 2026-11-21 ~17:22 EST sweep documented root HTTP 200 again. Do not repeat the earlier "nothing was ever deployed" conclusion. A local container DNS test was not a valid public outage test because the same resolver failed for github.com, google.com and takatak.ca. Current public status remains unknown from this session. Deployment next step is a fresh external probe plus V1 login/Postgres/two-account isolation, not blindly creating a second app. The existing Coolify-only, no-staging constraint is unchanged.
 
+
+
+## PR #13 closure — 2026-12-05
+
+Historical live-probe correction merged as `3deac91b4629f84d34d21368b48d54335b90b330`; pull-request CI run `47579129827` passed. Documentation now distinguishes historical HTTP 200 checks (2026-11-20 root + `/healthz`; 2026-11-21 root) from current availability and complete V1/Postgres verification. Coolify instructions locate an existing app before creating any, with no duplicates or staging. No runtime or infrastructure changes.
