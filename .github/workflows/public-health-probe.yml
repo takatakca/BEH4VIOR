@@ -48,8 +48,14 @@ jobs:
           assert location.startswith("https://takatak.ca/api/experiences/beh4vior/launch?state="), f"unexpected V1 redirect: {location}"
           state = location.rsplit("state=", 1)[1]
           assert re.fullmatch(r"[A-Za-z0-9_-]{43}", state), "V1 launch state is invalid"
+          Path("/tmp/beh4vior-v1-launch.url").write_text(location)
           print("PASS: health reports TAKATAK-V1 and PostgreSQL ready; V1 launch redirect and state format are valid.")
           PY
+
+          v1_status="$(curl --silent --show-error --max-time 20 --dump-header /tmp/beh4vior-v1.headers --output /dev/null --write-out '%{http_code}' "$(cat /tmp/beh4vior-v1-launch.url)" || true)"
+          echo "TAKATAK-V1 launch route HTTP: ${v1_status:-000}"
+          test "${v1_status:-000}" = "307"
+          grep -iq '^location: https://takatak.ca/login' /tmp/beh4vior-v1.headers
 
           state_status="$(curl --silent --show-error --max-time 20 --output /tmp/beh4vior-state.json --write-out '%{http_code}' https://beh4vior.takatak.ca/api/state || true)"
           echo "BEH4VIOR unauthenticated /api/state HTTP: ${state_status:-000}"
