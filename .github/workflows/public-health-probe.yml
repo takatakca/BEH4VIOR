@@ -1,0 +1,41 @@
+name: BEH4VIOR public production probe
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/public-health-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Probe public BEH4VIOR endpoint (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public root and production health
+        shell: bash
+        run: |
+          set -euo pipefail
+          root_status="$(curl --silent --show-error --location --max-time 20 --output /tmp/beh4vior-root.html --write-out '%{http_code}' https://beh4vior.takatak.ca/ || true)"
+          echo "BEH4VIOR root HTTP: ${root_status:-000}"
+          test "${root_status:-000}" = "200"
+          test -s /tmp/beh4vior-root.html
+
+          health_status="$(curl --silent --show-error --location --max-time 20 --output /tmp/beh4vior-health.json --write-out '%{http_code}' https://beh4vior.takatak.ca/healthz || true)"
+          echo "BEH4VIOR /healthz HTTP: ${health_status:-000}"
+          test "${health_status:-000}" = "200"
+          cat /tmp/beh4vior-health.json
+
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("/tmp/beh4vior-health.json").read_text())
+          assert data.get("ok") is True, f"health not ready: {data}"
+          assert data.get("signIn") == "takatak-v1", f"unexpected sign-in mode: {data}"
+          assert data.get("storage") == "postgres", f"unexpected storage: {data}"
+          print("PASS: public endpoint, TAKATAK-V1 sign-in mode, and PostgreSQL health are reported ready.")
+          PY
