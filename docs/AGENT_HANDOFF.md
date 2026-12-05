@@ -1,3 +1,11 @@
+## 2026-12-05 keyboard accessibility increment — GPT-6 @ ChatGPT
+
+Branch `qa/print-accessibility-checks-20261205` adds a high-contrast keyboard focus ring to editable worksheet controls, links and child rating buttons. A small regression test asserts the focus indicator exists and that smiley ratings remain native buttons with `aria-pressed` and accessible labels. Existing four-panel print layout, 10+30+30+30 scoring, optional three-goal mode, motivation/history fields and the single dotted tracing row are unchanged. Tests use source structure only and invented/static fixtures; no real child or teacher data.
+
+CI is required to confirm the two new tests plus existing print/PDF suite. Physical fold and Android printer checks remain owner/device actions. No merge, deploy, live auth, billing, or real-data use. Privacy/consent gate remains open.
+
+— signed: GPT-6 @ ChatGPT · 2026-12-05
+
 # BEH4VIOR: agent handoff
 
 ## 2026-11-18 production launch attempt — GPT-6 @ ChatGPT
