@@ -36,9 +36,9 @@ Last updated 2026-11-14. — signed: GPT-6 @ ChatGPT · 2026-11-14 (preserving o
 - **Dockerfile and runbook** (`docs/DEPLOYMENT.md`) for `beh4vior.takatak.ca`.
 - The owner also has a private page on claude.ai with his own family's first sheets. That data is not in this repository.
 
-## Not deployed
+## Public endpoint status — corrected 2026-12-05
 
-No DNS record, no Coolify app, no database, no secret exists yet. Nothing here has ever talked to the real V1.
+Historical owner monitoring records show `beh4vior.takatak.ca` returned HTTP 200 at the root and `/healthz` on 2026-11-20, and the root returned HTTP 200 again on 2026-11-21. Therefore the older statement that nothing had ever been deployed is stale. The exact running image SHA and present-day availability are not established by those records. They also do not prove a successful real TAKATAK-V1 sign-in, PostgreSQL two-account isolation, or privacy acceptance. Obtain a fresh external health check and authenticated two-adult smoke test before calling the service fully launched. No real child records before the owner-signed privacy gate.
 
 ## Verified (2026-11-11, in the build sandbox)
 
