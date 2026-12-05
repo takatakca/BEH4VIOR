@@ -72,3 +72,16 @@ Owner Gmail monitoring record on 2026-11-20 ~17:18 EST documented root HTTP 200,
 ## PR #13 closure — 2026-12-05
 
 Historical live-probe correction merged as `3deac91b4629f84d34d21368b48d54335b90b330`; pull-request CI run `47579129827` passed. Documentation now distinguishes historical HTTP 200 checks (2026-11-20 root + `/healthz`; 2026-11-21 root) from current availability and complete V1/Postgres verification. Coolify instructions locate an existing app before creating any, with no duplicates or staging. No runtime or infrastructure changes.
+
+
+## 2026-12-05 fresh external verification — GPT-6 @ ChatGPT
+
+GitHub Actions read-only production probe run `47579504781` succeeded at ~17:54 EST:
+- public root HTTP 200
+- `/healthz` HTTP 200: `{"ok":true,"mode":"app","signIn":"takatak-v1","storage":"postgres"}`
+- `/auth/start` HTTP 303, valid 43-character state and redirect to TAKATAK-V1 BEH4VIOR launch route
+- unauthenticated request to that V1 launch route HTTP 307 to TAKATAK `/login`
+- unauthenticated BEH4VIOR `/api/state` HTTP 401
+
+The site is publicly live and its health endpoint reports TAKATAK-V1 and PostgreSQL ready. This is not a credentialed sign-in: no real adult session or two-account live isolation test has been performed. No real child records until the owner-signed privacy gate. PR #14 adds the same read-only check as a manually dispatchable workflow; it does not deploy or change production.
+
