@@ -2,11 +2,20 @@
 
 ## 2026-12-05 continuation — GPT-6 @ ChatGPT
 
-Revalidated current main: `bd71b76f1e5248843e9fb28acd599c5551743d28`. PR #10 is merged; PR head CI run 44755277614 and main push CI run 46080624742 both succeeded. PR #11 remains a draft accessibility-only change; CI run 47577486878 succeeded, but it is not a deployment dependency and has not been merged.
+Current main after PR #14: `f27382590afb5b56741a92887d082c55202120dc` (documentation/workflow only; no production runtime change). PR #10 is merged; PR #11 remains a draft accessibility-only change and is not a deployment dependency. PR #14 merged the read-only public production probe workflow. PR #14 test CI `47579672414` and post-merge main test run `47579725210` succeeded; public probe run `47579672361` succeeded.
 
-Inspected the exact production runbook, Dockerfile, `.env.example`, privacy task queue and `.github/workflows/tests.yml`. The only workflow is **tests-only** (npm test, syntax, Chromium print QA, offline export); there is no Coolify deployment workflow. Historical monitoring records (read from the owner's Gmail) show `beh4vior.takatak.ca` root and `/healthz` HTTP 200 on 2026-11-20, and root HTTP 200 again on 2026-11-21. The older runbook claim that nothing had ever been deployed was stale and is being corrected. This session could not perform a fresh public HTTPS probe because its network resolver cannot resolve any external hosts; therefore current availability is **unknown**, not confirmed down. No Coolify/DNS admin connection or production secret-store access exists in this session, and the historical checks do not prove the deployed image SHA, current V1 sign-in, Postgres isolation, or privacy acceptance. Do not claim a complete launch or enter real child data.
+Fresh GitHub-hosted external probe at ~17:54 EST on 2026-12-05:
+- `GET /` → HTTP 200
+- `GET /healthz` → HTTP 200, `ok=true`, `mode=app`, `signIn=takatak-v1`, `storage=postgres`
+- `GET /auth/start` → HTTP 303 with a valid state to the TAKATAK-V1 BEH4VIOR launch route
+- Following the V1 launch route without a signed-in user → HTTP 307 to TAKATAK `/login`
+- Unauthenticated BEH4VIOR `/api/state` → HTTP 401
 
-PR #9 remains merged (main a5209d67): explicit adult identity allowlist, fail-closed production readiness and 22 tests. Exact operator procedure remains `docs/PRODUCTION_LAUNCH_2026-11-18.md`. Next is not more application code: an authorized operator must provision/configure the existing Coolify app + private Postgres, DNS/TLS, V1 and BEH4VIOR service/session secrets, approved adult pilot allowlist, then complete the real two-adult SSO/isolation smoke test. Do not switch to Vercel or another hosting provider, create staging, or create a duplicate app.
+**The public website is live and the V1/Postgres health configuration reports ready.** This is an unauthenticated smoke test, not proof that a real adult completed login or that two real adult accounts are isolated in the live database. Data export/deletion and the owner's privacy/consent sign-off also remain to be verified. Do not enter real child records until the owner-signed privacy gate is complete.
+
+The repository now has two workflows: `.github/workflows/tests.yml` (tests/print QA) and `.github/workflows/public-health-probe.yml` (read-only public checks, manually dispatchable). There is still **no Coolify deployment workflow**; none is needed to explain the currently responding public site. No Coolify/DNS admin connection or production secret-store access exists in this session. Do not regenerate tokens, change DNS, redeploy, or create a new Coolify app merely because access is unavailable. First inspect the existing live resource with an authorized operator. Existing Coolify production only; no staging or alternate host.
+
+PR #9 remains merged (main a5209d67): production adult identity allowlist, fail-closed readiness and 22 tests. Runbook: `docs/PRODUCTION_LAUNCH_2026-11-18.md`. Next meaningful verification is a real adult TAKATAK sign-in and two-account data-isolation test, then owner privacy acceptance.
 
 
 ## 2026-11-18 production launch attempt — GPT-6 @ ChatGPT
