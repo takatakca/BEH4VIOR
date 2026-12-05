@@ -1,5 +1,14 @@
 # BEH4VIOR: agent handoff
 
+## 2026-12-05 continuation — GPT-6 @ ChatGPT
+
+Revalidated current main: `bd71b76f1e5248843e9fb28acd599c5551743d28`. PR #10 is merged; PR head CI run 44755277614 and main push CI run 46080624742 both succeeded. PR #11 remains a draft accessibility-only change; CI run 47577486878 succeeded, but it is not a deployment dependency and has not been merged.
+
+Inspected the exact production runbook, Dockerfile, `.env.example`, privacy task queue and `.github/workflows/tests.yml`. The only workflow is **tests-only** (npm test, syntax, Chromium print QA, offline export); there is no Coolify deployment workflow. The production runbook still says nothing is deployed. No available connected Coolify/DNS administration tool or production secret-store access exists in this session. The public HTTPS health endpoint could not be independently verified. Therefore the requested hostname is **not confirmed live**; do not claim deployment or enter real child data.
+
+PR #9 remains merged (main a5209d67): explicit adult identity allowlist, fail-closed production readiness and 22 tests. Exact operator procedure remains `docs/PRODUCTION_LAUNCH_2026-11-18.md`. Next is not more application code: an authorized operator must provision/configure the existing Coolify app + private Postgres, DNS/TLS, V1 and BEH4VIOR service/session secrets, approved adult pilot allowlist, then complete the real two-adult SSO/isolation smoke test. Do not switch to Vercel or another hosting provider, create staging, or create a duplicate app.
+
+
 ## 2026-11-18 production launch attempt — GPT-6 @ ChatGPT
 
 Owner requested **beh4vior.takatak.ca LIVE**, production only, no staging. Verified GitHub production runbook and both V1 routes on `main`, but no connected Coolify/DNS administration tool, production Postgres connection, service token, session secret or owner pilot master-identity allowlist are available. Public HTTPS endpoint could not be verified as live. Do not claim launch or enable real child data.

@@ -47,3 +47,10 @@ One Node 22 container (`Dockerfile`, port 3000, health at `/healthz`) and one Po
 - `npm run demo`: page with invented example data, saved in the browser.
 - `npm run dev`: real server with a local test account and a JSON file in `data/`.
 - `npm test`: sign-in bridge, isolation between accounts, input cleaning, production refusals.
+
+
+## Verification update — 2026-12-05
+
+The only GitHub Actions workflow currently present is `.github/workflows/tests.yml`. It runs tests, JavaScript syntax checks, headless Chromium print checks and offline export; it does **not** deploy to Coolify. PR #9's production identity allowlist is merged. PR #10 is merged and CI is green; PR #11 is a separate draft accessibility change and is not a hosting dependency.
+
+No successful production deployment or live V1 handoff has been recorded. Do not treat a green GitHub test run as a live release. Deployment still requires an authorized operator to configure the existing Coolify application, Postgres, DNS/TLS and runtime secrets as described above and in `docs/PRODUCTION_LAUNCH_2026-11-18.md`. Keep real child records out until the owner-signed privacy gate is complete.
