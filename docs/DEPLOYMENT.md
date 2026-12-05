@@ -53,7 +53,7 @@ One Node 22 container (`Dockerfile`, port 3000, health at `/healthz`) and one Po
 
 The only GitHub Actions workflow currently present is `.github/workflows/tests.yml`. It runs tests, JavaScript syntax checks, headless Chromium print checks and offline export; it does **not** deploy to Coolify. PR #9's production identity allowlist is merged. PR #10 is merged and CI is green; PR #11 is a separate draft accessibility change and is not a hosting dependency.
 
-No successful production deployment or live V1 handoff has been recorded. Do not treat a green GitHub test run as a live release. Deployment still requires an authorized operator to configure the existing Coolify application, Postgres, DNS/TLS and runtime secrets as described above and in `docs/PRODUCTION_LAUNCH_2026-11-18.md`. Keep real child records out until the owner-signed privacy gate is complete.
+The public application is live and its unauthenticated production probe passed on 2026-12-05 (see the fresh probe below). Do not confuse that with a completed credentialed sign-in or two-account data-isolation test. Before changing infrastructure, locate the existing Coolify application and inspect its current configuration; do not create a duplicate or replace the hosting provider. Keep real child records out until the owner-signed privacy gate is complete.
 
 
 ## Historical reachability evidence — 2026-11-20 and 2026-11-21
@@ -62,12 +62,12 @@ Owner monitoring records documented:
 - 2026-11-20 ~17:18 EST: `beh4vior.takatak.ca` root HTTP 200, `/healthz` HTTP 200, and DNS A resolution to the existing production host.
 - 2026-11-21 ~17:22 EST: `beh4vior.takatak.ca` root HTTP 200 in a separate site sweep.
 
-No current public probe was available during the 2026-12-05 ChatGPT session. The recorded checks do not identify the running image SHA and do not document a real V1 login, PostgreSQL account isolation, or privacy acceptance. The current status must be established by fresh external HTTPS probes and an authorized authenticated smoke test. Do not describe the endpoint as down based only on a local resolver failure, and do not describe it as fully launched based only on a historical HTTP 200.
+These historical checks are supplemented by the fresh GitHub-hosted external probe below. They do not identify the running image SHA or document a real V1 login, PostgreSQL account isolation, or privacy acceptance. Do not describe the endpoint as down based only on a local resolver failure, and do not describe the full authenticated pilot as complete based only on a public HTTP 200.
 
 
 ## Fresh public production probe — 2026-12-05 ~17:54 EST
 
-GitHub Actions run `47579504781` (read-only, no credentials) verified:
+GitHub Actions run `47579672361` (read-only, no credentials) verified:
 - `GET /` → HTTP 200
 - `GET /healthz` → HTTP 200; JSON: `ok=true`, `mode=app`, `signIn=takatak-v1`, `storage=postgres`
 - `GET /auth/start` → HTTP 303 with a valid 43-character state and a redirect to the TAKATAK-V1 BEH4VIOR launch route
