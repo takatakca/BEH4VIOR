@@ -30,12 +30,27 @@ jobs:
           test "${health_status:-000}" = "200"
           cat /tmp/beh4vior-health.json
 
+          auth_status="$(curl --silent --show-error --max-time 20 --dump-header /tmp/beh4vior-auth-start.headers --output /dev/null --write-out '%{http_code}' https://beh4vior.takatak.ca/auth/start || true)"
+          echo "BEH4VIOR /auth/start HTTP: ${auth_status:-000}"
+          test "${auth_status:-000}" = "303"
+
           python3 - <<'PY'
           import json
+          import re
           from pathlib import Path
           data = json.loads(Path("/tmp/beh4vior-health.json").read_text())
           assert data.get("ok") is True, f"health not ready: {data}"
           assert data.get("signIn") == "takatak-v1", f"unexpected sign-in mode: {data}"
           assert data.get("storage") == "postgres", f"unexpected storage: {data}"
-          print("PASS: public endpoint, TAKATAK-V1 sign-in mode, and PostgreSQL health are reported ready.")
+
+          headers = Path("/tmp/beh4vior-auth-start.headers").read_text().splitlines()
+          location = next((line.split(":", 1)[1].strip() for line in headers if line.lower().startswith("location:")), "")
+          assert location.startswith("https://takatak.ca/api/experiences/beh4vior/launch?state="), f"unexpected V1 redirect: {location}"
+          state = location.rsplit("state=", 1)[1]
+          assert re.fullmatch(r"[A-Za-z0-9_-]{43}", state), "V1 launch state is invalid"
+          print("PASS: health reports TAKATAK-V1 and PostgreSQL ready; V1 launch redirect and state format are valid.")
           PY
+
+          state_status="$(curl --silent --show-error --max-time 20 --output /tmp/beh4vior-state.json --write-out '%{http_code}' https://beh4vior.takatak.ca/api/state || true)"
+          echo "BEH4VIOR unauthenticated /api/state HTTP: ${state_status:-000}"
+          test "${state_status:-000}" = "401"
