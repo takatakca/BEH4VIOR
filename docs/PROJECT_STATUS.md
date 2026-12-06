@@ -61,4 +61,4 @@ The public app and its health-reported V1/Postgres configuration are live and re
 
 ## Not built
 
-French. Roles and sharing with a teacher. Scanning a sheet. Messages. Colouring page and games (ideas recorded in TASK_QUEUE.md).
+French on the print card (`/foldable`); the tracker itself is French and English since 2026-12-05 (PR #16). Roles and sharing with a teacher. Scanning a sheet. Messages. Colouring page and games (ideas recorded in TASK_QUEUE.md).

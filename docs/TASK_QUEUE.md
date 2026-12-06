@@ -35,7 +35,7 @@ Concentrate on a version that can be tested online at `beh4vior.takatak.ca`, sig
 
 0. Deploy for the private test (DEPLOYMENT.md), then the owner re-enters his first sheets on the live site.
 
-1. French and English on every screen (Quebec market; the sheet itself mixes both).
+1. French and English on every screen (Quebec market; the sheet itself mixes both). **Tracker done 2026-12-05 (PR #16, `app/i18n.js`, browser language or the parent's choice). Still English: the print card `/foldable` and server error pages.**
 2. Roles and sharing: parent, teacher, read-only family member. Depends on the V1 bridge.
 3. V1 bridge: launch and exchange routes in V1, session and storage adapter here (TAKATAK_V1_BRIDGE.md).
 4. Server storage behind the adapter in `app/storage-local.js`.

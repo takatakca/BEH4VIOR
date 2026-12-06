@@ -43,6 +43,7 @@ button { cursor: pointer }
 .daynav { display: flex; align-items: center; gap: 8px; font-weight: 700 }
 .daynav button { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); font-size: 1.1rem; line-height: 1 }
 .daynav span { min-width: 9.5em; text-align: center }
+.lang { border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: .9rem }
 #status { min-height: 1.3em; font-size: .85rem; color: var(--muted) }
 
 .score { display: flex; align-items: center; gap: 20px; flex-wrap: wrap }
@@ -112,25 +113,27 @@ input[type=text], .notes textarea { width: 100%; border: 1.5px solid var(--line)
 <body>
 <div class="wrap">
   <div class="top">
-    <nav class="tabs" aria-label="Views">
-      <a href="#today" data-tab="today">The five</a>
-      <a href="#report" data-tab="report">School sheet</a>
-      <a href="#week" data-tab="week">Days</a>
-      <a href="/foldable">Print card</a>
+    <nav class="tabs" aria-label="Views" data-i18n-label="nav.views">
+      <a href="#today" data-tab="today" data-i18n="nav.today">The five</a>
+      <a href="#report" data-tab="report" data-i18n="nav.report">School sheet</a>
+      <a href="#week" data-tab="week" data-i18n="nav.week">Days</a>
+      <a href="/foldable" data-i18n="nav.print">Print card</a>
     </nav>
     <div class="daynav" id="daynav">
-      <button type="button" data-nav="-1" aria-label="Previous school day">&#8249;</button>
+      <button type="button" data-nav="-1" aria-label="Previous school day" data-i18n-label="nav.prev">&#8249;</button>
       <span id="daylabel"></span>
-      <button type="button" data-nav="1" aria-label="Next school day">&#8250;</button>
+      <button type="button" data-nav="1" aria-label="Next school day" data-i18n-label="nav.next">&#8250;</button>
     </div>
+    <button type="button" class="lang" id="lang" lang="fr" data-i18n="lang.switch" data-i18n-label="lang.label" aria-label="Afficher en français">Français</button>
   </div>
-  <div id="status" role="status">Opening the saved days…</div>
+  <div id="status" role="status" data-i18n="status.opening">Opening the saved days…</div>
   <p class="muted" id="note"></p>
   <main id="main">
-    <div class="empty">The five good things for the day show here, with a star for each one earned at school.</div>
+    <div class="empty" data-i18n="main.placeholder">The five good things for the day show here, with a star for each one earned at school.</div>
   </main>
 </div>
 
+<script src="i18n.js"></script>
 <script src="storage.js"></script>
 <script src="app.js"></script>
 </body>
