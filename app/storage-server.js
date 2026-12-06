@@ -23,6 +23,11 @@
   function publish() { var d = daySnap(), c = childSnap(); daySubs.forEach(function (f) { f(d); }); childSubs.forEach(function (f) { f(c); }); }
   function load() { return api('GET', '/api/state').then(function (s) { state.child = s.child || null; state.days = s.days || {}; return s; }); }
   var store = {
+    // The parent's own data: a downloadable copy, and a delete that really deletes (server DELETE /api/everything).
+    exportUrl: '/api/export',
+    deleteEverything: function () {
+      return api('DELETE', '/api/everything').then(function () { state.child = null; state.days = {}; publish(); });
+    },
     doc: function () {
       return {
         onSnapshot: function (next) { childSubs.push(next); setTimeout(function () { next(childSnap()); }, 0); return function () {}; },

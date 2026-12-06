@@ -24,7 +24,7 @@
 
   const main = document.getElementById('main');
   const statusEl = document.getElementById('status');
-  let db = null, days = {}, child = '', loaded = false, sel = null, dirty = false, armed = false;
+  let db = null, days = {}, child = '', loaded = false, sel = null, dirty = false, armed = false, wipeArmed = false;
   const pend = {};
 
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -84,13 +84,22 @@
 
   function viewWeek() {
     const keys = Object.keys(days).sort().reverse();
-    if (!keys.length) return '<div class="empty"><h2>No days yet</h2><p>Open School sheet and tap the faces from the first sheet that comes home.</p></div>' + childField();
+    if (!keys.length) return '<div class="empty"><h2>No days yet</h2><p>Open School sheet and tap the faces from the first sheet that comes home.</p></div>' + childField() + dataField();
     return '<h1>Days</h1><div class="week">' + keys.map(k => {
       const d = days[k], hasGoals = (d.goals || []).length > 0, rated = hasGoals && d.goals.some(g => d.faces[g.period]);
       const strip = PERIODS.filter(p => d.faces[p[0]]).map(p => face(d.faces[p[0]])).join('');
       return '<button type="button" class="dayrow" data-go="' + k + '"><span class="dayrow-top"><span>' + esc(longDate(k)) + '</span><span>' + (hasGoals ? (rated ? score(d) + '%' : 'Five set') : 'Sheet only') + '</span></span>' +
         (hasGoals ? '<span class="bar"><i style="width:' + score(d) + '%"></i></span>' : '') + (strip ? '<span class="strip">' + strip + '</span>' : '') + '</button>';
-    }).join('') + '</div>' + childField();
+    }).join('') + '</div>' + childField() + dataField();
+  }
+  function dataField() {
+    if (!db || !db.deleteEverything) return '';
+    return '<section class="notes" style="margin-top:20px" aria-labelledby="data-h"><h2 id="data-h">Your data</h2>' +
+      '<p class="muted">Everything saved for this account: the child’s first name and every day. Only you can see it.</p>' +
+      '<p><a class="primary" href="' + esc(db.exportUrl) + '" download>Download a copy</a></p>' +
+      '<button type="button" class="primary" id="wipe" style="background:var(--bad)">' + (wipeArmed ? 'Really delete every day and the name? This cannot be undone. Tap again' : 'Delete everything') + '</button>' +
+      (wipeArmed ? '<button type="button" id="wipe-cancel" style="align-self:flex-start;border:0;background:none;color:var(--pen);text-decoration:underline;padding:0">Keep my data</button>' : '') +
+      '</section>';
   }
   function childField() {
     return '<div class="notes" style="margin-top:20px"><label for="child-name">Child’s first name<input type="text" id="child-name" data-child value="' + esc(child) + '" maxlength="40" autocomplete="off"></label></div>';
@@ -155,6 +164,16 @@
       if (d.faces[p] === fb.dataset.face) delete d.faces[p]; else d.faces[p] = fb.dataset.face;
       queueSave(sel); render(); return;
     }
+    if (e.target.closest('#wipe-cancel')) { wipeArmed = false; render(); return; }
+    if (e.target.closest('#wipe')) {
+      if (!wipeArmed) { wipeArmed = true; render(); return; }
+      wipeArmed = false;
+      Object.keys(pend).forEach(k => { clearTimeout(pend[k].timer); delete pend[k]; });
+      say('Deleting…');
+      db.deleteEverything().then(() => { days = {}; child = ''; say('Everything was deleted.'); render(); },
+        err => { say(err && err.code === 'signed_out' ? 'Your session ended. Open the page again to sign in, then delete again.' : 'Nothing was deleted. Check the connection and try again.'); render(); });
+      return;
+    }
     const go = e.target.closest('[data-go]');
     if (go) { sel = go.dataset.go; location.hash = 'today'; render(); return; }
     if (e.target.closest('#build')) {
@@ -184,7 +203,7 @@
     const b = e.target.closest('[data-nav]'); if (!b || !sel) return;
     sel = shift(sel, +b.dataset.nav); armed = false; render();
   });
-  addEventListener('hashchange', () => { armed = false; render(); });
+  addEventListener('hashchange', () => { armed = false; wipeArmed = false; render(); });
   render();
 
   db = await (window.BEH4VIOR_STORE_READY || window.BEH4VIOR_STORE || null); // storage adapter: storage-server.js or storage-local.js
