@@ -6,6 +6,7 @@
 (function () {
   var state = { child: null, days: {} }, daySubs = [], childSubs = [];
   var note = document.getElementById('note');
+  function t(k, v) { return window.BEH4VIOR_I18N ? window.BEH4VIOR_I18N.t(k, v) : k; }
   function api(method, url, body) {
     return fetch(url, { method: method, credentials: 'same-origin', cache: 'no-store',
       headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
@@ -44,18 +45,21 @@
     }
   };
   window.BEH4VIOR_STORE_READY = load().then(function (s) {
-    if (note) {
+    function showWho() {
+      if (!note) return;
       note.textContent = '';
-      var who = document.createElement('span'); who.textContent = 'Signed in as ' + (s.displayName || 'your TAKATAK account');
+      var who = document.createElement('span'); who.textContent = t('store.signedInAs', { name: s.displayName || t('store.yourAccount') });
       var form = document.createElement('form'); form.method = 'post'; form.action = '/auth/logout';
-      var out = document.createElement('button'); out.type = 'submit'; out.textContent = 'Sign out';
+      var out = document.createElement('button'); out.type = 'submit'; out.textContent = t('store.signOut');
       form.appendChild(out); note.appendChild(who); note.appendChild(form);
     }
+    showWho();
+    if (window.BEH4VIOR_I18N) window.BEH4VIOR_I18N.onChange(showWho);
     // Pick up changes made on another device when the page comes back to the front.
     document.addEventListener('visibilitychange', function () { if (!document.hidden) load().then(publish, function () {}); });
     return store;
   }, function (e) {
-    if (e.code !== 'signed_out') window.BEH4VIOR_UNAVAILABLE = 'The saved sheets could not be reached. Try again in a minute.';
+    if (e.code !== 'signed_out') window.BEH4VIOR_UNAVAILABLE = t('store.unreachable');
     return null;
   });
 })();

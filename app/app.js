@@ -1,26 +1,15 @@
 (async function () {
-  const PERIODS = [
-    ['circuit', 'Morning Circuit', 'Gentle hands. I wait for my turn.'],
-    ['circle', 'Circle Time', 'Quiet voice and listening ears in the circle.'],
-    ['desk', 'Work at Desk', 'I try my work at my desk.'],
-    ['snack', 'Snack', 'I eat my snack. My juice waits for lunch.'],
-    ['physed', 'Phys. Ed', 'I follow the rules of the game in the gym.'],
-    ['recessAM', 'Recess (AM)', 'When the teacher calls, I come inside.'],
-    ['story', 'Story Time', 'I sit and listen to the story.'],
-    ['playAM', 'Play Time (AM)', 'I listen the first time.'],
-    ['lunch', 'Lunch', 'I stay at my place and eat my lunch.'],
-    ['recessLunch', 'Recess (Lunch)', 'Water stays in the sink. Kind hands with friends.'],
-    ['rest', 'Rest Time', 'Walking feet and a quiet voice before rest.'],
-    ['rangement', 'Rangement', 'I put my things away.'],
-    ['playPM', 'Play Time (PM)', 'I share and take turns.'],
-    ['recessPM', 'Recess (PM)', 'I help a friend.'],
-    ['dismissal', 'Dismissal', 'I walk calmly to the bus.'],
-    ['special', 'Special Activity', 'I join in and listen.']
-  ];
-  const LABEL = Object.fromEntries(PERIODS.map(p => [p[0], p[1]]));
-  const TEXT = Object.fromEntries(PERIODS.map(p => [p[0], p[2]]));
+  const I18N = window.BEH4VIOR_I18N, t = I18N.t;
+  // [key, label, default goal] in the page's language; rebuilt when the language changes.
+  let PERIODS = [], LABEL = {}, TEXT = {};
+  const loadPeriods = () => {
+    PERIODS = I18N.keys.map(k => [k].concat(I18N.period(k)));
+    LABEL = Object.fromEntries(PERIODS.map(p => [p[0], p[1]]));
+    TEXT = Object.fromEntries(PERIODS.map(p => [p[0], p[2]]));
+  };
+  loadPeriods();
   const POINTS = { happy: 20, ok: 10 };
-  const FACE_NAME = { happy: 'Good', ok: 'Needed reminders', sad: 'Hard time', missed: 'Did not get it' };
+  const FACE_NAME = new Proxy({}, { get: (o, k) => t('face.' + String(k)) });
 
   const main = document.getElementById('main');
   const statusEl = document.getElementById('status');
@@ -31,8 +20,8 @@
   const toD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
   const toS = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const shift = (s, n) => { const d = toD(s); do { d.setDate(d.getDate() + n); } while (d.getDay() === 0 || d.getDay() === 6); return toS(d); };
-  const longDate = s => toD(s).toLocaleDateString('en-CA', { weekday: 'long', month: 'short', day: 'numeric' });
-  const weekday = s => toD(s).toLocaleDateString('en-CA', { weekday: 'long' });
+  const longDate = s => toD(s).toLocaleDateString(I18N.locale, { weekday: 'long', month: 'short', day: 'numeric' });
+  const weekday = s => toD(s).toLocaleDateString(I18N.locale, { weekday: 'long' });
   const blank = date => ({ date, faces: {}, cellNotes: {}, proud: '', notes: '', goals: [] });
   const getDay = date => days[date] || blank(date);
   const ensure = date => (days[date] = days[date] || blank(date));
@@ -53,62 +42,60 @@
 
   function viewToday(d) {
     if (!d.goals || !d.goals.length) {
-      return '<div class="empty"><h2>No five set for ' + esc(weekday(d.date)) + ' yet</h2><p>Fill in the school sheet for the day before, then build the five from it.</p></div>';
+      return '<div class="empty"><h2>' + esc(t('today.none.h', { day: weekday(d.date) })) + '</h2><p>' + t('today.none.p') + '</p></div>';
     }
     const pct = score(d), C = 2 * Math.PI * 50, rated = d.goals.filter(g => d.faces[g.period]).length;
     const stars = d.goals.map(g => { const f = d.faces[g.period]; return '<svg viewBox="0 0 24 24" class="' + (f === 'happy' ? 'full' : f === 'ok' ? 'half' : '') + '">' + STAR + '</svg>'; }).join('');
-    const hint = rated === 0 ? 'Each smiley from school fills a star. Five stars make 100%.'
-      : pct === 100 ? 'All five. A full day of good choices.'
-      : rated + ' of 5 marked so far. A smiley is 20%, a straight face is 10%.';
+    const hint = rated === 0 ? t('today.hint0') : pct === 100 ? t('today.hint100') : t('today.hintN', { n: rated });
     return '<section class="score"><div class="ring"><svg viewBox="0 0 116 116"><circle cx="58" cy="58" r="50" fill="none" stroke="var(--pen-soft)" stroke-width="11"/>' +
       '<circle class="fill" cx="58" cy="58" r="50" fill="none" stroke="var(--star)" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - pct / 100)) + '"/></svg><b>' + pct + '%</b></div>' +
-      '<div class="score-text"><h1>' + (child ? esc(child) + '’s five good things' : 'My five good things') + '</h1><div class="stars" aria-label="' + pct + ' percent">' + stars + '</div><p class="muted">' + hint + '</p></div></section>' +
+      '<div class="score-text"><h1>' + (child ? esc(t('today.titleNamed', { name: child })) : t('today.title')) + '</h1><div class="stars" aria-label="' + esc(t('today.pct', { n: pct })) + '">' + stars + '</div><p class="muted">' + hint + '</p></div></section>' +
       '<ol class="goals">' + d.goals.map((g, i) =>
-        '<li class="goal"><div class="goal-head"><span>' + esc(LABEL[g.period] || g.period) + '</span><span class="tag ' + (g.kind === 'fix' ? 'fix' : 'keep') + '">' + (g.kind === 'fix' ? 'Catch up' : 'Keep it up') + '</span></div>' +
-        '<textarea id="goal-' + i + '" data-goal="' + i + '" rows="1" aria-label="Goal ' + (i + 1) + '">' + esc(g.text) + '</textarea>' +
+        '<li class="goal"><div class="goal-head"><span>' + esc(LABEL[g.period] || g.period) + '</span><span class="tag ' + (g.kind === 'fix' ? 'fix' : 'keep') + '">' + (g.kind === 'fix' ? t('tag.fix') : t('tag.keep')) + '</span></div>' +
+        '<textarea id="goal-' + i + '" data-goal="' + i + '" rows="1" aria-label="' + esc(t('goal.n', { n: i + 1 })) + '">' + esc(g.text) + '</textarea>' +
         '<div class="goal-foot"><span class="why">' + (g.why ? esc(weekday(g.from)) + ': ' + esc(g.why) : '') + '</span>' + faceButtons(g.period, d.faces[g.period], ['happy', 'ok', 'sad']) + '</div></li>').join('') + '</ol>' +
-      '<p class="muted">Tap a face when the sheet comes home, or let the teacher tap it. The goal wording can be changed by typing on it.</p>';
+      '<p class="muted">' + t('today.foot') + '</p>';
   }
 
   function viewReport(d) {
     const next = shift(d.date, 1), has = (getDay(next).goals || []).length > 0;
-    return '<h1>School sheet</h1><div class="legend">' + ['happy', 'ok', 'sad', 'missed'].map(k => '<span>' + FACE_NAME[k] + '</span>').join('<span aria-hidden="true">·</span>') + '</div>' +
+    return '<h1>' + t('report.h') + '</h1><div class="legend">' + ['happy', 'ok', 'sad', 'missed'].map(k => '<span>' + FACE_NAME[k] + '</span>').join('<span aria-hidden="true">·</span>') + '</div>' +
       '<div class="sheet">' + PERIODS.map(([k, label]) =>
-        '<div class="row"><strong>' + label + '</strong>' + faceButtons(k, d.faces[k], ['happy', 'ok', 'sad', 'missed']) +
-        '<input type="text" id="note-' + k + '" data-note="' + k + '" value="' + esc((d.cellNotes || {})[k]) + '" placeholder="Teacher’s note" aria-label="Note for ' + label + '"></div>').join('') + '</div>' +
-      '<div class="notes"><label for="proud">I am proud of<textarea id="proud" data-field="proud">' + esc(d.proud) + '</textarea></label>' +
-      '<label for="notes">Notes<textarea id="notes" data-field="notes">' + esc(d.notes) + '</textarea></label></div>' +
-      '<button type="button" class="primary" id="build">' + (armed ? 'Replace the five already set for ' + esc(weekday(next)) + '? Tap again' : (has ? 'Rebuild ' : 'Build ') + esc(weekday(next)) + '’s five from this sheet') + '</button>' +
-      '<p class="muted">The five come from the hard moments on this sheet first, then from things that went wrong earlier in the week and are now going well.</p>';
+        '<div class="row"><strong>' + esc(label) + '</strong>' + faceButtons(k, d.faces[k], ['happy', 'ok', 'sad', 'missed']) +
+        '<input type="text" id="note-' + k + '" data-note="' + k + '" value="' + esc((d.cellNotes || {})[k]) + '" placeholder="' + esc(t('report.note')) + '" aria-label="' + esc(t('report.noteFor', { part: label })) + '"></div>').join('') + '</div>' +
+      '<div class="notes"><label for="proud">' + t('report.proud') + '<textarea id="proud" data-field="proud">' + esc(d.proud) + '</textarea></label>' +
+      '<label for="notes">' + t('report.notes') + '<textarea id="notes" data-field="notes">' + esc(d.notes) + '</textarea></label></div>' +
+      '<button type="button" class="primary" id="build">' + esc(t(armed ? 'report.replace' : has ? 'report.rebuild' : 'report.build', { day: weekday(next) })) + '</button>' +
+      '<p class="muted">' + t('report.foot') + '</p>';
   }
 
   function viewWeek() {
     const keys = Object.keys(days).sort().reverse();
-    if (!keys.length) return '<div class="empty"><h2>No days yet</h2><p>Open School sheet and tap the faces from the first sheet that comes home.</p></div>' + childField() + dataField();
-    return '<h1>Days</h1><div class="week">' + keys.map(k => {
+    if (!keys.length) return '<div class="empty"><h2>' + t('week.none.h') + '</h2><p>' + t('week.none.p') + '</p></div>' + childField() + dataField();
+    return '<h1>' + t('week.h') + '</h1><div class="week">' + keys.map(k => {
       const d = days[k], hasGoals = (d.goals || []).length > 0, rated = hasGoals && d.goals.some(g => d.faces[g.period]);
       const strip = PERIODS.filter(p => d.faces[p[0]]).map(p => face(d.faces[p[0]])).join('');
-      return '<button type="button" class="dayrow" data-go="' + k + '"><span class="dayrow-top"><span>' + esc(longDate(k)) + '</span><span>' + (hasGoals ? (rated ? score(d) + '%' : 'Five set') : 'Sheet only') + '</span></span>' +
+      return '<button type="button" class="dayrow" data-go="' + k + '"><span class="dayrow-top"><span>' + esc(longDate(k)) + '</span><span>' + (hasGoals ? (rated ? score(d) + '%' : t('week.fiveSet')) : t('week.sheetOnly')) + '</span></span>' +
         (hasGoals ? '<span class="bar"><i style="width:' + score(d) + '%"></i></span>' : '') + (strip ? '<span class="strip">' + strip + '</span>' : '') + '</button>';
     }).join('') + '</div>' + childField() + dataField();
   }
   function dataField() {
     if (!db || !db.deleteEverything) return '';
-    return '<section class="notes" style="margin-top:20px" aria-labelledby="data-h"><h2 id="data-h">Your data</h2>' +
-      '<p class="muted">Everything saved for this account: the child’s first name and every day. Only you can see it.</p>' +
-      '<p><a class="primary" href="' + esc(db.exportUrl) + '" download>Download a copy</a></p>' +
-      '<button type="button" class="primary" id="wipe" style="background:var(--bad)">' + (wipeArmed ? 'Really delete every day and the name? This cannot be undone. Tap again' : 'Delete everything') + '</button>' +
-      (wipeArmed ? '<button type="button" id="wipe-cancel" style="align-self:flex-start;border:0;background:none;color:var(--pen);text-decoration:underline;padding:0">Keep my data</button>' : '') +
+    return '<section class="notes" style="margin-top:20px" aria-labelledby="data-h"><h2 id="data-h">' + t('data.h') + '</h2>' +
+      '<p class="muted">' + t('data.p') + '</p>' +
+      '<p><a class="primary" href="' + esc(db.exportUrl) + '" download>' + t('data.download') + '</a></p>' +
+      '<button type="button" class="primary" id="wipe" style="background:var(--bad)">' + (wipeArmed ? t('data.confirm') : t('data.delete')) + '</button>' +
+      (wipeArmed ? '<button type="button" id="wipe-cancel" style="align-self:flex-start;border:0;background:none;color:var(--pen);text-decoration:underline;padding:0">' + t('data.keep') + '</button>' : '') +
       '</section>';
   }
   function childField() {
-    return '<div class="notes" style="margin-top:20px"><label for="child-name">Child’s first name<input type="text" id="child-name" data-child value="' + esc(child) + '" maxlength="40" autocomplete="off"></label></div>';
+    return '<div class="notes" style="margin-top:20px"><label for="child-name">' + t('child.label') + '<input type="text" id="child-name" data-child value="' + esc(child) + '" maxlength="40" autocomplete="off"></label></div>';
   }
   let childTimer = null;
   function queueChild() {
     clearTimeout(childTimer);
     childTimer = setTimeout(() => {
-      db.doc('settings/child').set({ name: child.trim() }).then(() => say('Saved'), () => say('Could not save the name. Try again.'));
+      db.doc('settings/child').set({ name: child.trim() }).then(() => say(t('say.saved')), () => say(t('say.nameFail')));
     }, 600);
   }
 
@@ -137,8 +124,8 @@
     const p = pend[date]; p.timer = null;
     if (p.busy) { p.again = true; return; }
     p.busy = true;
-    try { await db.collection('days').doc(date).set(JSON.parse(JSON.stringify(days[date]))); say('Saved'); }
-    catch (e) { say(e && e.code === 'signed_out' ? 'Your session ended. Open the page again to sign in; the last change was not saved.' : e && e.code === 'invalid_argument' ? 'You can look at this tracker but not change it. Ask the owner for Contributor access.' : 'Could not save. Check the connection and make the change again.'); }
+    try { await db.collection('days').doc(date).set(JSON.parse(JSON.stringify(days[date]))); say(t('say.saved')); }
+    catch (e) { say(t(e && e.code === 'signed_out' ? 'say.signedOut' : e && e.code === 'invalid_argument' ? 'say.readOnly' : 'say.saveFail')); }
     p.busy = false;
     if (p.again) { p.again = false; flush(date); }
   }
@@ -169,20 +156,20 @@
       if (!wipeArmed) { wipeArmed = true; render(); return; }
       wipeArmed = false;
       Object.keys(pend).forEach(k => { clearTimeout(pend[k].timer); delete pend[k]; });
-      say('Deleting…');
-      db.deleteEverything().then(() => { days = {}; child = ''; say('Everything was deleted.'); render(); },
-        err => { say(err && err.code === 'signed_out' ? 'Your session ended. Open the page again to sign in, then delete again.' : 'Nothing was deleted. Check the connection and try again.'); render(); });
+      say(t('say.deleting'));
+      db.deleteEverything().then(() => { days = {}; child = ''; say(t('say.deleted')); render(); },
+        err => { say(t(err && err.code === 'signed_out' ? 'say.deleteSignedOut' : 'say.deleteFail')); render(); });
       return;
     }
     const go = e.target.closest('[data-go]');
     if (go) { sel = go.dataset.go; location.hash = 'today'; render(); return; }
     if (e.target.closest('#build')) {
       const d = ensure(sel), next = shift(sel, 1);
-      if (!Object.keys(d.faces).length) { say('Tap the faces from the sheet first, so there is something to build from.'); return; }
+      if (!Object.keys(d.faces).length) { say(t('say.needFaces')); return; }
       if ((getDay(next).goals || []).length && !armed) { armed = true; render(); return; }
       armed = false;
       const goals = buildGoals(sel);
-      if (goals.length < 5) { say('Only ' + goals.length + ' rated periods so far. Rate at least five to build a full set.'); }
+      if (goals.length < 5) { say(t('say.fewRated', { n: goals.length })); }
       ensure(next).goals = goals;
       queueSave(sel); queueSave(next);
       sel = next; location.hash = 'today'; render();
@@ -204,17 +191,23 @@
     sel = shift(sel, +b.dataset.nav); armed = false; render();
   });
   addEventListener('hashchange', () => { armed = false; wipeArmed = false; render(); });
+  const langBtn = document.getElementById('lang');
+  const syncLangBtn = () => { if (langBtn) langBtn.lang = I18N.lang === 'fr' ? 'en' : 'fr'; };
+  syncLangBtn();
+  if (langBtn) langBtn.addEventListener('click', () => I18N.set(I18N.lang === 'fr' ? 'en' : 'fr'));
+  I18N.onChange(() => { loadPeriods(); syncLangBtn(); if (statusEl.textContent && loaded) say(''); render(); });
   render();
 
   db = await (window.BEH4VIOR_STORE_READY || window.BEH4VIOR_STORE || null); // storage adapter: storage-server.js or storage-local.js
   if (!db) {
     say('');
     main.innerHTML = window.BEH4VIOR_UNAVAILABLE
-      ? '<div class="empty"><h2>The tracker can’t be opened right now</h2><p>' + esc(window.BEH4VIOR_UNAVAILABLE) + '</p></div>'
-      : '<div class="empty"><h2>Sign in to open the tracker</h2><p>BEH4VIOR uses your TAKATAK account. Your child’s sheets are visible only to you.</p><p style="margin-top:14px"><a class="primary" href="/auth/start">Sign in with TAKATAK</a></p></div>';
+      ? '<div class="empty"><h2>' + t('closed.h') + '</h2><p>' + esc(window.BEH4VIOR_UNAVAILABLE) + '</p></div>'
+      : '<div class="empty"><h2>' + t('signin.h') + '</h2><p>' + t('signin.p') + '</p><p style="margin-top:14px"><a class="primary" href="/auth/start">' + t('signin.btn') + '</a></p></div>';
     return;
   }
-  const slow = setTimeout(() => say('The saved days can’t be reached yet. Still trying…'), 10000);
+  let slowShown = false;
+  const slow = setTimeout(() => { slowShown = true; say(t('say.slow')); }, 10000);
   db.doc('settings/child').onSnapshot(s => { child = s.exists ? (s.data().name || '') : ''; softRender(); }, () => {});
   db.collection('days').onSnapshot(snap => {
     const fresh = {};
@@ -225,12 +218,12 @@
     });
     Object.keys(days).forEach(k => { if (busy(k)) fresh[k] = days[k]; });
     days = fresh;
-    if (!snap.metadata.fromCache) { clearTimeout(slow); if (!loaded || /reached|Opening/.test(statusEl.textContent)) say(''); }
+    if (!snap.metadata.fromCache) { clearTimeout(slow); if (!loaded || slowShown || statusEl.textContent === t('status.opening')) say(''); }
     if (!sel) {
       const keys = Object.keys(days).sort().reverse();
       sel = keys.find(k => days[k].goals.length) || keys[0] || shift(toS(new Date(Date.now() - 864e5)), 1);
     }
     loaded = true;
     softRender();
-  }, () => { clearTimeout(slow); say('The saved days could not be opened. Close this page and open it again.'); });
+  }, () => { clearTimeout(slow); say(t('say.openFail')); });
 })();

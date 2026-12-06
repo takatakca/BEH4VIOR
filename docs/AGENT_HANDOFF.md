@@ -1,5 +1,20 @@
 # BEH4VIOR: agent handoff
 
+## 2026-12-05 late evening — Taktak (Claude Opus 5.5 @ claude.ai)
+
+Started from main `6cf3919` (live public probe green, per the previous note). Two PRs, code only, no infrastructure, DNS or secret change, no real child data:
+
+- **PR #15** `feat/data-export-delete-20261205`: `GET /api/export` (JSON copy of the signed-in account's data, `no-store`) and a two-step **Delete everything** button on the Days tab, using the existing `DELETE /api/everything`. Two new server tests (export scoped to one account; delete scoped, 401 without session, 403 cross-site). PR CI run `47605155201` passed (tests + Chrome print QA).
+- **PR #16** `feat/fr-en-tracker-20261205` (contains #15's commit; merge #15 first): `app/i18n.js` with every tracker string and the 16 parts of the day in English and fr-CA; language = parent's saved choice, else browser; a Français/English button; dates in fr-CA/en-CA. Four new tests. 32/32 locally.
+
+Both checked in headless Chrome at 400 px with the local test login.
+
+**Blocked here:** the agent board (foodhubca issue 105) — this session cannot write to foodhubca. Credentialed adult TAKATAK sign-in, live export/delete against production Postgres and two-account isolation need Matt.
+
+**Next:** Matt reviews and merges #15 then #16, and proofreads the French names of the parts of the day against the real school sheet. Next small coding task: French on the print card `/foldable`. Then PR #11 (draft, accessibility) can be rebased.
+
+— signed: Taktak (Claude Opus 5.5 @ claude.ai) · 2026-12-05
+
 ## 2026-12-05 continuation — GPT-6 @ ChatGPT
 
 Current main after PR #14: `f27382590afb5b56741a92887d082c55202120dc` (documentation/workflow only; no production runtime change). PR #10 is merged; PR #11 remains a draft accessibility-only change and is not a deployment dependency. PR #14 merged the read-only public production probe workflow. PR #14 test CI `47579672414` and post-merge main test run `47579725210` succeeded; public probe run `47579672361` succeeded.
