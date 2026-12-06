@@ -15,6 +15,7 @@ const { createStorage } = require('./lib/storage');
 const { cleanDay, cleanChild, isDate } = require('./lib/validate');
 
 const APP_DIR = path.join(__dirname, 'app');
+const BUILD_ID = require('./lib/build-id').buildId(__dirname); // fingerprint of the shipped code, compared with main by the public probe
 const SESSION_MAX_MS = 12 * 60 * 60 * 1000;
 const STATE_MAX_S = 600;
 const BODY_LIMIT = 64 * 1024;
@@ -129,7 +130,7 @@ function createApp(env = process.env, deps = {}) {
         if (storage) { try { await storage.ping(); } catch { db = 'unreachable'; } }
         const ok = cfg.demo || (authReady || cfg.devLogin) && storage &&
           db !== 'unreachable' && cfg.pilotReady;
-        return send(res, ok ? 200 : 503, { ok: !!ok, mode: cfg.demo ? 'demo' : 'app', signIn: authReady ? 'takatak-v1' : cfg.devLogin ? 'dev' : 'not_configured', storage: db });
+        return send(res, ok ? 200 : 503, { ok: !!ok, mode: cfg.demo ? 'demo' : 'app', signIn: authReady ? 'takatak-v1' : cfg.devLogin ? 'dev' : 'not_configured', storage: db, build: BUILD_ID });
       }
       if (req.method === 'GET' && p === '/favicon.ico') return send(res, 204, '');
       if (req.method === 'GET' && STATIC[p]) {
