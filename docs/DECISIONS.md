@@ -23,3 +23,9 @@
 14. **A delete path exists from day one**: `DELETE /api/everything` removes every row of the signed-in account. No button for it yet.
 
 — signed: Claude (Fable 5.2) @ claude.ai chat · 2026-11-11 00:40 EST
+
+## 2026-12-05
+
+15. **The parent holds the keys to their own data.** Days tab, section "Your data": "Download a copy" (`GET /api/export`, a JSON file of the child's first name and every saved day, this account only, `Cache-Control: no-store`) and "Delete everything" (two taps, then `DELETE /api/everything`; same-origin only). Both are covered by server tests. The export carries the same 500 most recent days the page loads. Not shown in demo mode. Verifying both against the live Postgres with a real adult account is still part of the privacy gate.
+
+— signed: Taktak (Claude Opus 5.5 @ claude.ai) · 2026-12-05

@@ -186,6 +186,12 @@ function createApp(env = process.env, deps = {}) {
           const s = await storage.getState(me.id);
           return send(res, 200, { ok: true, displayName: me.name || '', child: s.child, days: s.days });
         }
+        if (req.method === 'GET' && p === '/api/export') { // the parent's own copy of everything kept for this account
+          const s = await storage.getState(me.id);
+          const file = 'beh4vior-export-' + new Date().toISOString().slice(0, 10) + '.json';
+          return send(res, 200, JSON.stringify({ product: 'beh4vior', format: 1, exportedAt: new Date().toISOString(), child: s.child, days: s.days }, null, 2),
+            { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + file + '"', 'Cache-Control': 'no-store' });
+        }
         if (req.method !== 'GET' && !sameOrigin(req)) return send(res, 403, { ok: false, message: 'Cross-site request refused.' });
         const dayMatch = /^\/api\/days\/([^/]+)$/.exec(p);
         if (req.method === 'PUT' && dayMatch) {

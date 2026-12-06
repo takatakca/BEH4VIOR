@@ -110,3 +110,37 @@ test('production refuses to run half-configured', async () => {
     assert.match(page.headers.get('content-security-policy'), /default-src 'self'/);
   } finally { srv.close(); }
 });
+
+test('a parent can download a copy of their own data, and only their own', async t => {
+  const { origin, signIn } = await setup(t);
+  const a = await signIn(ID_A), b = await signIn(ID_B);
+  const h = { cookie: a.cookie, 'Content-Type': 'application/json', Origin: origin };
+  await fetch(origin + '/api/days/2026-11-10', { method: 'PUT', headers: h, body: JSON.stringify(DAY) });
+  await fetch(origin + '/api/child', { method: 'PUT', headers: h, body: JSON.stringify({ name: 'Sam' }) });
+  assert.strictEqual((await fetch(origin + '/api/export')).status, 401);
+  const r = await fetch(origin + '/api/export', { headers: { cookie: a.cookie } });
+  assert.strictEqual(r.status, 200);
+  assert.match(r.headers.get('content-disposition'), /^attachment; filename="beh4vior-export-\d{4}-\d{2}-\d{2}\.json"$/);
+  assert.strictEqual(r.headers.get('cache-control'), 'no-store');
+  const e = await r.json();
+  assert.strictEqual(e.product, 'beh4vior'); assert.strictEqual(e.format, 1);
+  assert.strictEqual(e.child.name, 'Sam'); assert.deepStrictEqual(Object.keys(e.days), ['2026-11-10']);
+  const eb = await (await fetch(origin + '/api/export', { headers: { cookie: b.cookie } })).json();
+  assert.deepStrictEqual(eb.days, {}); assert.strictEqual(eb.child, null);
+});
+
+test('delete everything removes one account only, and refuses cross-site requests', async t => {
+  const { origin, signIn } = await setup(t);
+  const a = await signIn(ID_A), b = await signIn(ID_B);
+  for (const who of [a, b]) {
+    await fetch(origin + '/api/days/2026-11-10', { method: 'PUT', headers: { cookie: who.cookie, 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify(DAY) });
+  }
+  assert.strictEqual((await fetch(origin + '/api/everything', { method: 'DELETE', headers: { Origin: origin } })).status, 401);
+  assert.strictEqual((await fetch(origin + '/api/everything', { method: 'DELETE', headers: { cookie: a.cookie, Origin: 'https://evil.example' } })).status, 403);
+  assert.strictEqual(Object.keys((await (await fetch(origin + '/api/state', { headers: { cookie: a.cookie } })).json()).days).length, 1);
+  assert.strictEqual((await fetch(origin + '/api/everything', { method: 'DELETE', headers: { cookie: a.cookie, Origin: origin } })).status, 200);
+  const sa = await (await fetch(origin + '/api/state', { headers: { cookie: a.cookie } })).json();
+  assert.deepStrictEqual(sa.days, {}); assert.strictEqual(sa.child, null);
+  const sb = await (await fetch(origin + '/api/state', { headers: { cookie: b.cookie } })).json();
+  assert.deepStrictEqual(Object.keys(sb.days), ['2026-11-10']);
+});
