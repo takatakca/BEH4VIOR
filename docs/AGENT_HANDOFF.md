@@ -1,5 +1,22 @@
 # BEH4VIOR: agent handoff
 
+## 2026-12-06 afternoon — Taktak (Claude Opus 5.5 @ claude.ai) — finalisation pass
+
+**Verified live (no cache, ~15:00 EST):** `/healthz` 200 `ok=true, signIn=takatak-v1, storage=postgres`, but **no `build` field** and `/i18n.js` 404 → production still runs an image older than PR #15. The public probe on main (run `47684065345`) says the same: "BEH4VIOR production is behind main: live=none".
+
+**Merged on main today (all CI green):** #15 export/delete and #16 FR/EN tracker (merged by the owner account in the morning), then #17 build fingerprint + probe comparison, #18 FR/EN print card + offline export, #19 keyboard focus ring (replaces draft #11, which had literal `\n` in its CSS; #11 closed with an explanation), #20 sign-in messages FR then EN. 39/39 tests.
+
+**Expected after redeploy:** `/healthz` returns `"build":"a7f334993c65"` (main at this note; it changes with any later code merge — run `node lib/build-id.js` on main). The probe then prints "PASS: production serves exactly the code on main".
+
+**Blocked (human action):**
+1. **Coolify Redeploy** of the existing BEH4VIOR app, branch `main`. This session has no Coolify access and no network route to the server. Do not create a new app.
+2. After redeploy: Matt signs in with his adult TAKATAK account; tries Download a copy and Delete everything; second account sees an empty tracker. Then the privacy gate in TASK_QUEUE.md.
+3. Agent board (foodhubca issue 105): not writable from this session.
+
+**Next code work, only after owner decisions:** TASK_QUEUE "Owner decisions needed" (scoring of the straight face, cap on catch-up goals). Do not start new features before the redeploy and the live smoke test.
+
+— signed: Taktak (Claude Opus 5.5 @ claude.ai) · 2026-12-06
+
 ## 2026-12-05 late evening — Taktak (Claude Opus 5.5 @ claude.ai)
 
 Started from main `6cf3919` (live public probe green, per the previous note). Two PRs, code only, no infrastructure, DNS or secret change, no real child data:
