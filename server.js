@@ -141,17 +141,17 @@ function createApp(env = process.env, deps = {}) {
       if (req.method === 'GET' && p === '/auth/start') {
         if (cfg.demo) return redirect(res, '/');
         if (cfg.devLogin && !authReady) return redirect(res, '/', { 'Set-Cookie': sessionCookie('dev-local', 'Local test', Date.now() + SESSION_MAX_MS) });
-        if (!authReady || !cfg.pilotReady) return send(res, 503, 'Private sign-in is not configured yet.');
+        if (!authReady || !cfg.pilotReady) return send(res, 503, 'La connexion privée n’est pas encore configurée.\n\nPrivate sign-in is not configured yet.');
         const state = b64url(crypto.randomBytes(32)); // 43 characters, as V1 requires
         const to = new URL(cfg.launch); to.searchParams.set('state', state);
         return redirect(res, to.toString(), { 'Set-Cookie': `${stateName}=${state}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${STATE_MAX_S}${secure}` });
       }
       if (req.method === 'GET' && p === '/auth/callback') {
-        if (!authReady) return send(res, 503, 'Sign-in is not configured yet.');
+        if (!authReady) return send(res, 503, 'La connexion n’est pas encore configurée.\n\nSign-in is not configured yet.');
         const code = url.searchParams.get('code') || '', state = url.searchParams.get('state') || '';
         const expected = cookies(req)[stateName] || '';
         if (!/^[A-Za-z0-9_-]{43}$/.test(code) || !/^[A-Za-z0-9_-]{43}$/.test(state) || !expected || !safeEqual(state, expected)) {
-          return send(res, 400, 'This sign-in link is not valid any more. Open BEH4VIOR again to sign in.', { 'Set-Cookie': clear(stateName) });
+          return send(res, 400, 'Ce lien de connexion n’est plus valide. Rouvrez BEH4VIOR pour vous connecter.\n\nThis sign-in link is not valid any more. Open BEH4VIOR again to sign in.', { 'Set-Cookie': clear(stateName) });
         }
         let session = null;
         try {
@@ -163,11 +163,11 @@ function createApp(env = process.env, deps = {}) {
         const until = session ? Date.parse(session.expiresAt) : NaN;
         if (!session || session.productCode !== 'beh4vior' || !Array.isArray(session.entitlements) || !session.entitlements.includes('beh4vior_free') ||
           typeof session.masterIdentityId !== 'string' || !/^[A-Za-z0-9-]{8,64}$/.test(session.masterIdentityId) || !(until > Date.now())) {
-          return send(res, 403, 'TAKATAK could not confirm this sign-in. Open BEH4VIOR again to retry.', { 'Set-Cookie': clear(stateName) });
+          return send(res, 403, 'TAKATAK n’a pas pu confirmer cette connexion. Rouvrez BEH4VIOR pour réessayer.\n\nTAKATAK could not confirm this sign-in. Open BEH4VIOR again to retry.', { 'Set-Cookie': clear(stateName) });
         }
         // Never create a signed session for unapproved production accounts.
         if (prod && (!cfg.pilotReady || !pilotIds.has(session.masterIdentityId))) {
-          return send(res, 403, 'This account is not enabled for the private BEH4VIOR pilot.',
+          return send(res, 403, 'Ce compte n’est pas activé pour le projet pilote privé BEH4VIOR.\n\nThis account is not enabled for the private BEH4VIOR pilot.',
             { 'Set-Cookie': clear(stateName) });
         }
         const exp = Math.min(until, Date.now() + SESSION_MAX_MS);

@@ -1,3 +1,5 @@
+- 2026-12-06 | Taktak (Claude Opus 5.5 @ claude.ai) | feat/fr-signin-messages-20261206 → PR #20 | done: the five plain-text sign-in error messages now French then English, 1 test, 39/39 local; PR #19 merged (focus ring), draft #11 closed as superseded with explanation | next: merge when green; Coolify redeploy — signed: Taktak · 2026-12-06
+
 - 2026-12-06 | Taktak (Claude Opus 5.5 @ claude.ai) | fix/foldable-focus-ring-20261206 → PR (replaces draft #11) | done: visible 3px keyboard focus ring on the print card; #11's CSS had literal "\n" so its selectors became "nbutton"/"n.choice" and never applied; kept #11's tests and added one that catches it; checked in Chrome by keyboard (solid 3px) | next: merge when CI green, close #11 as superseded — signed: Taktak · 2026-12-06
 
 - 2026-12-06 | Taktak (Claude Opus 5.5 @ claude.ai) | feat/fr-foldable-20261206 → PR #18 | done: French/English on the print card /foldable and its offline export (shared app/i18n.js, French defaults for new worksheets only), 34/34 local, French PDF checked: one letter page, four panels | next: merge when CI green; Coolify redeploy still needed for LIVE — signed: Taktak · 2026-12-06
