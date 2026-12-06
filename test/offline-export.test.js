@@ -18,3 +18,13 @@ test('bundled offline worksheet includes all scripts and keeps four print panels
   assert.ok(!output.includes('<a href="/">'));
   assert.match(output, /connect-src 'none'/);
 });
+
+test('offline worksheet carries both languages and no server-only note', () => {
+  execFileSync(process.execPath, [path.join(root, 'scripts', 'build-offline.cjs')], {cwd: root});
+  const output = fs.readFileSync(path.join(root, 'dist', 'BEH4VIOR-Fourfold-Offline.html'), 'utf8');
+  assert.match(output, /BEH4VIOR_I18N/);
+  assert.match(output, /Carte de défis en quatre/);
+  assert.match(output, /data-i18n="fold\.offlineNote"/);
+  assert.ok(!output.includes('data-i18n="fold.note"'));
+  assert.ok(!output.includes('<script src="/i18n.js">'));
+});

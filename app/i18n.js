@@ -39,7 +39,28 @@
       'closed.h': 'The tracker can’t be opened right now', 'signin.h': 'Sign in to open the tracker',
       'signin.p': 'BEH4VIOR uses your TAKATAK account. Your child’s sheets are visible only to you.', 'signin.btn': 'Sign in with TAKATAK',
       'store.signedInAs': 'Signed in as {name}', 'store.yourAccount': 'your TAKATAK account', 'store.signOut': 'Sign out',
-      'store.unreachable': 'The saved sheets could not be reached. Try again in a minute.'
+      'store.unreachable': 'The saved sheets could not be reached. Try again in a minute.',
+      'fold.title': 'Four-fold challenge maker — BEH4VIOR', 'fold.back': '← Back to daily tracker', 'fold.h': 'Four-fold challenge maker',
+      'fold.note': 'One sheet, four equal panels, three smiley choices. Stored on this device only; not sent to BEH4VIOR or TAKATAK servers.',
+      'fold.offlineBrand': 'BEH4VIOR — offline printable worksheet',
+      'fold.offlineNote': 'This offline worksheet makes no network requests. Enter information only on a trusted device; local browser saving may be unavailable when opening an HTML file. Print or save as PDF before closing.',
+      'fold.edit': 'Edit worksheet', 'fold.date': 'Date', 'fold.mode': 'Daily goals', 'fold.modeFour': '4 goals - 10/30/30/30', 'fold.modeThree': '3 goals - talk/listen/wait',
+      'fold.name': 'Child’s first name', 'fold.namePh': 'First name', 'fold.previous': 'Previous day’s score, if known', 'fold.previousPh': 'out of 100', 'fold.motivation': 'Motivation message',
+      'fold.goalsFour': 'Four challenges - 10 + 30 + 30 + 30 = 100 points', 'fold.goalsThree': 'Three challenges - each goal is one third of 100 points',
+      'fold.helpFour': 'Choose a face for each goal. Goal 1 is Yes/No (0 or 10). Goals 2-4 earn 0, 15, or 30. A blank face is unscored.',
+      'fold.helpThree': 'Choose a sad, straight, or happy face for every goal (0, half, or full points). All three goals count equally, with 100 as the maximum.',
+      'fold.print': 'Print or save as PDF', 'fold.clear': 'Clear this day’s saved worksheet', 'fold.preview': 'Print preview', 'fold.paper': 'Four-fold printable worksheet',
+      'fold.coverName': 'My name,', 'fold.coverNamed': '{name},', 'fold.coverLine': 'Today we make', 'fold.coverBig': 'better choices!',
+      'fold.coverMsg': 'I can be kind, make good choices, and work on my goals at school.', 'fold.motivationH': 'My motivation', 'fold.motivationDefault': 'I can learn, try, and make better choices.',
+      'fold.legendH': 'Scoring legend', 'fold.previousH': 'Previous day', 'fold.notScored': 'Not scored', 'fold.previousVal': '{n}% / 100',
+      'fold.traceH': 'I can trace my name:', 'fold.traceLabel': 'Dotted name tracing practice', 'fold.trace': 'Trace {name}',
+      'fold.challengesDay': 'My {day} challenges', 'fold.daily': 'daily', 'fold.score': 'My score:', 'fold.footer': 'Every better choice helps me learn and grow!',
+      'fold.goal': 'Goal {n}', 'fold.goalText': 'Goal {n} text', 'fold.scoreGoal': 'Score goal {n}', 'fold.pts': '{n} pts', 'fold.points': '{n} points', 'fold.myGoal': 'My goal', 'fold.na': 'N/A',
+      'fold.notYet': 'Not yet', 'fold.tried': 'I tried', 'fold.didIt': 'I did it', 'fold.choiceLabel': '{face}, goal {n}, {pts} points',
+      'fold.legendHappy': 'I did it (full points)', 'fold.legendOkThree': 'I tried (half points)', 'fold.legendOkFour': 'I tried (half points on big goals)', 'fold.legendSad': 'Still working on it (0 points)',
+      'fold.saved': 'Saved on this device only.', 'fold.saveFail': 'Could not save on this device. Print or save a PDF before closing.',
+      'fold.noStorage': 'Browser storage is unavailable. You can still print, but changes may not be saved.',
+      'fold.confirmMode': 'Switching the goal style replaces today’s goals and ratings. Continue?', 'fold.confirmClear': 'Clear this day’s locally saved worksheet?', 'fold.cleared': 'This day was cleared from this browser.'
     },
     fr: {
       title: 'Cinq bons coups',
@@ -73,7 +94,28 @@
       'closed.h': 'Le suivi ne peut pas être ouvert pour le moment', 'signin.h': 'Connectez-vous pour ouvrir le suivi',
       'signin.p': 'BEH4VIOR utilise votre compte TAKATAK. Les feuilles de votre enfant ne sont visibles que par vous.', 'signin.btn': 'Se connecter avec TAKATAK',
       'store.signedInAs': 'Connecté : {name}', 'store.yourAccount': 'votre compte TAKATAK', 'store.signOut': 'Se déconnecter',
-      'store.unreachable': 'Les feuilles enregistrées sont inaccessibles. Réessayez dans une minute.'
+      'store.unreachable': 'Les feuilles enregistrées sont inaccessibles. Réessayez dans une minute.',
+      'fold.title': 'Carte de défis en quatre — BEH4VIOR', 'fold.back': '← Retour au suivi quotidien', 'fold.h': 'Carte de défis en quatre',
+      'fold.note': 'Une feuille, quatre panneaux égaux, trois visages au choix. Gardée sur cet appareil seulement ; rien n’est envoyé aux serveurs BEH4VIOR ou TAKATAK.',
+      'fold.offlineBrand': 'BEH4VIOR — fiche imprimable hors ligne',
+      'fold.offlineNote': 'Cette fiche hors ligne ne fait aucune requête réseau. N’entrez des renseignements que sur un appareil de confiance ; l’enregistrement dans le navigateur peut être indisponible en ouvrant un fichier HTML. Imprimez ou enregistrez en PDF avant de fermer.',
+      'fold.edit': 'Modifier la fiche', 'fold.date': 'Date', 'fold.mode': 'Objectifs du jour', 'fold.modeFour': '4 objectifs - 10/30/30/30', 'fold.modeThree': '3 objectifs - parler/écouter/attendre',
+      'fold.name': 'Prénom de l’enfant', 'fold.namePh': 'Prénom', 'fold.previous': 'Résultat de la veille, si connu', 'fold.previousPh': 'sur 100', 'fold.motivation': 'Message de motivation',
+      'fold.goalsFour': 'Quatre défis - 10 + 30 + 30 + 30 = 100 points', 'fold.goalsThree': 'Trois défis - chaque objectif vaut un tiers de 100 points',
+      'fold.helpFour': 'Choisissez un visage pour chaque objectif. L’objectif 1 est Oui/Non (0 ou 10). Les objectifs 2 à 4 valent 0, 15 ou 30. Sans visage, pas de points.',
+      'fold.helpThree': 'Choisissez un visage triste, neutre ou content pour chaque objectif (0, la moitié ou tous les points). Les trois objectifs comptent également, 100 au maximum.',
+      'fold.print': 'Imprimer ou enregistrer en PDF', 'fold.clear': 'Effacer la fiche enregistrée de ce jour', 'fold.preview': 'Aperçu avant impression', 'fold.paper': 'Fiche imprimable en quatre',
+      'fold.coverName': 'Mon prénom,', 'fold.coverNamed': '{name},', 'fold.coverLine': 'Aujourd’hui, je fais', 'fold.coverBig': 'de meilleurs choix !',
+      'fold.coverMsg': 'Je peux être gentil ou gentille, faire de bons choix et travailler mes objectifs à l’école.', 'fold.motivationH': 'Ma motivation', 'fold.motivationDefault': 'Je peux apprendre, essayer et faire de meilleurs choix.',
+      'fold.legendH': 'Légende des points', 'fold.previousH': 'La veille', 'fold.notScored': 'Pas noté', 'fold.previousVal': '{n} % / 100',
+      'fold.traceH': 'Je trace mon prénom :', 'fold.traceLabel': 'Pratique de traçage du prénom en pointillés', 'fold.trace': 'Tracer {name}',
+      'fold.challengesDay': 'Mes défis du {day}', 'fold.daily': 'jour', 'fold.score': 'Mon résultat :', 'fold.footer': 'Chaque meilleur choix m’aide à apprendre et à grandir !',
+      'fold.goal': 'Objectif {n}', 'fold.goalText': 'Texte de l’objectif {n}', 'fold.scoreGoal': 'Noter l’objectif {n}', 'fold.pts': '{n} pts', 'fold.points': '{n} points', 'fold.myGoal': 'Mon objectif', 'fold.na': 'S. O.',
+      'fold.notYet': 'Pas encore', 'fold.tried': 'J’ai essayé', 'fold.didIt': 'J’ai réussi', 'fold.choiceLabel': '{face}, objectif {n}, {pts} points',
+      'fold.legendHappy': 'J’ai réussi (tous les points)', 'fold.legendOkThree': 'J’ai essayé (la moitié des points)', 'fold.legendOkFour': 'J’ai essayé (la moitié des points sur les grands objectifs)', 'fold.legendSad': 'J’y travaille encore (0 point)',
+      'fold.saved': 'Enregistré sur cet appareil seulement.', 'fold.saveFail': 'Enregistrement impossible sur cet appareil. Imprimez ou enregistrez un PDF avant de fermer.',
+      'fold.noStorage': 'Le stockage du navigateur est indisponible. Vous pouvez imprimer, mais les changements risquent de ne pas être gardés.',
+      'fold.confirmMode': 'Changer le style d’objectifs remplace les objectifs et les visages du jour. Continuer ?', 'fold.confirmClear': 'Effacer la fiche de ce jour enregistrée dans ce navigateur ?', 'fold.cleared': 'Ce jour a été effacé de ce navigateur.'
     }
   };
   // Parts of the day on the paper sheet, and the default goal for each. Saved goals keep the words they were built with.
@@ -95,9 +137,10 @@
   function period(key) { return (PERIODS[lang] && PERIODS[lang][key]) || PERIODS.en[key] || [key, '']; }
   function apply(root) {
     document.documentElement.lang = lang === 'fr' ? 'fr-CA' : 'en';
-    document.title = t('title');
+    document.title = t(document.documentElement.getAttribute('data-i18n-title') || 'title');
     (root || document).querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
     (root || document).querySelectorAll('[data-i18n-label]').forEach(function (el) { el.setAttribute('aria-label', t(el.dataset.i18nLabel)); });
+    (root || document).querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.dataset.i18nPh)); });
   }
   function set(next) {
     if (next !== 'en' && next !== 'fr') return;

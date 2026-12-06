@@ -19,18 +19,33 @@
     'I listen and come inside when asked.'
   ];
   const DEFAULT_MOTIVATION = 'Calm hands, kind words, and listening help me be ready to play with my friends.';
+  const FR = {
+    three: [
+      'Avant de me fâcher, je peux dire avec des mots ce que je ressens.',
+      'Quand un adulte répond, j’écoute la réponse.',
+      'Quand je veux expliquer, j’attends mon tour pour parler.'
+    ],
+    four: [
+      'Je dis à un adulte ce que je ressens et je comprends ce qui s’est passé.',
+      'Je partage et je laisse les autres jouer à leur tour.',
+      'J’ai des mains douces et un corps calme.',
+      'J’écoute et je rentre quand on me le demande.'
+    ],
+    motivation: 'Des mains calmes, des mots gentils et une bonne écoute m’aident à être prêt ou prête à jouer avec mes amis.'
+  };
   const rating = value => ['sad', 'ok', 'happy'].includes(value) ? value : null;
   const clamp = (text, max) => String(text ?? '').slice(0, max);
-  function newDay(date, mode = 'four') {
+  function newDay(date, mode = 'four', lang = 'en') {
     const selected = mode === 'three' ? 'three' : 'four';
     const weights = selected === 'three' ? MAX_THREE : MAX;
-    const defaults = selected === 'three' ? THREE_GOALS : DEFAULT_GOALS;
-    return { date, mode: selected, name: '', previous: '', motivation: DEFAULT_MOTIVATION,
+    const fr = lang === 'fr';
+    const defaults = fr ? FR[selected] : selected === 'three' ? THREE_GOALS : DEFAULT_GOALS;
+    return { date, mode: selected, name: '', previous: '', motivation: fr ? FR.motivation : DEFAULT_MOTIVATION,
       goals: defaults.map((text, i) => ({ text, max: weights[i], rating: null })) };
   }
-  function normalize(value, date) {
+  function normalize(value, date, lang = 'en') {
     const v = value && typeof value === 'object' ? value : {};
-    const base = newDay(date, v.mode === 'three' ? 'three' : 'four');
+    const base = newDay(date, v.mode === 'three' ? 'three' : 'four', lang);
     const p = v.previous === '' || v.previous === null || v.previous === undefined
       ? '' : Number(v.previous);
     base.name = clamp(v.name, 40).trim();
@@ -56,5 +71,5 @@
     return Math.round((day.goals || []).slice(0, mode === 'three' ? 3 : 4)
       .reduce((sum, goal, i) => sum + points(goal, i, mode), 0));
   }
-  return { MAX, MAX_THREE, DEFAULT_GOALS, THREE_GOALS, DEFAULT_MOTIVATION, newDay, normalize, points, score };
+  return { MAX, MAX_THREE, DEFAULT_GOALS, THREE_GOALS, DEFAULT_MOTIVATION, FR, newDay, normalize, points, score };
 });
