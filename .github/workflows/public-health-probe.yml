@@ -2,10 +2,15 @@ name: BEH4VIOR public production probe
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'
   pull_request:
     branches: [main]
     paths:
       - .github/workflows/public-health-probe.yml
+      - lib/build-id.js
 
 permissions:
   contents: read
@@ -16,6 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-tree
       - name: Check public root and production health
         shell: bash
         run: |
@@ -60,3 +70,17 @@ jobs:
           state_status="$(curl --silent --show-error --max-time 20 --output /tmp/beh4vior-state.json --write-out '%{http_code}' https://beh4vior.takatak.ca/api/state || true)"
           echo "BEH4VIOR unauthenticated /api/state HTTP: ${state_status:-000}"
           test "${state_status:-000}" = "401"
+
+      - name: Does production run the code on main? (warning only)
+        shell: bash
+        run: |
+          set -uo pipefail
+          expected="$(node lib/build-id.js main-tree)"
+          live="$(python3 -c 'import json;print(json.load(open("/tmp/beh4vior-health.json")).get("build") or "")')"
+          echo "main build: ${expected} ($(git -C main-tree rev-parse --short HEAD))"
+          echo "live build: ${live:-none (image older than the fingerprint)}"
+          if [ "${live}" = "${expected}" ]; then
+            echo "PASS: production serves exactly the code on main."
+          else
+            echo "::warning title=BEH4VIOR production is behind main::live=${live:-none} main=${expected}. Redeploy the existing BEH4VIOR app in Coolify (branch main)."
+          fi

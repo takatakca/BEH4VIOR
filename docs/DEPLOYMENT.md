@@ -77,3 +77,12 @@ GitHub Actions run `47579672361` (read-only, no credentials) verified:
 - `GET /api/state` without a BEH4VIOR session → HTTP 401
 
 This is a successful public, unauthenticated smoke test. It does not perform a credentialed login or prove two adult accounts' records remain isolated in the live database. The probe workflow is read-only and does not deploy or modify production.
+
+
+## Live check — 2026-12-06 ~13:20 EST (Taktak)
+
+Fetched live, no cache: `/healthz` HTTP 200 `{"ok":true,"mode":"app","signIn":"takatak-v1","storage":"postgres"}`; but `/i18n.js` HTTP 404 and the served `/app.js` has neither the data export/delete nor the French strings. **Production still runs an image older than PR #15 and PR #16** (merged on main 2026-12-06 08:14 and 08:34 EST). Nothing in GitHub deploys: someone with Coolify access must press Redeploy on the existing BEH4VIOR app (branch `main`). Do not create a new app.
+
+**From now on this is visible without guessing:** `/healthz` returns `build`, a 12-character fingerprint of the shipped code (`server.js`, `lib/`, `app/`; `node lib/build-id.js` computes it from any checkout). The public probe workflow runs after every merge to main and every 6 hours, and warns "BEH4VIOR production is behind main" when the live `build` differs from main's. Until the image with this change is deployed, `build` is absent, which also means "behind".
+
+— signed: Taktak (Claude Opus 5.5 @ claude.ai) · 2026-12-06

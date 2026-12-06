@@ -144,3 +144,13 @@ test('delete everything removes one account only, and refuses cross-site request
   const sb = await (await fetch(origin + '/api/state', { headers: { cookie: b.cookie } })).json();
   assert.deepStrictEqual(Object.keys(sb.days), ['2026-11-10']);
 });
+
+test('/healthz reports the fingerprint of the shipped code, the same one the public probe computes from main', async t => {
+  const { origin } = await setup(t);
+  const h = await (await fetch(origin + '/healthz')).json();
+  const { execFileSync } = require('node:child_process');
+  const path = require('node:path');
+  const fromScript = execFileSync(process.execPath, [path.join(__dirname, '..', 'lib', 'build-id.js')]).toString().trim();
+  assert.match(h.build, /^[0-9a-f]{12}$/);
+  assert.strictEqual(h.build, fromScript);
+});
