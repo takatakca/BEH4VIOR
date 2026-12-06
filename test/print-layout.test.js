@@ -38,7 +38,7 @@ test('print layout uses four equal portrait panels and center fold guides', () =
 test('four distinct challenges, special yes/no face and no user content as markup', () => {
   const js = app('foldable.js');
   assert.match(js, /if \(state\.mode === 'three' \|\| index !== 0\) buttons\.append\(makeChoice\(index, 'ok'\)\)/);
-  assert.match(js, /blocked\.textContent = 'N\/A'/);
+  assert.match(js, /blocked\.textContent = t\('fold\.na'\)/);
   assert.match(js, /words\.textContent = goal\.text/);
   assert.match(js, /traceRoot\.replaceChildren\(\)/);
 });

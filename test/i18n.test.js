@@ -13,7 +13,7 @@ function load(language, saved) {
   const ctx = {
     window: {}, navigator: { language },
     localStorage: { getItem: k => store.get(k) || null, setItem: (k, v) => store.set(k, v) },
-    document: { readyState: 'complete', documentElement: {}, title: '', querySelectorAll: () => [] },
+    document: { readyState: 'complete', documentElement: { getAttribute: () => null }, title: '', querySelectorAll: () => [] },
   };
   vm.runInNewContext(fs.readFileSync(path.join(APP, 'i18n.js'), 'utf8'), ctx);
   return { i18n: ctx.window.BEH4VIOR_I18N, ctx, store };
@@ -32,10 +32,10 @@ test('French and English have exactly the same strings and parts of the day', ()
 test('every string the page asks for exists', () => {
   const { i18n } = load('en-CA');
   const used = new Set();
-  for (const f of ['app.js', 'storage-server.js']) {
+  for (const f of ['app.js', 'storage-server.js', 'foldable.js']) {
     for (const m of fs.readFileSync(path.join(APP, f), 'utf8').matchAll(/\bt\(\s*'([\w.]+)'/g)) used.add(m[1]);
   }
-  for (const m of fs.readFileSync(path.join(APP, 'index.html'), 'utf8').matchAll(/data-i18n(?:-label)?="([\w.]+)"/g)) used.add(m[1]);
+  for (const h of ['index.html', 'foldable.html']) for (const m of fs.readFileSync(path.join(APP, h), 'utf8').matchAll(/data-i18n(?:-label|-ph|-title)?="([\w.]+)"/g)) used.add(m[1]);
   for (const k of ['face.happy', 'face.ok', 'face.sad', 'face.missed', 'report.replace', 'report.rebuild', 'report.build',
     'say.signedOut', 'say.readOnly', 'say.saveFail', 'say.deleteSignedOut', 'say.deleteFail']) used.add(k);
   assert.ok(used.size > 40, 'found ' + used.size);

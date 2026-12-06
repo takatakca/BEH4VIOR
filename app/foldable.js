@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const core = window.BEH4VIOR_FOLDABLE;
+  const I18N = window.BEH4VIOR_I18N, t = I18N.t;
   const $ = id => document.getElementById(id);
   const key = day => 'beh4vior:foldable:v1:' + day;
   const today = () => {
@@ -22,17 +23,17 @@
 
   function load(date) {
     let raw = null;
-    try { raw = localStorage.getItem(key(date)); } catch { $('status').textContent = 'Browser storage is unavailable. You can still print, but changes may not be saved.'; }
-    try { return raw ? core.normalize(JSON.parse(raw), date) : core.newDay(date, new URLSearchParams(location.search).get('mode') === 'three' ? 'three' : 'four'); }
-    catch { return core.newDay(date); }
+    try { raw = localStorage.getItem(key(date)); } catch { $('status').textContent = t('fold.noStorage'); }
+    try { return raw ? core.normalize(JSON.parse(raw), date, I18N.lang) : core.newDay(date, new URLSearchParams(location.search).get('mode') === 'three' ? 'three' : 'four', I18N.lang); }
+    catch { return core.newDay(date, 'four', I18N.lang); }
   }
   function save() {
-    try { localStorage.setItem(key(day), JSON.stringify(state)); $('status').textContent = 'Saved on this device only.'; }
-    catch { $('status').textContent = 'Could not save on this device. Print or save a PDF before closing.'; }
+    try { localStorage.setItem(key(day), JSON.stringify(state)); $('status').textContent = t('fold.saved'); }
+    catch { $('status').textContent = t('fold.saveFail'); }
   }
   function dayLabel(date) {
     const d = new Date(date + 'T12:00:00');
-    return Number.isNaN(d.getTime()) ? 'Daily' : d.toLocaleDateString('en-CA', {weekday: 'long'});
+    return Number.isNaN(d.getTime()) ? t('fold.daily') : d.toLocaleDateString(I18N.locale, {weekday: 'long'});
   }
   function selectRating(index, kind) {
     if (state.mode !== 'three' && index === 0 && kind === 'ok') return;
@@ -46,9 +47,9 @@
     button.type = 'button';
     button.className = 'choice';
     const n = core.points({rating: kind}, index, state.mode);
-    button.innerHTML = faceSvg(kind) + '<span>' + n + ' points</span>';
+    button.innerHTML = faceSvg(kind) + '<span>' + t('fold.points', {n}) + '</span>';
     button.setAttribute('aria-pressed', state.goals[index].rating === kind ? 'true' : 'false');
-    button.setAttribute('aria-label', (kind === 'sad' ? 'Not yet' : kind === 'ok' ? 'I tried' : 'I did it') + ', goal ' + (index + 1) + ', ' + n + ' points');
+    button.setAttribute('aria-label', t('fold.choiceLabel', {face: t(kind === 'sad' ? 'fold.notYet' : kind === 'ok' ? 'fold.tried' : 'fold.didIt'), n: index + 1, pts: n}));
     button.addEventListener('click', () => selectRating(index, kind));
     return button;
   }
@@ -59,24 +60,24 @@
       const wrap = document.createElement('div');
       const label = document.createElement('label');
       label.className = 'goal-input';
-      label.textContent = 'Goal ' + (index + 1) + ' ';
+      label.textContent = t('fold.goal', {n: index + 1}) + ' ';
       const input = document.createElement('input');
       input.type = 'text';
       input.maxLength = 110;
       input.value = goal.text;
-      input.setAttribute('aria-label', 'Goal ' + (index + 1) + ' text');
+      input.setAttribute('aria-label', t('fold.goalText', {n: index + 1}));
       input.addEventListener('input', () => {
         state.goals[index].text = input.value;
         save();
         drawPreview();
       });
       const value = document.createElement('strong');
-      value.textContent = goal.max + ' pts';
+      value.textContent = t('fold.pts', {n: goal.max});
       label.append(input, value);
       const buttons = document.createElement('div');
       buttons.className = 'rating-controls';
       buttons.setAttribute('role', 'group');
-      buttons.setAttribute('aria-label', 'Score goal ' + (index + 1));
+      buttons.setAttribute('aria-label', t('fold.scoreGoal', {n: index + 1}));
       buttons.append(makeChoice(index, 'sad'));
       if (state.mode === 'three' || index !== 0) buttons.append(makeChoice(index, 'ok'));
       buttons.append(makeChoice(index, 'happy'));
@@ -99,10 +100,10 @@
       const number = document.createElement('strong');
       number.textContent = (i + 1) + '.';
       const words = document.createElement('div');
-      words.textContent = goal.text || 'My goal';
+      words.textContent = goal.text || t('fold.myGoal');
       const max = document.createElement('div');
       max.className = 'max-label';
-      max.textContent = goal.max + ' pts';
+      max.textContent = t('fold.pts', {n: goal.max});
       words.append(document.createElement('br'), max);
       const faces = document.createElement('div');
       faces.className = 'faces';
@@ -110,7 +111,7 @@
       if (state.mode === 'four' && i === 0) {
         const blocked = document.createElement('span');
         blocked.className = 'notapplicable';
-        blocked.textContent = 'N/A';
+        blocked.textContent = t('fold.na');
         faces.append(blocked);
       } else faces.append(printFace('ok', goal.rating));
       faces.append(printFace('happy', goal.rating));
@@ -119,15 +120,15 @@
     });
   }
   function drawPreview() {
-    $('cover-name').textContent = state.name ? state.name + ',' : 'My name,';
-    $('print-motivation').textContent = state.motivation || 'I can learn, try, and make better choices.';
-    $('print-previous').textContent = state.previous === '' ? 'Not scored' : state.previous + '% / 100';
-    $('challenge-title').textContent = 'My ' + dayLabel(day) + ' challenges';
+    $('cover-name').textContent = state.name ? t('fold.coverNamed', {name: state.name}) : t('fold.coverName');
+    $('print-motivation').textContent = state.motivation || t('fold.motivationDefault');
+    $('print-previous').textContent = state.previous === '' ? t('fold.notScored') : t('fold.previousVal', {n: state.previous});
+    $('challenge-title').textContent = t('fold.challengesDay', {day: dayLabel(day)});
     $('print-score').textContent = state.goals.some(g => g.rating) ? core.score(state) + ' / 100' : '— / 100';
     const trace = window.BEH4VIOR_TRACING.traceName(state.name);
     const traceRoot = $('print-trace');
     traceRoot.replaceChildren();
-    traceRoot.setAttribute('aria-label', 'Trace ' + trace.label);
+    traceRoot.setAttribute('aria-label', t('fold.trace', {name: trace.label}));
     for (const glyph of trace.glyphs) {
       if (!glyph.path) continue;
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -140,7 +141,7 @@
   function drawLegend() {
     const holder = $('legend');
     holder.replaceChildren();
-    [['happy', 'I did it (full points)'], ['ok', state.mode === 'three' ? 'I tried (half points)' : 'I tried (half points on big goals)'], ['sad', 'Still working on it (0 points)']].forEach(([kind, label]) => {
+    [['happy', t('fold.legendHappy')], ['ok', t(state.mode === 'three' ? 'fold.legendOkThree' : 'fold.legendOkFour')], ['sad', t('fold.legendSad')]].forEach(([kind, label]) => {
       const p = document.createElement('p');
       p.innerHTML = faceSvg(kind);
       const span = document.createElement('span');
@@ -152,8 +153,8 @@
   function populate() {
     $('day').value = day;
     $('mode').value = state.mode;
-    $('goals-title').textContent = state.mode === 'three' ? 'Three challenges - each goal is one third of 100 points' : 'Four challenges - 10 + 30 + 30 + 30 = 100 points';
-    $('scoring-help').textContent = state.mode === 'three' ? 'Choose a sad, straight, or happy face for every goal (0, half, or full points). All three goals count equally, with 100 as the maximum.' : 'Choose a face for each goal. Goal 1 is Yes/No (0 or 10). Goals 2-4 earn 0, 15, or 30. A blank face is unscored.';
+    $('goals-title').textContent = t(state.mode === 'three' ? 'fold.goalsThree' : 'fold.goalsFour');
+    $('scoring-help').textContent = t(state.mode === 'three' ? 'fold.helpThree' : 'fold.helpFour');
     $('name').value = state.name;
     $('previous').value = state.previous;
     $('motivation').value = state.motivation;
@@ -164,11 +165,11 @@
   $('mode').addEventListener('change', e => {
     const requested = e.target.value === 'three' ? 'three' : 'four';
     if (requested === state.mode) return;
-    if (!window.confirm('Switching the goal style replaces today\'s goals and ratings. Continue?')) {
+    if (!window.confirm(t('fold.confirmMode'))) {
       e.target.value = state.mode; return;
     }
     const before = state;
-    state = core.newDay(day, requested);
+    state = core.newDay(day, requested, I18N.lang);
     state.name = before.name;
     state.previous = before.previous;
     state.motivation = before.motivation;
@@ -188,12 +189,17 @@
   $('motivation').addEventListener('input', e => { state.motivation = e.target.value.slice(0, 200); save(); drawPreview(); });
   $('print').addEventListener('click', () => window.print());
   $('clear').addEventListener('click', () => {
-    if (!window.confirm('Clear this day\'s locally saved worksheet?')) return;
+    if (!window.confirm(t('fold.confirmClear'))) return;
     try { localStorage.removeItem(key(day)); } catch {}
-    state = core.newDay(day, state.mode);
+    state = core.newDay(day, state.mode, I18N.lang);
     populate();
-    $('status').textContent = 'This day was cleared from this browser.';
+    $('status').textContent = t('fold.cleared');
   });
+  const langBtn = $('lang');
+  const syncLangBtn = () => { if (langBtn) langBtn.lang = I18N.lang === 'fr' ? 'en' : 'fr'; };
+  if (langBtn) langBtn.addEventListener('click', () => I18N.set(I18N.lang === 'fr' ? 'en' : 'fr'));
+  I18N.onChange(() => { syncLangBtn(); populate(); }); // the worksheet's own saved words stay as they are
+  syncLangBtn();
   drawLegend();
   state = load(day);
   populate();

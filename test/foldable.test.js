@@ -37,3 +37,17 @@ test('blank day and partial day are valid', () => {
   assert.equal(d.name, '');
   assert.equal(d.previous, '');
 });
+
+test('a new French worksheet has French defaults and the same points; saved words are never translated', () => {
+  const core = require('../app/foldable-core.js');
+  for (const mode of ['four', 'three']) {
+    const en = core.newDay('2026-12-07', mode), fr = core.newDay('2026-12-07', mode, 'fr');
+    assert.deepEqual(fr.goals.map(g => g.max), en.goals.map(g => g.max));
+    assert.equal(fr.goals.length, en.goals.length);
+    assert.ok(fr.goals.every((g, i) => g.text && g.text !== en.goals[i].text));
+    assert.notEqual(fr.motivation, en.motivation);
+  }
+  const saved = core.normalize({ mode: 'four', goals: [{ text: 'Typed by a parent', rating: 'happy' }] }, '2026-12-07', 'fr');
+  assert.equal(saved.goals[0].text, 'Typed by a parent');
+  assert.equal(saved.goals[1].text, core.FR.four[1]);
+});
