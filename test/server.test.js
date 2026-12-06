@@ -154,3 +154,13 @@ test('/healthz reports the fingerprint of the shipped code, the same one the pub
   assert.match(h.build, /^[0-9a-f]{12}$/);
   assert.strictEqual(h.build, fromScript);
 });
+
+test('sign-in error messages are shown in French, then English', async t => {
+  const { origin } = await setup(t);
+  const r = await fetch(origin + '/auth/callback?code=x&state=y', { redirect: 'manual' });
+  assert.strictEqual(r.status, 400);
+  assert.match(r.headers.get('content-type'), /text\/plain; charset=utf-8/);
+  const body = await r.text();
+  assert.match(body, /^Ce lien de connexion n’est plus valide\./);
+  assert.match(body, /This sign-in link is not valid any more\./);
+});
