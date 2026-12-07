@@ -1,0 +1,50 @@
+# BEH4VIOR — Loi 25 et directives transversales — état vérifié
+
+Date de vérification : 2026-12-06 / 2026-12-07 UTC
+Dépôt : https://github.com/takatakca/BEH4VIOR
+Production : https://beh4vior.takatak.ca
+Branche examinée : main, commit 5324a5acad4dd51c605a50bbfebc84f99922550a
+Build attendu de main : a7f334993c65
+
+## Résultat exécuté en direct
+Le workflow externe GitHub Actions « BEH4VIOR public production probe », exécution 47721832044, s'est terminé SUCCESS le 2026-12-07 à 00:21 UTC. Son journal confirme :
+- GET / : HTTP 200
+- GET /healthz : HTTP 200, JSON ok=true, mode=app, signIn=takatak-v1, storage=postgres
+- GET /auth/start : HTTP 303 ; redirection TAKATAK-V1 et état de 43 caractères valides
+- Route de lancement V1 sans session : HTTP 307 vers TAKATAK /login
+- GET /api/state sans session : HTTP 401
+- Build main calculé : a7f334993c65
+- Build LIVE : absent (« none (image older than the fingerprint) »). La production ne sert donc pas le commit courant. L'étape de comparaison est explicitement warning-only; le succès du workflow ne signifie pas que le build est à jour.
+
+## Audit du code actuellement sur main — non équivalent à une preuve LIVE
+Lecture des fichiers app/index.html, server.js, app/app.js, app/i18n.js et du runbook :
+- Aucun lien, route ou interface de politique de confidentialité bilingue n'est actuellement déclaré dans la page principale.
+- Aucun mécanisme de consentement cookies/traceurs ni de blocage préalable des ressources non essentielles n'est présent dans la page principale.
+- Aucune interface de demande d'accès/rectification/retrait de consentement distincte n'est visible. L'API possède GET /api/export et DELETE /api/everything, mais la suppression/export en production n'ont pas été exercés avec un compte réel; l'API ne démontre pas à elle seule un processus complet de droits.
+- Le code existant utilise une connexion TAKATAK-V1 et un stockage PostgreSQL; aucune collecte de paiement ou réservation n'est prévue dans l'architecture actuelle.
+- La page principale n'a pas de bulle Need help / aide ni de pop-up d'inscription. Le produit est un suivi privé de comportements d'enfants et la connexion est déjà déléguée à TAKATAK-V1. Une incitation marketing à l'inscription / remise visant un enfant ne doit pas être ajoutée sans décision explicite, conception parentale et examen vie privée. Aucun montant de rabais n'est consigné dans les sources examinées : ne pas en inventer.
+- L'interface existante offre actuellement français/anglais sur main; espagnol et sélecteur trilingue ne sont pas implémentés. La page déclare lang="en" et charge Google Fonts depuis un tiers au chargement, avant tout consentement. Ce chargement doit être localisé ou bloqué tant que le régime de consentement n'est pas déterminé.
+- Aucune réservation, commande ou paiement n'est présent dans ce produit; les exigences de formulaires correspondantes sont sans objet pour le périmètre courant.
+
+## Loi 25 — statut
+NON CONFORME / NON CERTIFIABLE en l'état. La production n'est pas alignée sur main et aucune preuve de consentement ou de droits des personnes n'est établie. Le nom « Pierre Lévesque » est une instruction du propriétaire pour la politique, mais la nomination officielle, les coordonnées de contact et l'exactitude juridique de cette nomination doivent être confirmées par le responsable de l'entreprise avant publication. Il faut notamment compléter :
+1. Politique FR/EN accessible globalement, finalités, catégories, durées, destinataires, transferts, mesures de sécurité, droits et contact du responsable nommé.
+2. Consentement explicite, granulaire et révocable pour cookies/traceurs non essentiels; aucun script, pixel, police distante ou SDK non essentiel avant le choix.
+3. Inventaire des données réellement collectées, minimisation, finalités et calendrier de conservation.
+4. Canaux authentifiés et opérationnels pour accès, rectification, suppression et retrait; preuve d'exécution et gestion des sauvegardes/rétention.
+5. Évaluation des facteurs relatifs à la vie privée et approbations écrites parentales/scolaires avant toute donnée d'enfant réelle; revue juridique spécialisée. Le dépôt suit déjà une politique de blocage des données réelles jusqu'à fermeture de cette gate.
+
+## Directives générales des sites — applicabilité
+- Langues : sélecteur FR/EN/ES permanent et mémorisation absents; seul FR/EN est présent dans la branche actuelle.
+- Pop-up inscription/rabais : absent. À ne pas activer pour ce produit jeunesse tant que l'inscription parentale et le rabais n'ont pas été explicitement définis et approuvés. Aucun montant n'est présent dans les notes lues.
+- Bulle d'aide : absente de la page principale; aucun test mobile LIVE possible tant que le build n'est pas redeployé et vérifiable.
+- Formulaires réservation/paiement : aucun dans le produit actuel.
+
+## Bloqueurs / actions requises
+1. Responsable Coolify autorisé : redéployer l'application BEH4VIOR EXISTANTE sur main; ne pas créer une deuxième application ni changer DNS/secrets sans diagnostic.
+2. Implémenter en branche et faire réviser les éléments manquants de politique, consentement, droits et i18n; CI puis fusion contrôlée.
+3. Matt / organisation : confirmer la nomination et les coordonnées de Pierre Lévesque, les finalités/rétentions, l'évaluation vie privée, les consentements parentaux et l'accord scolaire requis.
+4. Après déploiement, répéter une sonde externe incluant fingerprint, auditer toutes les pages et ressources réseau, puis faire les tests authentifiés des droits et l'inspection mobile.
+5. Ne pas saisir de renseignements réels d'enfants avant validation formelle.
+
+Aucun changement de code applicatif, déploiement, DNS, secret ou accès Coolify n'a été effectué pendant cet audit. Aucune donnée réelle d'enfant n'a été utilisée. Cette note décrit des faits techniques observés; elle ne constitue pas un avis juridique.
