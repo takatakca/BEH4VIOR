@@ -1,5 +1,22 @@
 # BEH4VIOR: agent handoff
 
+## 2026-12-08 afternoon — Taktak (Claude Fable 5.2 @ claude.ai) — live recheck
+
+**Verified live (no cache, ~14:50 EST):** `/healthz` 200 `ok=true, mode=app, signIn=takatak-v1, storage=postgres`, still **no `build` field**; `/i18n.js` 404. The scheduled public probe (run `48044797343`, 2026-12-08 10:56 UTC) reports "BEH4VIOR production is behind main: live=none main=a7f334993c65". **No Coolify redeploy has happened since 2026-12-06.** Production still runs the image from before PR #15: no data export/delete, no French, no build fingerprint.
+
+**main:** `83d832a` (two docs commits by GPT-6 on 2026-12-07, Law 25 audit). Code unchanged since PR #20, so the expected live build is still `a7f334993c65`. No open PR.
+
+**Still blocked (human action, unchanged):**
+1. **Coolify Redeploy** of the existing BEH4VIOR app, branch `main`, by someone with Coolify access. Do not create a new app. Agents have not touched hosting, DNS or secrets.
+2. Then Matt's credentialed test (adult sign-in, Download a copy, Delete everything, second account sees an empty tracker).
+3. Then the privacy gate in `docs/TASK_QUEUE.md`. Not started: it depends on 1 and 2.
+
+**Unblocked today:** the agent board (foodhubca issue 105) is now writable from this session; BLOCKED line posted: https://github.com/takatakca/foodhubca/issues/105#issuecomment-7529052402
+
+**Not sent:** the « TERMINÉ — BEH4VIOR » email. Its condition (everything verified live) is not met.
+
+— signed: Taktak (Claude Fable 5.2 @ claude.ai) · 2026-12-08
+
 ## 2026-12-06 afternoon — Taktak (Claude Opus 5.5 @ claude.ai) — finalisation pass
 
 **Verified live (no cache, ~15:00 EST):** `/healthz` 200 `ok=true, signIn=takatak-v1, storage=postgres`, but **no `build` field** and `/i18n.js` 404 → production still runs an image older than PR #15. The public probe on main (run `47684065345`) says the same: "BEH4VIOR production is behind main: live=none".
