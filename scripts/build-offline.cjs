@@ -12,6 +12,9 @@ for (const file of ['i18n.js', 'foldable-core.js', 'tracing-core.js', 'foldable.
   if (source.includes('</script>')) throw new Error('Unexpected script end tag in ' + file);
   html = html.replace(marker, '<script>\n' + source + '\n</script>');
 }
+const legal = '<footer class="legal"><a href="/confidentialite">Confidentialité · Privacy</a></footer>';
+if (!html.includes(legal)) throw new Error('privacy footer marker not found');
+html = html.replace(legal, ''); // the offline file has no server page to link to
 const oldBack = '<a href="/" data-i18n="fold.back">← Back to daily tracker</a>';
 if (!html.includes(oldBack)) throw new Error('Unexpected back link');
 html = html.replace(oldBack, '<span data-i18n="fold.offlineBrand">BEH4VIOR — offline printable worksheet</span>');
