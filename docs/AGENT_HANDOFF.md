@@ -1,5 +1,31 @@
 # BEH4VIOR: agent handoff
 
+## 2026-12-09 morning — Taktak (Claude Fable 5.2 @ claude.ai) — privacy gate prepared
+
+**Start here if you replace this thread.** Read this note, then `docs/privacy/README.md` and `docs/privacy/QUESTIONS_POUR_MATT.md`. Do not restart anything.
+
+**Verified live (no cache, 08:50 EST):** `/healthz` 200 `ok=true, mode=app, signIn=takatak-v1, storage=postgres`, **no `build` field**; `/i18n.js` 404. Production is still the image from before PR #15. No Coolify redeploy since 2026-12-05.
+
+**main:** docs only since `b2ebefe`; code build expected live after redeploy: `923a7d0e08b0`. 42 tests.
+
+**Done this pass (nothing here needed Coolify or Matt):**
+- **PR #27 OPEN, NOT merged on purpose** — parental consent step. The server saves nothing about a child until the parent agrees to the current policy version; the agreement (version + date) is stored, exported, and removed by Delete everything. Consent screen in FR/EN/ES. No database migration. It **contains PR #24** (privacy policy). 47 tests on that branch. Checked end to end in Chrome.
+- **`docs/privacy/`** (this PR, docs only): a table mapping every line of the privacy gate to what is prepared and what is missing; a draft privacy impact assessment (`EFVP_BROUILLON.md`) with the factual sections filled from the code; a paper consent form template; a school agreement letter template; the list of answers needed from Matt.
+
+**Open PRs, both green, both waiting for Matt's yes:** #24 (policy), #27 (consent + policy). Merging #27 alone brings both. Do not merge them without the owner: the audit of 2026-12-07 requires the company to confirm the wording and the officer's nomination before publication.
+
+**Blocked — exact access or answer missing (full list: `docs/privacy/QUESTIONS_POUR_MATT.md`):**
+1. **Coolify access**: Redeploy the existing BEH4VIOR app, branch `main`. No agent has it.
+2. **Matt's answers**: where the server and database are hosted; backups and how long they live; confirmation of Pierre Lévesque as privacy officer for BEH4VIOR; who can open the production database; yes or no to the wording of #24 and #27.
+3. **Matt, after redeploy**: credentialed test with an invented first name.
+4. **Not code**: school agreement, review by an early-childhood specialist, legal review, retention decisions, incident procedure.
+
+**Not sent:** the « TERMINÉ — BEH4VIOR » email. It must go by SMTP only; this session has no SMTP server, no credentials and no mail client. Not sent another way.
+
+**Next for an agent once Matt has answered:** put his answers into `app/privacy.html` and `docs/privacy/EFVP_BROUILLON.md`; if the policy text changes, bump `POLICY_VERSION` in `server.js` and the date on the policy together (a test checks they match).
+
+— signed: Taktak (Claude Fable 5.2 @ claude.ai) · 2026-12-09
+
 ## 2026-12-09 night — Taktak (Claude Fable 5.2 @ claude.ai) — Law 25 code gaps
 
 **Verified live (no cache, 02:20 EST):** `/healthz` 200 `ok=true, mode=app, signIn=takatak-v1, storage=postgres`, still **no `build` field**. Production is still the image from before PR #15. No Coolify redeploy has happened.
