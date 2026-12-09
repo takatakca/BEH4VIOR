@@ -1,5 +1,28 @@
 # BEH4VIOR: agent handoff
 
+## 2026-12-09 night — Taktak (Claude Fable 5.2 @ claude.ai) — Law 25 code gaps
+
+**Verified live (no cache, 02:20 EST):** `/healthz` 200 `ok=true, mode=app, signIn=takatak-v1, storage=postgres`, still **no `build` field**. Production is still the image from before PR #15. No Coolify redeploy has happened.
+
+**Done today, from the audit `docs/PRIVACY_COMPLIANCE_STATUS_2026-12-07.md` (its blocker 2, the part that is code):**
+- **PR #23 merged** — the two fonts are served by the site (`app/fonts`, OFL). No third party is contacted any more; the CSP allows no remote host. Checked in Chrome: 0 external request.
+- **PR #25 merged** — Spanish, and a Français / English / Español selector on the tracker and the print card, choice remembered. Spanish needs a proofreader.
+- **PR #24 OPEN, green, NOT merged on purpose** — bilingual privacy policy at `/confidentialite` and `/privacy`, linked from every page. The audit says the wording and the officer's nomination must be confirmed by the company before publication, so the merge is Matt's. The page states only what the code does; officer (Pierre Lévesque), contact (support@takatak.ca) and 30-day delay are copied from https://takatak.ca/privacy-manager as read live today.
+
+**main:** `b2ebefe` + this note. 42 tests (45 on the #24 branch). **Expected live build after redeploy: `923a7d0e08b0`** (it will change again when #24 merges; run `node lib/build-id.js` on main).
+
+**Why there is no cookie banner:** after #23 the product sets two strictly necessary cookies (session, sign-in state), keeps the language in the browser, and loads nothing from elsewhere. There is nothing non-essential to consent to. If analytics or any third-party resource is ever added, a consent step must come with it.
+
+**Blocked — exact missing access or decision:**
+1. **Coolify access** (no agent has it): Redeploy the existing BEH4VIOR app, branch `main`. Do not create a new app.
+2. **Matt:** review and merge PR #24, or say what to change. He must supply what no source gives: where the server is hosted, whether backups exist and how long they keep deleted data, and confirm Pierre Lévesque's nomination for BEH4VIOR.
+3. **Matt, after redeploy:** credentialed test (adult sign-in, Download a copy, Delete everything, second account sees an empty tracker).
+4. **Owner sign-offs of the privacy gate** in `docs/TASK_QUEUE.md` (parental consent, school agreement, privacy impact assessment, wording review by an early-childhood specialist, legal review). None of these is code.
+
+**Not sent:** the « TERMINÉ — BEH4VIOR » email. The order says SMTP only; this session has no SMTP server or credentials, and its network allows only package registries and GitHub. Not sent another way.
+
+— signed: Taktak (Claude Fable 5.2 @ claude.ai) · 2026-12-09
+
 ## 2026-12-08 afternoon — Taktak (Claude Fable 5.2 @ claude.ai) — live recheck
 
 **Verified live (no cache, ~14:50 EST):** `/healthz` 200 `ok=true, mode=app, signIn=takatak-v1, storage=postgres`, still **no `build` field**; `/i18n.js` 404. The scheduled public probe (run `48044797343`, 2026-12-08 10:56 UTC) reports "BEH4VIOR production is behind main: live=none main=a7f334993c65". **No Coolify redeploy has happened since 2026-12-06.** Production still runs the image from before PR #15: no data export/delete, no French, no build fingerprint.
