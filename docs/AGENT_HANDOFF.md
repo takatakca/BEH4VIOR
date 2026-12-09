@@ -1,3 +1,27 @@
+# Mise à jour de relève — GPT-6 — 2026-12-09 10:52 HNE
+
+## Dernier état vérifié
+- main : `5def3cbeca24de3cba51f6213b6e85a51efa970e` (fusion PR #28).
+- CI main : run `48317408658` SUCCESS. Tests, syntaxe, Chrome headless, QA PDF et export hors ligne.
+- Sonde LIVE : run `48317408381` SUCCESS pour root 200, health 200 (TAKATAK-V1/PostgreSQL), auth start 303, lancement V1 sans session 307, API sans session 401. Mais build LIVE absent; build main attendu `923a7d0e08b0`. Comparaison warning-only. Le succès de la sonde ne signifie pas que la production est à jour.
+- PR #23 et #25 fusionnées; #28 fusionnée. PR #24 (politique) et #27 (consentement + politique) sont ouvertes, CI verte, à ne pas fusionner sans le oui explicite de Matt. #27 contient #24.
+- Tickets #5 et #6 fermés comme not_planned mais leurs critères de sécurité/produit restent à satisfaire; suivre docs/privacy/README.md et QUESTIONS_POUR_MATT.md comme gate active.
+- Dépendances : `pg@8.13.1` seul runtime; aucun Resend, Nodemailer/SMTP, MongoDB ou Mongoose. Aucune fonction email dans l'app. En production, DATABASE_URL/PostgreSQL obligatoire; JSON file storage uniquement local dev et refusé en prod.
+- Analyse ClassDojo : `docs/COMPETITIVE_ANALYSIS_2026-12-09.md` ajoutée à main. PR #29 fermée comme redondante après ajout de l'analyse à main et mise à jour du WORKLOG.
+- Drive journal mis à jour : « 2026-12-09 matin — BEH4VIOR — portail de confidentialité préparé — journal Taktak ».
+- Courriel TERMINÉ : non envoyé, aucun canal SMTP ni identifiants SMTP disponibles. Ne pas utiliser Gmail/API comme contournement SMTP.
+
+## Prochaine séquence
+1. Matt ou opérateur autorisé : redéployer l'application BEH4VIOR EXISTANTE dans Coolify, branche main; ne pas créer une deuxième app.
+2. Matt : répondre à docs/privacy/QUESTIONS_POUR_MATT.md (hébergement/pays/fournisseur, sauvegardes et durée, nomination Pierre Lévesque et contact, rôles d'accès DB, oui/non #24 et #27).
+3. Après redéploiement : relancer sonde, confirmer build `923a7d0e08b0` (ou nouveau hash si changement), puis tests avec compte adulte et prénom inventé : consentement, écriture, export, suppression/retrait, deuxième compte isolé. Aucun vrai enfant.
+4. Compléter EFVP et approbations non-code : parent, école si enseignant, relecture petite enfance, juriste, procédure incident, rétention, test Android/impression.
+5. Réévaluer l'email de fin seulement si la mission est terminée et qu'un canal SMTP authentifié est disponible.
+
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
 # BEH4VIOR: agent handoff
 
 ## 2026-12-09 morning — Taktak (Claude Fable 5.2 @ claude.ai) — privacy gate prepared
