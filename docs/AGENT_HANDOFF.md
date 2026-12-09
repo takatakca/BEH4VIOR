@@ -1,3 +1,17 @@
+# Mise à jour — sonde LIVE la plus récente, 2026-12-09 22:15 UTC
+
+- Run public probe **48418162115** terminé SUCCESS à 22:15:31 UTC sur main 5affaeae. Résultats : root 200; /healthz 200; /auth/start 303; route V1 anonyme 307 vers /login; /api/state anonyme 401.
+- JSON /healthz : ok=true, signIn=takatak-v1, storage=postgres, aucun champ build.
+- Build main calculé : **923a7d0e08b0**. Build LIVE : **ABSENT**. Le log confirme « live build: none (image older than the fingerprint) ». Production accessible mais version non certifiée; le redéploiement n'a pas eu lieu / n'est pas prouvé.
+- Aucun accès Coolify dans cette session Chat; opérateur autorisé doit redeployer l'application BEH4VIOR EXISTANTE, dépôt takatakca/BEH4VIOR, branche main. Ne créer aucune nouvelle application et ne toucher ni DNS, secrets, variables, ni PostgreSQL.
+- Tant que le fingerprint LIVE n'égale pas 923a7d0e08b0, les tests authentifiés TAKATAK Auth et isolation de deux comptes ne sont pas commencés. Après redeploy : deux comptes adultes autorisés, prénom fictif, consentement, enregistrement, export, suppression/retrait, compte secondaire vide; aucune donnée réelle d'enfant.
+- PR #24/#27 et réponses Matt (hébergement, sauvegardes/rétention, responsable protection, accès DB) restent requises; EFVP, accords/revues humaines, Android/impression restent ouverts.
+- Courriel TERMINÉ — BEH4VIOR non envoyé : projet non finalisé.
+
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
 # Mise à jour de relève — GPT-6 — 2026-12-09, revalidation après 12:53
 
 ## Nouvelle vérification LIVE
