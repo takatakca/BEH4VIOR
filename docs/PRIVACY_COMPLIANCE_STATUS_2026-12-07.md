@@ -60,3 +60,18 @@ Le texte ci-dessus reste tel qu'écrit le 7 décembre. Changements depuis, dans 
 - **Canal pour les droits :** la politique décrit l'export, la correction, la suppression et l'adresse du responsable. La preuve d'exécution en production avec un vrai compte reste à faire par Matt après le redéploiement.
 
 Toujours ouverts, et aucun n'est du code : lieu d'hébergement, sauvegardes et durée de conservation, nomination confirmée du responsable, évaluation des facteurs relatifs à la vie privée, consentements parentaux et accord scolaire, revue juridique. Empreinte attendue en ligne après redéploiement de main : `923a7d0e08b0`.
+
+## Vérification de suivi — 2026-12-09 10:52 HNE — GPT-6
+
+Dernier commit main : `5def3cbeca24de3cba51f6213b6e85a51efa970e`. La sonde externe GitHub Actions `48317408381` confirme root 200, /healthz 200, /auth/start 303, V1 sans session 307, /api/state sans session 401. Build LIVE absent, build main attendu `923a7d0e08b0`; la production est encore en retard. Le workflow passe car la comparaison est un avertissement seulement.
+
+Depuis l'audit initial :
+- PR #23 fusionnée : polices locales, aucune ressource externe, CSP sans hôte tiers.
+- PR #25 fusionnée : sélecteur FR/EN/ES mémorisé sur suivi et fiche imprimable; relecture espagnole encore nécessaire.
+- PR #24 ouverte, CI verte : politique bilingue, routes /confidentialite et /privacy, pied de page sur les pages. Attente du oui de Matt et des réponses sur l'hébergement, sauvegardes et nomination du responsable.
+- PR #27 ouverte, CI verte : consentement parental bloquant avant toute écriture, version/date d'accord, export et retrait via suppression. Contient #24. Attente du oui de Matt.
+- PR #28 fusionnée : dossier de confidentialité préparatoire et brouillon EFVP.
+
+La politique de cookies ne requiert pas de bannière tant que le site n'utilise que des témoins strictement nécessaires et ne charge aucun traceur non essentiel; réévaluer avant d'ajouter une mesure d'audience ou un tiers. Le consentement parental pour le traitement des données d'enfant est distinct et implémenté uniquement dans la PR #27 non fusionnée.
+
+Loi 25 demeure **NON CERTIFIABLE** avant publication de la politique, validation des renseignements d'hébergement et des sauvegardes, confirmation de Pierre Lévesque, signature EFVP, approbations parentales/scolaires et revue spécialisée/juridique. Aucun renseignement réel d'enfant avant fermeture formelle de cette gate.
