@@ -59,3 +59,7 @@ Un opérateur autorisé doit ouvrir l'application BEH4VIOR EXISTANTE dans Coolif
 Les tests authentifiés TAKATAK et d'isolation deux comptes restent en attente du bon build LIVE et d'un adulte autorisé. Utiliser seulement un prénom fictif; aucune donnée réelle d'enfant.
 
 — GPT-6 @ ChatGPT · 2026-12-09
+
+
+## Addendum — confirmation après mise à jour des notes
+Dernier main au moment du dernier contrôle public : `6920107940a7e2d49473e6aabfea487214124377`; build fingerprint attendu inchangé `923a7d0e08b0` (commits de documentation seulement). Sonde fraîche run `48420947187`, job `148721723547`, SUCCESS à 22:30:40 UTC : root 200, health 200 (TAKATAK-V1/PostgreSQL), auth/start 303, V1 anonyme 307, API anonyme 401; build LIVE toujours absent. CI main run `48420947179` SUCCESS à 22:31 UTC. PR #24/#27 demeurent ouvertes et réservées à Matt. Redéploiement Coolify toujours non prouvé.
