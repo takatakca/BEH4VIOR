@@ -51,3 +51,21 @@ test('a new French worksheet has French defaults and the same points; saved word
   assert.equal(saved.goals[0].text, 'Typed by a parent');
   assert.equal(saved.goals[1].text, core.FR.four[1]);
 });
+
+test('a new Spanish worksheet has Spanish defaults and the same points', () => {
+  const core = require('../app/foldable-core.js');
+  for (const mode of ['four', 'three']) {
+    const en = core.newDay('2026-12-09', mode), es = core.newDay('2026-12-09', mode, 'es');
+    assert.deepEqual(es.goals.map(g => g.max), en.goals.map(g => g.max));
+    assert.deepEqual(es.goals.map(g => g.text), core.ES[mode]);
+    assert.equal(es.motivation, core.ES.motivation);
+  }
+});
+
+test('both pages offer the three languages in one selector', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  for (const f of ['index.html', 'foldable.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'app', f), 'utf8');
+    assert.match(html, /<select class="lang" id="lang"[^>]*>(?:<option value="(?:fr|en|es)" lang="(?:fr|en|es)">[^<]+<\/option>){3}<\/select>/, f);
+  }
+});

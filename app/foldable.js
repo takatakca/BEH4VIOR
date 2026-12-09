@@ -196,8 +196,8 @@
     $('status').textContent = t('fold.cleared');
   });
   const langBtn = $('lang');
-  const syncLangBtn = () => { if (langBtn) langBtn.lang = I18N.lang === 'fr' ? 'en' : 'fr'; };
-  if (langBtn) langBtn.addEventListener('click', () => I18N.set(I18N.lang === 'fr' ? 'en' : 'fr'));
+  const syncLangBtn = () => { if (langBtn) langBtn.value = I18N.lang; };
+  if (langBtn) langBtn.addEventListener('change', () => I18N.set(langBtn.value));
   I18N.onChange(() => { syncLangBtn(); populate(); }); // the worksheet's own saved words stay as they are
   syncLangBtn();
   drawLegend();
