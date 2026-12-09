@@ -53,6 +53,8 @@ Concentrate on a version that can be tested online at `beh4vior.takatak.ca`, sig
 
 Owner sign-off required on each line:
 
+**Prepared 2026-12-09:** what exists for each line below, and what is still missing from the owner, is in `docs/privacy/README.md` and `docs/privacy/QUESTIONS_POUR_MATT.md`. Policy: PR #24. Parental consent step: PR #27. Both wait for the owner.
+
 - Written consent from the parent, and agreement from the school or school service centre before a teacher enters anything.
 - Quebec Law 25: privacy officer named, privacy impact assessment for a product holding minors' behaviour records, data kept in Canada where possible, a deletion path that really deletes.
 - No advertising, no analytics that leave the product, no child data used to train anything.
