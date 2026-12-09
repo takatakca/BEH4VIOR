@@ -1,3 +1,30 @@
+# Mise à jour de relève — GPT-6 — 2026-12-09, revalidation après 12:53
+
+## Nouvelle vérification LIVE
+- Probe GitHub Actions run **48367363962** (main 35e759d628032c0c9a4b274217b92c77279b73b3), job Probe public BEH4VIOR endpoint (read-only), terminé SUCCESS.
+- Résultats du journal : root 200; /healthz 200 avec {"ok":true,"mode":"app","signIn":"takatak-v1","storage":"postgres"}; /auth/start 303; route de lancement V1 sans session 307 vers /login; /api/state sans session 401.
+- Fingerprint main : **923a7d0e08b0**. Fingerprint LIVE : **absente**. Le journal affiche live build: none (image older than the fingerprint) et demande le redéploiement de l'application BEH4VIOR existante dans Coolify.
+- Conclusion : la dernière vérification disponible confirme que la production répond mais n'expose pas l'empreinte. **Aucune preuve du redéploiement; ne pas déclarer LIVE certifié.**
+- CI push associée run **48367363836** : SUCCESS.
+
+## Prochaine étape exacte / blocage
+- Aucun outil Coolify disponible dans cette session; le navigateur Opera connecté n'est pas joignable (Browser not connected). Le pool Work/Computer Use est indisponible selon le propriétaire. Le mode Chat ne donne donc pas accès à l'application Coolify authentifiée.
+- Opérateur autorisé : ouvrir l'application **BEH4VIOR existante** dans Coolify; vérifier dépôt takatakca/BEH4VIOR, branche main; lancer **Redeploy** de cette application uniquement. Ne pas créer une nouvelle app et ne changer ni DNS, ni secrets, ni variables, ni base PostgreSQL.
+- Après confirmation par l'opérateur, exécuter une nouvelle sonde et exiger /healthz.build = 923a7d0e08b0 (ou recalculer si main change). Tant que l'empreinte manque, les tests authentifiés TAKATAK Auth et d'isolation de deux comptes restent reportés.
+
+## Autres gates inchangées
+- PR #24 et #27 restent en attente du oui explicite de Matt; #27 inclut #24.
+- Réponses Matt encore requises : lieu/fournisseur d'hébergement, politique de sauvegardes et rétention, nomination du responsable de la protection, rôles d'accès DB, approbation des textes.
+- Après redeploy : deux comptes adultes autorisés, prénom fictif, consentement, enregistrement, export, suppression/retrait et vérification d'isolation; aucune donnée réelle d'enfant.
+- EFVP, signatures/relectures et essais physiques/Android demeurent ouverts.
+
+## Courriel
+- TERMINÉ — BEH4VIOR non envoyé : tâche non terminée.
+
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
 # Mise à jour de relève — GPT-6 — 2026-12-09 12:53 HNE
 
 ## Vérification fraîche en mode Chat
