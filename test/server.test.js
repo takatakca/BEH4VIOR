@@ -164,3 +164,25 @@ test('sign-in error messages are shown in French, then English', async t => {
   assert.match(body, /^Ce lien de connexion n’est plus valide\./);
   assert.match(body, /This sign-in link is not valid any more\./);
 });
+
+test('no page contacts a third party: fonts are served by the site itself', async t => {
+  const { origin } = await setup(t);
+  const fsx = require('node:fs'), pathx = require('node:path');
+  const appDir = pathx.join(__dirname, '..', 'app');
+  for (const f of fsx.readdirSync(appDir).filter(f => /\.(html|js)$/.test(f))) {
+    const text = fsx.readFileSync(pathx.join(appDir, f), 'utf8');
+    // resources the browser fetches by itself (a plain <a href> link the reader chooses to follow is not one)
+    const remote = [...text.matchAll(/<(?:script|img|link|iframe|source|video|audio)\b[^>]*\b(?:src|href)=["'](?:https?:)?\/\/[^"']+|url\(["']?(?:https?:)?\/\/[^)]+|@import[^;]*\/\//g)].map(m => m[0]);
+    assert.deepStrictEqual(remote, [], f + ' loads a remote resource');
+  }
+  const page = await fetch(origin + '/');
+  const csp = page.headers.get('content-security-policy');
+  assert.ok(!/https?:/.test(csp), 'CSP still allows a remote host: ' + csp);
+  assert.match(csp, /font-src 'self'/);
+  for (const name of ['fredoka', 'nunito']) {
+    const r = await fetch(origin + '/fonts/' + name + '.woff2');
+    assert.strictEqual(r.status, 200);
+    assert.strictEqual(r.headers.get('content-type'), 'font/woff2');
+    assert.strictEqual(Buffer.from(await r.arrayBuffer()).subarray(0, 4).toString('latin1'), 'wOF2');
+  }
+});

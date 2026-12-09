@@ -84,7 +84,7 @@ function createApp(env = process.env, deps = {}) {
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'no-referrer',
       'X-Robots-Tag': 'noindex, nofollow',
-      'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
       ...(prod ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
       ...headers,
     });
@@ -118,6 +118,8 @@ function createApp(env = process.env, deps = {}) {
     '/foldable.js': ['foldable.js', 'text/javascript; charset=utf-8'],
     '/foldable-core.js': ['foldable-core.js', 'text/javascript; charset=utf-8'],
     '/tracing-core.js': ['tracing-core.js', 'text/javascript; charset=utf-8'],
+    '/fonts/fredoka.woff2': ['fonts/fredoka.woff2', 'font/woff2'],
+    '/fonts/nunito.woff2': ['fonts/nunito.woff2', 'font/woff2'],
     '/storage.js': [cfg.demo ? 'storage-local.js' : 'storage-server.js', 'text/javascript; charset=utf-8'],
   };
 
