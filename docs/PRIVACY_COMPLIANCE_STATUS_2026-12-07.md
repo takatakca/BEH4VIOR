@@ -48,3 +48,15 @@ NON CONFORME / NON CERTIFIABLE en l'état. La production n'est pas alignée sur 
 5. Ne pas saisir de renseignements réels d'enfants avant validation formelle.
 
 Aucun changement de code applicatif, déploiement, DNS, secret ou accès Coolify n'a été effectué pendant cet audit. Aucune donnée réelle d'enfant n'a été utilisée. Cette note décrit des faits techniques observés; elle ne constitue pas un avis juridique.
+
+## Suivi du 2026-12-09 — Taktak (Claude Fable 5.2 @ claude.ai)
+
+Le texte ci-dessus reste tel qu'écrit le 7 décembre. Changements depuis, dans le code de main (pas encore en production : `/healthz` en direct n'a toujours pas de champ `build` le 2026-12-09 à 02 h 20 HNE) :
+
+- **Police distante avant consentement : corrigé (PR #23, fusionnée).** Fredoka et Nunito sont servies par le site. Aucune page ne charge de ressource d'un autre site ; la CSP n'autorise aucun hôte externe ; un test l'impose.
+- **Langues : espagnol et sélecteur FR/EN/ES mémorisé ajoutés (PR #25, fusionnée).** `lang` suit la langue affichée.
+- **Politique FR/EN accessible sur toutes les pages : écrite, PAS publiée (PR #24, ouverte, verte).** Elle attend le oui de Matt, comme demandé plus haut. Elle nomme le responsable et le contact déjà publiés sur takatak.ca/privacy-manager.
+- **Consentement témoins :** après #23, il ne reste que deux témoins strictement nécessaires et aucun traceur. Aucune bannière n'est donc affichée ; la politique l'explique. À revoir si un outil de mesure ou une ressource tierce est ajouté un jour.
+- **Canal pour les droits :** la politique décrit l'export, la correction, la suppression et l'adresse du responsable. La preuve d'exécution en production avec un vrai compte reste à faire par Matt après le redéploiement.
+
+Toujours ouverts, et aucun n'est du code : lieu d'hébergement, sauvegardes et durée de conservation, nomination confirmée du responsable, évaluation des facteurs relatifs à la vie privée, consentements parentaux et accord scolaire, revue juridique. Empreinte attendue en ligne après redéploiement de main : `923a7d0e08b0`.
