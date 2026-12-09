@@ -1,3 +1,19 @@
+# Dernière confirmation — 2026-12-09, 17:30 HNE — GPT-6
+
+- Dernier contrôle public : run **48420947187**, job **148721723547**, SUCCESS à 22:30:40 UTC. Root 200; /healthz 200 (ok=true, TAKATAK-V1, PostgreSQL); /auth/start 303; lancement V1 anonyme 307 vers /login; /api/state anonyme 401.
+- Fingerprint main calculée : `923a7d0e08b0`; LIVE : absente, log « image older than the fingerprint ». Toujours aucun redeploy Coolify prouvé.
+- CI main run **48420947179** : SUCCESS à 22:31 UTC.
+- PR #24 et #27 restent OPEN, non fusionnées, réservées à Matt. #27 inclut #24.
+- Brief Matt : `docs/MATT_DECISION_BRIEF_2026-12-09.md` avec les choix A/B/C et les informations manquantes.
+- GitHub : WORKLOG mis à jour, décision brief complété; Drive : journal 9 décembre mis à jour avec le contrôle 48420947187.
+- Opérateur requis : redeploy l'application BEH4VIOR EXISTANTE dans Coolify sur main, sans créer une nouvelle app ni modifier DNS/secrets/variables/Postgres. Ensuite rerun probe et exiger build égal à 923a7d0e08b0.
+- Après build correct seulement : tests authentifiés de deux comptes adultes autorisés avec prénom fictif (consentement, write, export, delete/withdraw, isolation). Aucune donnée réelle d'enfant.
+- Courriel TERMINÉ non envoyé : projet incomplet, aucun canal SMTP disponible.
+
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
 # Relève — contrôle LIVE 17:16 HNE, 2026-12-09 — GPT-6
 
 - Reprise effectuée après relecture de AGENTS.md, WORKLOG.md, AGENT_HANDOFF.md, DEPLOYMENT.md, docs/privacy/README.md, QUESTIONS_POUR_MATT.md, privacy compliance status et journal Drive du 9 décembre.
