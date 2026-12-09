@@ -35,12 +35,27 @@
   };
   const rating = value => ['sad', 'ok', 'happy'].includes(value) ? value : null;
   const clamp = (text, max) => String(text ?? '').slice(0, max);
+  const ES = {
+    three: [
+      'Antes de enojarme, puedo decir con palabras lo que siento.',
+      'Cuando un adulto responde, escucho la respuesta.',
+      'Cuando quiero explicar, espero mi turno para hablar.'
+    ],
+    four: [
+      'Le digo a un adulto lo que siento y entiendo lo que pasó.',
+      'Comparto y dejo que los demás jueguen en su turno.',
+      'Tengo manos suaves y un cuerpo tranquilo.',
+      'Escucho y entro cuando me lo piden.'
+    ],
+    motivation: 'Las manos tranquilas, las palabras amables y escuchar me ayudan a estar listo o lista para jugar con mis amigos.'
+  };
+  const LOCAL = { fr: FR, es: ES };
   function newDay(date, mode = 'four', lang = 'en') {
     const selected = mode === 'three' ? 'three' : 'four';
     const weights = selected === 'three' ? MAX_THREE : MAX;
-    const fr = lang === 'fr';
-    const defaults = fr ? FR[selected] : selected === 'three' ? THREE_GOALS : DEFAULT_GOALS;
-    return { date, mode: selected, name: '', previous: '', motivation: fr ? FR.motivation : DEFAULT_MOTIVATION,
+    const local = LOCAL[lang];
+    const defaults = local ? local[selected] : selected === 'three' ? THREE_GOALS : DEFAULT_GOALS;
+    return { date, mode: selected, name: '', previous: '', motivation: local ? local.motivation : DEFAULT_MOTIVATION,
       goals: defaults.map((text, i) => ({ text, max: weights[i], rating: null })) };
   }
   function normalize(value, date, lang = 'en') {
@@ -71,5 +86,5 @@
     return Math.round((day.goals || []).slice(0, mode === 'three' ? 3 : 4)
       .reduce((sum, goal, i) => sum + points(goal, i, mode), 0));
   }
-  return { MAX, MAX_THREE, DEFAULT_GOALS, THREE_GOALS, DEFAULT_MOTIVATION, FR, newDay, normalize, points, score };
+  return { MAX, MAX_THREE, DEFAULT_GOALS, THREE_GOALS, DEFAULT_MOTIVATION, FR, ES, newDay, normalize, points, score };
 });

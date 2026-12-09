@@ -17,7 +17,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .choice:focus-visible{outline:3px solid #1749c8;outline-offset:3px}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 .actions button{border:1px solid #1e3d8b;background:#fff;color:#193471;border-radius:9px;padding:10px 14px;font-weight:700}
-.actions #print{background:#1e3d8b;color:white}.lang{margin-left:12px;border:1px solid #1e3d8b;background:#fff;color:#193471;border-radius:999px;padding:4px 12px;font-weight:700}.hint{margin:0;color:#485672;font-size:.9rem}
+.actions #print{background:#1e3d8b;color:white}.lang{margin-left:12px;border:1px solid #1e3d8b;background:#fff;color:#193471;border-radius:999px;padding:4px 8px;font:700 .9rem inherit}.hint{margin:0;color:#485672;font-size:.9rem}
 .preview-wrap{overflow-x:auto;padding:18px 8px 30px;background:#e6e8ef}
 .paper{width:7.9in;min-height:10.4in;margin:0 auto;background:#fff;box-shadow:0 8px 24px #26324626;color:#000;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:5.2in 5.2in}
 .panel{padding:.18in;min-width:0;overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -46,7 +46,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .panel{break-inside:avoid}.print-goal{min-height:65px}
 }
 </style></head><body>
-<header><p><a href="/" data-i18n="fold.back">← Back to daily tracker</a> <button type="button" class="lang" id="lang" lang="fr" data-i18n="lang.switch" data-i18n-label="lang.label" aria-label="Afficher en français">Français</button></p><h1 data-i18n="fold.h">Four-fold challenge maker</h1><p class="small" data-i18n="fold.note">One sheet, four equal panels, three smiley choices. Stored on this device only; not sent to BEH4VIOR or TAKATAK servers.</p></header>
+<header><p><a href="/" data-i18n="fold.back">← Back to daily tracker</a> <select class="lang" id="lang" data-i18n-label="lang.select" aria-label="Langue · Language · Idioma"><option value="fr" lang="fr">Français</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></p><h1 data-i18n="fold.h">Four-fold challenge maker</h1><p class="small" data-i18n="fold.note">One sheet, four equal panels, three smiley choices. Stored on this device only; not sent to BEH4VIOR or TAKATAK servers.</p></header>
 <section class="editor" aria-label="Edit worksheet" data-i18n-label="fold.edit"><div class="controls">
 <label><span data-i18n="fold.date">Date</span> <input id="day" type="date"></label>
 <label><span data-i18n="fold.mode">Daily goals</span> <select id="mode"><option value="four" data-i18n="fold.modeFour">4 goals - 10/30/30/30</option><option value="three" data-i18n="fold.modeThree">3 goals - talk/listen/wait</option></select></label>

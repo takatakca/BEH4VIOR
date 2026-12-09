@@ -35,7 +35,7 @@ Concentrate on a version that can be tested online at `beh4vior.takatak.ca`, sig
 
 0. Deploy for the private test (DEPLOYMENT.md), then the owner re-enters his first sheets on the live site.
 
-1. French and English on every screen (Quebec market; the sheet itself mixes both). **Tracker done 2026-12-05 (PR #16, `app/i18n.js`, browser language or the parent's choice). Print card `/foldable` and its offline export done 2026-12-06 (PR #18). Sign-in error messages French then English 2026-12-06 (PR #20). Item 1 complete in code; live once Coolify redeploys.**
+1. French and English on every screen (Quebec market; the sheet itself mixes both). **Tracker done 2026-12-05 (PR #16, `app/i18n.js`, browser language or the parent's choice). Print card `/foldable` and its offline export done 2026-12-06 (PR #18). Sign-in error messages French then English 2026-12-06 (PR #20). Item 1 complete in code; live once Coolify redeploys.** **Spanish and a three-language selector added 2026-12-09 (PR #25), per the cross-site directive noted in `docs/PRIVACY_COMPLIANCE_STATUS_2026-12-07.md`.**
 2. Roles and sharing: parent, teacher, read-only family member. Depends on the V1 bridge.
 3. V1 bridge: launch and exchange routes in V1, session and storage adapter here (TAKATAK_V1_BRIDGE.md).
 4. Server storage behind the adapter in `app/storage-local.js`.

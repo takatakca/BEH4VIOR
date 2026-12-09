@@ -22,9 +22,14 @@ function load(language, saved) {
 test('French and English have exactly the same strings and parts of the day', () => {
   const { i18n } = load('en-CA');
   assert.deepStrictEqual(Object.keys(i18n.strings.fr).sort(), Object.keys(i18n.strings.en).sort());
+  assert.deepStrictEqual(Object.keys(i18n.strings.es).sort(), Object.keys(i18n.strings.en).sort());
+  assert.deepStrictEqual(Object.keys(i18n.periods.es).sort(), Object.keys(i18n.periods.en).sort());
+  for (const [k, v] of Object.entries(i18n.strings.en)) for (const l of ['fr', 'es']) {
+    assert.deepStrictEqual((i18n.strings[l][k].match(/\{\w+\}/g) || []).sort(), (v.match(/\{\w+\}/g) || []).sort(), l + ' ' + k + ' placeholders');
+  }
   assert.deepStrictEqual(Object.keys(i18n.periods.fr).sort(), Object.keys(i18n.periods.en).sort());
   assert.strictEqual(i18n.keys.length, 16);
-  for (const lang of ['en', 'fr']) for (const [k, v] of Object.entries(i18n.periods[lang])) {
+  for (const lang of ['en', 'fr', 'es']) for (const [k, v] of Object.entries(i18n.periods[lang])) {
     assert.ok(v[0] && v[1], lang + ' ' + k);
   }
 });
@@ -47,6 +52,9 @@ test('language follows the saved choice, else the browser, and switches', () => 
   assert.strictEqual(load('fr-CA').i18n.lang, 'fr');
   assert.strictEqual(load('en-US').i18n.lang, 'en');
   assert.strictEqual(load('fr-CA', 'en').i18n.lang, 'en');
+  assert.strictEqual(load('es-MX').i18n.lang, 'es');
+  assert.strictEqual(load('es-MX', 'fr').i18n.lang, 'fr');
+  { const { i18n: e, ctx: c } = load('en-CA'); e.set('es'); assert.strictEqual(c.document.documentElement.lang, 'es'); assert.strictEqual(e.t('data.delete'), 'Eliminar todo'); assert.strictEqual(e.period('lunch')[0], 'Almuerzo'); e.set('xx'); assert.strictEqual(e.lang, 'es'); }
   const { i18n, ctx, store } = load('en-CA');
   assert.strictEqual(i18n.t('today.hintN', { n: 3 }), '3 of 5 marked so far. A smiley is 20%, a straight face is 10%.');
   let heard = null; i18n.onChange(l => { heard = l; });
