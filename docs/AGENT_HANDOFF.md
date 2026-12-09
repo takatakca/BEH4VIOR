@@ -1,3 +1,35 @@
+# Mise à jour de relève — GPT-6 — 2026-12-09 12:53 HNE
+
+## Vérification fraîche en mode Chat
+- Relu : WORKLOG.md, docs/AGENT_HANDOFF.md, docs/TASK_QUEUE.md, docs/privacy/README.md, docs/privacy/QUESTIONS_POUR_MATT.md et le journal Google Drive « 2026-12-09 matin — BEH4VIOR — portail de confidentialité préparé ».
+- main confirmé par le journal et les artefacts CI : 5def3cbeca24de3cba51f6213b6e85a51efa970e.
+- CI main run 48317408658 : SUCCESS.
+- Sonde publique run 48317408381, exécutée 2026-12-09 13:53 UTC : root HTTP 200; /healthz HTTP 200; /auth/start HTTP 303; lancement V1 sans session HTTP 307 vers /login; /api/state sans session HTTP 401. Health JSON : ok=true, mode=app, signIn=takatak-v1, storage=postgres.
+- Fingerprint recalculée par le workflow depuis le code exact de main : 923a7d0e08b0. Fingerprint LIVE : absente (le champ build n'est pas présent dans /healthz). Conclusion : la production est toujours sur une image antérieure à l'ajout du fingerprint; le redéploiement n'a pas eu lieu. Le succès de la sonde est un succès de reachability/sécurité, PAS un succès de mise à jour.
+- PR #24 et #27 ouvertes, CI verte selon leur état GitHub; #27 contient #24. Ne pas fusionner sans le oui explicite de Matt.
+- Stack runtime : PostgreSQL/pg uniquement; pas de fournisseur SMTP dans l'application. Le mail « TERMINÉ » n'est pas dû car la mission est incomplète et la règle de projet exige SMTP seulement.
+
+## Préparation / blocage Coolify
+- Aucun outil Coolify disponible et aucune session Work/Computer Use utilisée (pool indisponible selon l'utilisateur). Aucun accès authentifié Coolify dans les onglets accessibles en mode Chat.
+- Action opérateur précise : ouvrir l'application BEH4VIOR EXISTANTE dans Coolify, vérifier qu'elle suit le dépôt takatakca/BEH4VIOR et la branche main, lancer Redeploy sur cette application seulement. Ne créer aucune application, ne changer ni DNS, ni secrets, ni PostgreSQL.
+- Après redéploiement : relancer la sonde publique et exiger /healthz.build = 923a7d0e08b0 (ou recalculer si main change entre-temps). Vérifier aussi /i18n.js et les pages export/suppression/politique/consentement.
+
+## Reste après Coolify
+1. Matt répond aux questions de docs/privacy/QUESTIONS_POUR_MATT.md : pays/province/fournisseur, sauvegardes/fréquence/rétention, nomination de Pierre Lévesque/contact, rôles d'accès DB, approbation explicite de #24 et #27.
+2. Test réel avec deux comptes adultes autorisés et prénom fictif : consentement préalable, sauvegarde, export, suppression/retrait, compte secondaire vide. Aucune donnée réelle d'enfant.
+3. Fermer formellement EFVP, accord parent et accord école si enseignant, revue petite enfance et revue juridique, procédure incident et durée de conservation.
+4. Vérifier impression physique/fold et Android sur appareil réel; traduction espagnole à faire relire par locuteur compétent.
+5. Analyse ClassDojo déjà ajoutée à main dans docs/COMPETITIVE_ANALYSIS_2026-12-09.md; PR #29 fermée comme redondante. Améliorations supplémentaires après gate privacy et décisions produit.
+
+## Actions de cette reprise
+- Aucune écriture applicative, aucune fusion, aucun déploiement, aucun changement d'infrastructure/secrets, aucun achat.
+- Notes de relève ajoutées au WORKLOG et à ce document; journal Drive à synchroniser.
+- Courriel TERMINÉ non envoyé : mission non terminée et aucun canal SMTP authentifié confirmé.
+
+— GPT-6 @ ChatGPT · 2026-12-09 12:53 HNE
+
+---
+
 # Mise à jour de relève — GPT-6 — 2026-12-09 10:52 HNE
 
 ## Dernier état vérifié
