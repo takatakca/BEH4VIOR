@@ -13,7 +13,7 @@
 
   const main = document.getElementById('main');
   const statusEl = document.getElementById('status');
-  let db = null, days = {}, child = '', loaded = false, sel = null, dirty = false, armed = false, wipeArmed = false;
+  let db = null, days = {}, child = '', loaded = false, sel = null, dirty = false, armed = false, wipeArmed = false, consentOpen = false;
   const pend = {};
 
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -99,10 +99,21 @@
     }, 600);
   }
 
+  // Shown before anything can be saved, and again after "Delete everything" (which withdraws the agreement).
+  function drawConsent() {
+    const was = document.getElementById('consent-check'), checked = !!(was && was.checked);
+    main.innerHTML = '<section class="notes" aria-labelledby="consent-h"><h1 id="consent-h">' + t('consent.h') + '</h1>' +
+      '<p>' + t('consent.p1') + '</p><p>' + t('consent.p2') + '</p>' +
+      '<p><a href="/confidentialite">' + t('consent.link') + '</a></p>' +
+      '<label for="consent-check" style="display:flex;flex-direction:row;gap:10px;align-items:flex-start;font-weight:600"><input type="checkbox" id="consent-check" style="width:22px;height:22px;flex:none;margin-top:2px"' + (checked ? ' checked' : '') + '><span>' + t('consent.check') + '</span></label>' +
+      '<button type="button" class="primary" id="consent-yes"' + (checked ? '' : ' disabled') + '>' + t('consent.btn') + '</button></section>';
+  }
+  function askConsent() { consentOpen = true; render(); }
   function render() {
     const r = route();
     document.querySelectorAll('[data-tab]').forEach(a => a.dataset.tab === r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    document.getElementById('daynav').hidden = r === 'week' || !loaded;
+    document.getElementById('daynav').hidden = r === 'week' || !loaded || consentOpen;
+    if (consentOpen) { drawConsent(); return; }
     if (!loaded) return;
     document.getElementById('daylabel').textContent = longDate(sel);
     const d = getDay(sel);
@@ -125,7 +136,7 @@
     if (p.busy) { p.again = true; return; }
     p.busy = true;
     try { await db.collection('days').doc(date).set(JSON.parse(JSON.stringify(days[date]))); say(t('say.saved')); }
-    catch (e) { say(t(e && e.code === 'signed_out' ? 'say.signedOut' : e && e.code === 'invalid_argument' ? 'say.readOnly' : 'say.saveFail')); }
+    catch (e) { say(t(e && e.code === 'signed_out' ? 'say.signedOut' : e && e.code === 'invalid_argument' ? 'say.readOnly' : e && e.code === 'consent_required' ? 'consent.needed' : 'say.saveFail')); }
     p.busy = false;
     if (p.again) { p.again = false; flush(date); }
   }
@@ -151,13 +162,20 @@
       if (d.faces[p] === fb.dataset.face) delete d.faces[p]; else d.faces[p] = fb.dataset.face;
       queueSave(sel); render(); return;
     }
+    if (e.target.closest('#consent-yes')) {
+      const box = document.getElementById('consent-check');
+      if (!box || !box.checked) return;
+      db.giveConsent().then(() => { consentOpen = false; say(''); render(); },
+        err => say(t(err && err.code === 'signed_out' ? 'say.signedOut' : 'consent.fail')));
+      return;
+    }
     if (e.target.closest('#wipe-cancel')) { wipeArmed = false; render(); return; }
     if (e.target.closest('#wipe')) {
       if (!wipeArmed) { wipeArmed = true; render(); return; }
       wipeArmed = false;
       Object.keys(pend).forEach(k => { clearTimeout(pend[k].timer); delete pend[k]; });
       say(t('say.deleting'));
-      db.deleteEverything().then(() => { days = {}; child = ''; say(t('say.deleted')); render(); },
+      db.deleteEverything().then(() => { days = {}; child = ''; say(t('say.deleted')); if (db.needsConsent && db.needsConsent()) askConsent(); else render(); },
         err => { say(t(err && err.code === 'signed_out' ? 'say.deleteSignedOut' : 'say.deleteFail')); render(); });
       return;
     }
@@ -177,6 +195,7 @@
   });
   main.addEventListener('input', e => {
     const t = e.target;
+    if (t.id === 'consent-check') { const b = document.getElementById('consent-yes'); if (b) b.disabled = !t.checked; return; }
     if (t.dataset.child !== undefined) { child = t.value; queueChild(); return; }
     const d = ensure(sel);
     if (t.dataset.note) { d.cellNotes = d.cellNotes || {}; d.cellNotes[t.dataset.note] = t.value; }
@@ -206,6 +225,7 @@
       : '<div class="empty"><h2>' + t('signin.h') + '</h2><p>' + t('signin.p') + '</p><p style="margin-top:14px"><a class="primary" href="/auth/start">' + t('signin.btn') + '</a></p></div>';
     return;
   }
+  if (db.needsConsent && db.needsConsent()) askConsent();
   let slowShown = false;
   const slow = setTimeout(() => { slowShown = true; say(t('say.slow')); }, 10000);
   db.doc('settings/child').onSnapshot(s => { child = s.exists ? (s.data().name || '') : ''; softRender(); }, () => {});
