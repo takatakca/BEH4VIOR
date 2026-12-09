@@ -1,3 +1,22 @@
+# Relève — contrôle LIVE 17:16 HNE, 2026-12-09 — GPT-6
+
+- Reprise effectuée après relecture de AGENTS.md, WORKLOG.md, AGENT_HANDOFF.md, DEPLOYMENT.md, docs/privacy/README.md, QUESTIONS_POUR_MATT.md, privacy compliance status et journal Drive du 9 décembre.
+- Dernier main observé au contrôle : `7c5dbfd4167149f0c067724246a6eeee85e63a70`; fingerprint attendue `923a7d0e08b0`.
+- Sonde publique fraîche run **48418376259**, job **148712572861**, SUCCESS 2026-12-09 22:16:30 UTC. Root 200; /healthz 200; JSON `ok=true`, `signIn=takatak-v1`, `storage=postgres`; /auth/start 303; launch V1 anonyme 307 vers /login; /api/state anonyme 401.
+- Contrôle fingerprint dans le même job : main `923a7d0e08b0`, LIVE `none` / champ build absent; log : « image older than the fingerprint ». Sonde SUCCESS = disponibilité + checks anonymes, pas parité du build. Aucun redéploiement Coolify prouvé.
+- CI main run **48418376376** SUCCESS : npm ci/test, syntax checks, Chrome headless print QA, offline app build/package.
+- PR #24 et #27 toujours OPEN, non fusionnées. #27 inclut #24. Respecter le gel propriétaire : ne fusionner aucune des deux sans approbation explicite de Matt.
+- Brief décision créé : [docs/MATT_DECISION_BRIEF_2026-12-09.md](https://github.com/takatakca/BEH4VIOR/blob/main/docs/MATT_DECISION_BRIEF_2026-12-09.md). Il expose ce que chaque PR fait, les points à confirmer (Pierre Lévesque, contact, hébergement, sauvegardes/rétention, accès DB, phrase de consentement) et choix A/B/C.
+- WORKLOG mis à jour. Journal Drive du 9 décembre à compléter avec cette sonde et le brief.
+- Aucun accès Coolify ni outil de redéploiement dans ce mode Chat. Ne rien changer à l'infra : opérateur autorisé doit Redeploy l'app BEH4VIOR EXISTANTE (repo takatakca/BEH4VIOR, branche main), sans nouvelle app, DNS, secrets, variables ou changement PostgreSQL.
+- Après redeploy : rerun probe, exiger /healthz.build = `923a7d0e08b0` tant que main inchangé. Puis seulement test authentifié avec deux comptes adultes autorisés et prénom fictif : consentement, écriture, export, suppression/retrait, second compte vide. Pas de donnée réelle d'enfant.
+- Courriel TERMINÉ non envoyé : projet incomplet, pas de canal/credentials SMTP. Ne pas envoyer via autre moyen.
+- Aucun redeploy, merge PR, changement applicatif, DNS, secrets, base, achat ou donnée enfant.
+ 
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
 # Mise à jour — sonde LIVE la plus récente, 2026-12-09 22:15 UTC
 
 - Run public probe **48418162115** terminé SUCCESS à 22:15:31 UTC sur main 5affaeae. Résultats : root 200; /healthz 200; /auth/start 303; route V1 anonyme 307 vers /login; /api/state anonyme 401.
