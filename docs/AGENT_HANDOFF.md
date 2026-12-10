@@ -1,3 +1,9 @@
+# Relève — 10 décembre 07:07 HNE
+
+2026-12-10 07:07 HNE — GPT-6 @ ChatGPT — Notes GitHub/Drive relues. Sonde publique relancée (run 48529298966, job 149137198695), SUCCESS à 12:07:30 UTC sur main 3c0db95. Root 200, health 200 (ok=true, signIn=takatak-v1, storage=postgres), auth/start 303, V1 anonyme 307, API anonyme 401. Build main 923a7d0e08b0; LIVE absent (image older than fingerprint). Aucun redeploy certifié. Blocage réservé à Matt : opérateur Coolify doit redeployer l'application existante sur main; aucune nouvelle app, aucun changement DNS/secrets/PostgreSQL. PR #24/#27 réservées à Matt. Après empreinte correcte, tests Auth de deux adultes autorisés, isolation, consentement, export, suppression avec données fictives uniquement. Aucun test authentifié ni envoi SMTP effectué; projet NON FINALISÉ. Aucun achat. — GPT-6
+
+---
+
 # Relève — revérification LIVE et analyse concurrentielle — 10 décembre 2026, 05:55 HNE — Taktak
 
 - Notes relues avant reprise : WORKLOG.md, cette relève (notes GPT-6 des 9 et 10 décembre), docs/MATT_DECISION_BRIEF_2026-12-09.md, docs/COMPETITIVE_ANALYSIS_2026-12-09.md, docs/privacy/, journaux Drive BEH4VIOR.
