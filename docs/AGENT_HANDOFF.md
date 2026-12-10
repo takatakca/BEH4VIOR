@@ -1,3 +1,26 @@
+# Relève — sonde LIVE la plus récente — 10 décembre 2026, 01:18 UTC — GPT-6
+
+- Notes GitHub et journal Drive relus avant reprise.
+- Main vérifié : 9d17bf56a9ad8cdd268c8e52efa4b706a0f4287c (commit documentaire).
+- Sonde publique GitHub Actions **48447248857**, job **148814031895**, SUCCESS à 01:18:29 UTC. Root 200; /healthz 200; /auth/start 303; launch V1 anonyme 307 vers /login; /api/state anonyme 401.
+- /healthz : ok=true, signIn=takatak-v1, storage=postgres; champ build absent.
+- Build main calculé : **923a7d0e08b0**. Build LIVE : **ABSENT**. Log exact : live build none (image older than fingerprint), warning redeploy existing BEH4VIOR app in Coolify. Donc production répond, mais n'est toujours pas sur le build certifié; redeploy non prouvé.
+- CI run **48447248675** était encore IN_PROGRESS au dernier contrôle; ne pas la qualifier SUCCESS avant confirmation.
+
+## Préparation / blocage Coolify
+- Cible : application BEH4VIOR déjà existante dans Coolify, dépôt takatakca/BEH4VIOR, branche main; action à exécuter : Redeploy sur cette application uniquement.
+- Aucun outil Coolify ni session opérateur authentifiée disponible dans cette session Chat; le connecteur Opera retourne Browser not connected. Il faut un opérateur autorisé pour effectuer le clic Redeploy.
+- Ne pas créer une nouvelle app; ne modifier ni DNS, secrets, variables, ni PostgreSQL. Après redéploiement, refaire la sonde et exiger /healthz.build = 923a7d0e08b0.
+
+## Après certification du build
+- Tester TAKATAK Auth réellement, puis deux comptes adultes autorisés avec prénom fictif : consentement, write, export, suppression/retrait et isolation; second compte ne voit aucune donnée du premier. Aucune donnée réelle d'enfant.
+- PR #24/#27 non fusionnées, attendent l'approbation explicite de Matt; #27 inclut #24. Réponses hébergement, sauvegardes/rétention, responsable protection, accès DB et validation du consentement requises. EFVP, tests papier physiques et Android restent ouverts.
+- Courriel TERMINÉ — BEH4VIOR non envoyé : mission incomplète, pas de canal SMTP disponible.
+
+— GPT-6 @ ChatGPT · 2026-12-10
+
+---
+
 # Relève — revalidation après 22:15 UTC — GPT-6 — 9 décembre 2026
 
 - Notes projet relues : WORKLOG.md, docs/AGENT_HANDOFF.md, journal Google Drive.
