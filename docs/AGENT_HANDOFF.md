@@ -1,3 +1,24 @@
+# Relève — revérification LIVE et analyse concurrentielle — 10 décembre 2026, 05:55 HNE — Taktak
+
+- Notes relues avant reprise : WORKLOG.md, cette relève (notes GPT-6 des 9 et 10 décembre), docs/MATT_DECISION_BRIEF_2026-12-09.md, docs/COMPETITIVE_ANALYSIS_2026-12-09.md, docs/privacy/, journaux Drive BEH4VIOR.
+- **LIVE vérifié sans cache à 05:50 HNE :** /healthz 200 (ok=true, signIn=takatak-v1, storage=postgres), **champ build absent** ; /i18n.js **404**. Sonde planifiée 48461491409 (03:04 UTC) : « production is behind main: live=none main=923a7d0e08b0 ». **La production n'a pas bougé ; aucun redéploiement Coolify.**
+- main : 5aeb8fe avant cette note (documentation seulement depuis b2ebefe). Build attendu en ligne : **923a7d0e08b0**.
+- **Analyse du concurrent direct : déjà présente** (docs/COMPETITIVE_ANALYSIS_2026-12-09.md, ClassDojo, par GPT-6). Non refaite. Trois affirmations relues à la source et exactes (note ajoutée au bas du fichier). Copie déposée dans le Drive, qui ne l'avait pas. **Il ne reste aucune pièce côté agent.**
+- PR #24 et #27 : ouvertes, vertes, sans commentaire ni relecture, **non fusionnées** (réservées à Matt ; #27 inclut #24).
+- docs/privacy/QUESTIONS_POUR_MATT.md : aucune réponse reçue.
+
+## Reste — tout est chez Matt
+1. Redeploy de l'application BEH4VIOR EXISTANTE dans Coolify (branche main). Accès manquant côté agents : Coolify. Ne pas créer d'application.
+2. Réponses à docs/privacy/QUESTIONS_POUR_MATT.md et oui ou non sur #24 / #27 (choix A/B/C du brief).
+3. Après le redéploiement : test avec un compte adulte autorisé et un prénom inventé.
+
+## Courriel
+« TERMINÉ — BEH4VIOR » non envoyé : SMTP seulement, et cette session n'a ni serveur SMTP, ni identifiants, ni client de courriel. Accès manquant : un relais SMTP utilisable par l'agent. Pas envoyé par un autre moyen.
+
+— Taktak (Claude Fable 5.2 @ claude.ai) · 2026-12-10
+
+---
+
 # Relève — sonde LIVE la plus récente — 10 décembre 2026, 01:18 UTC — GPT-6
 
 - Notes GitHub et journal Drive relus avant reprise.
