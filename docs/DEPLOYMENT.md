@@ -86,3 +86,17 @@ Fetched live, no cache: `/healthz` HTTP 200 `{"ok":true,"mode":"app","signIn":"t
 **From now on this is visible without guessing:** `/healthz` returns `build`, a 12-character fingerprint of the shipped code (`server.js`, `lib/`, `app/`; `node lib/build-id.js` computes it from any checkout). The public probe workflow runs after every merge to main and every 6 hours, and warns "BEH4VIOR production is behind main" when the live `build` differs from main's. Until the image with this change is deployed, `build` is absent, which also means "behind".
 
 — signed: Taktak (Claude Opus 5.5 @ claude.ai) · 2026-12-06
+
+
+## Préparation de redéploiement — 2026-12-10 18:30 HNE (GPT-6)
+
+État vérifié : main 4a447a6 (commit 4a447a6fbb902f1e2b10991d53b14d7402d9c958). CI 48660395648 SUCCESS : 42 tests, 42 pass, 0 fail; syntaxe, impression PDF et export hors ligne réussis. Sonde read-only 48660395449 SUCCESS : root 200, /healthz 200 (ok=true, signIn=takatak-v1, storage=postgres), /auth/start 303, lancement V1 anonyme 307, /api/state anonyme 401. Build main 923a7d0e08b0; LIVE build absent (« live build: none »), donc l'image servie est antérieure au code main. /i18n.js a retourné 404 au contrôle direct du 10 décembre 17:14 HNE.
+
+### Cible et ordre opérateur
+- Application Coolify EXISTANTE uniquement; dépôt takatakca/BEH4VIOR, branche main, Dockerfile, domaine https://beh4vior.takatak.ca, health check /healthz.
+- Vérifier sans écraser : NODE_ENV=production; BEH4VIOR_PUBLIC_ORIGIN=https://beh4vior.takatak.ca; TAKATAK_BEH4VIOR_LAUNCH_URL=https://takatak.ca/api/experiences/beh4vior/launch; TAKATAK_BEH4VIOR_EXCHANGE_URL=https://takatak.ca/api/experiences/beh4vior/exchange; TAKATAK_BEH4VIOR_SERVICE_TOKEN identique des deux côtés; BEH4VIOR_SESSION_SECRET existant (32+ caractères); DATABASE_URL vers le PostgreSQL existant.
+- BEH4VIOR_PILOT_MASTER_IDS reste vide tant que Matt n'a pas approuvé explicitement les identités adultes autorisées et le plan privacy. Ne pas créer/ajouter d'accès ni entrer de données d'enfant.
+- Seulement après inspection et autorisation opérateur : Redeploy de l'app existante. Ne pas créer de doublon, changer DNS, secrets, variables ou base, ni provisionner Postgres.
+- Après redeploy, exiger /healthz.build = 923a7d0e08b0 et /i18n.js HTTP 200, puis probe fraîche. Tests authentifiés et d'isolation après approbation et avec deux comptes adultes autorisés et des données fictives.
+
+Blocage : aucun connecteur ou navigateur Coolify authentifié dans cette session; le redeploy n'a pas été exécuté. PR #24 et #27 restent ouvertes et non fusionnées, en attente de Matt. Aucun achat, paiement, rotation de secret, changement prod ou courriel TERMINÉ.
