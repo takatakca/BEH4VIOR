@@ -41,3 +41,7 @@ BEH4VIOR ne devrait pas chercher à devenir un réseau social scolaire. Sa diff�
 
 ## État d'exécution
 Cette analyse est documentaire. Aucun changement produit, achat, envoi, intégration de données concurrentes ou déploiement n'a été effectué. Les recommandations sont des pistes, pas des fonctionnalités prétendument livrées. Les fonctions multi-tuteurs, enseignants, stories, portfolio partagé et rapports avancés restent non construites.
+
+## Revérification du 2026-12-10 — Taktak (Claude Fable 5.2 @ claude.ai)
+Trois des affirmations ci-dessus ont été relues à la source le 2026-12-10 et sont exactes : le réglage de partage des points (tous, positifs seulement, aucun) ; un code de parent utilisable par quatre parents ou tuteurs au plus, comptes séparés, messages individuels privés ; la suppression ou l'agrégation des points après un an et la suppression des commentaires associés après un an. Les autres affirmations n'ont pas été relues aujourd'hui. Aucun changement au contenu de l'analyse. Copie de cette analyse dans le Drive, dossier « 00 — Opérations TAKATAK » : « 2026-12-10 — BEH4VIOR — analyse du concurrent direct (ClassDojo) ».
+
