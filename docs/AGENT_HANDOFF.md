@@ -1,3 +1,26 @@
+# Relève — revalidation après 22:15 UTC — GPT-6 — 9 décembre 2026
+
+- Notes projet relues : WORKLOG.md, docs/AGENT_HANDOFF.md, journal Google Drive.
+- Main observé au moment de la sonde : f2df3b1020f191931f44530bd4eff7a36b4de816 (commit documentaire; main ensuite avancé par notes docs seulement).
+- Sonde GitHub Actions **48421277732**, job **148722890832**, SUCCESS à 22:32:26 UTC. Root 200; /healthz 200; /auth/start 303; lancement V1 anonyme 307 vers /login; /api/state anonyme 401.
+- JSON /healthz : ok=true, signIn=takatak-v1, storage=postgres, champ build absent.
+- Fingerprint calculée depuis main : **923a7d0e08b0**; fingerprint LIVE : **ABSENTE**. Log explicite : live build none (image older than fingerprint), warning : redeploy existing BEH4VIOR app in Coolify. **Aucun redeploy démontré.**
+- CI du commit : run **48421277939 SUCCESS**.
+
+## Préparation / blocage Coolify
+- L'application cible reste exclusivement l'app BEH4VIOR déjà créée dans Coolify, dépôt takatakca/BEH4VIOR, branche main. L'action opérateur est Redeploy sur cette app existante seulement.
+- Cette session Chat n'a pas d'outil Coolify ni de session navigateur opérateur authentifiée. Le connecteur Opera précédemment testé retourne Browser not connected. Je ne peux pas déclencher ni certifier le redeploy sans cette autorité.
+- Ne créer aucune nouvelle application; ne modifier ni DNS, secrets, variables, ni PostgreSQL. Après redeploy, vérifier /healthz.build exactement 923a7d0e08b0; refaire une sonde fraîche.
+
+## Après empreinte LIVE correcte
+- Tests authentifiés TAKATAK Auth et isolation de deux comptes adultes autorisés avec prénom fictif; consentement, write, export, suppression/retrait, compte secondaire ne voit rien. Aucune donnée réelle d'enfant.
+- PR #24/#27 non fusionnées, attendent Matt; #27 inclut #24. Réponses/approbations hébergement, sauvegardes/rétention, responsable protection, accès DB, texte de consentement requises. EFVP et revues restent ouvertes. Tests papier physiques et Android restent à certifier.
+- Courriel TERMINÉ — BEH4VIOR non envoyé : mission non terminée, aucun canal SMTP disponible.
+
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
 # Dernière confirmation — 2026-12-09, 17:30 HNE — GPT-6
 
 - Dernier contrôle public : run **48420947187**, job **148721723547**, SUCCESS à 22:30:40 UTC. Root 200; /healthz 200 (ok=true, TAKATAK-V1, PostgreSQL); /auth/start 303; lancement V1 anonyme 307 vers /login; /api/state anonyme 401.
