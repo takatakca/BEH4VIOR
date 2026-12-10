@@ -100,3 +100,13 @@ Fetched live, no cache: `/healthz` HTTP 200 `{"ok":true,"mode":"app","signIn":"t
 - Après redeploy, exiger /healthz.build = 923a7d0e08b0 et /i18n.js HTTP 200, puis probe fraîche. Tests authentifiés et d'isolation après approbation et avec deux comptes adultes autorisés et des données fictives.
 
 Blocage : aucun connecteur ou navigateur Coolify authentifié dans cette session; le redeploy n'a pas été exécuté. PR #24 et #27 restent ouvertes et non fusionnées, en attente de Matt. Aucun achat, paiement, rotation de secret, changement prod ou courriel TERMINÉ.
+
+
+## Résultats CI/probe et certification authentifiée — 2026-12-10 18:42 HNE
+
+- Run tests 48673540173 SUCCESS, job 149605534024 : npm ci réussi, npm audit 0 vulnérabilité, npm test : 42 tests, 42 réussis, 0 échec; trois node --check réussis; Chrome headless print QA, PDF une page, export hors ligne et impression réussis. Artefact 16468956019.
+- Avertissements non bloquants observés : Chromium runner headless sans DBus/UPower; Node DEP0040 punycode et DEP0169 url.parse; GitHub annonce le passage forcé Node 24 pour actions checkout/setup-node/upload-artifact qui ciblent encore Node 20. Aucun test échoué.
+- Run sonde 48673540169 SUCCESS, job 149605534121 : root 200; /healthz 200 (ok=true, mode=app, signIn=takatak-v1, storage=postgres); /auth/start 303; launch V1 anonyme 307 vers /login; /api/state anonyme 401. Build main 923a7d0e08b0 (commit 5e0c71b); LIVE build absent. Le job est vert pour les contrôles HTTP anonymes, mais la version LIVE n'est pas certifiée. Redéployer l'application Coolify existante, puis exiger /healthz.build=923a7d0e08b0 et /i18n.js 200.
+- Certification authentifiée (après approbation Matt) : compte adulte A autorisé, login V1, consentement explicite à la politique approuvée, fiche synthétique uniquement, persistance après reload, export, suppression et retrait du consentement; compte adulte B séparé, absence de visibilité des données A; refaire sur un second navigateur/appareil; tester 403 sans consentement et 401 anonyme. Capturer seulement timestamps, SHA, status HTTP et résultats anonymisés; aucun cookie, token, nom ou donnée d'enfant.
+- PR #24/#27 toujours ouvertes/non fusionnées, sans reviews ni threads; GitHub renvoie mergeable=false pour les deux sur base 5def3cbeca24de3cba51f6213b6e85a51efa970e. Ne pas fusionner, rebaser ou résoudre automatiquement; Matt réservé.
+- Blocages : aucun accès Coolify authentifié, aucun compte de test adulte autorisé, validations privacy Matt manquantes. Aucun courriel final avant certification intégrale.
