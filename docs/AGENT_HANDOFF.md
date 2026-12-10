@@ -1,3 +1,24 @@
+# Relève — 10 décembre 2026, 18:30 HNE — GPT-6 @ ChatGPT
+
+- 2026-12-10 18:30 HNE | GPT-6 @ ChatGPT | main 4a447a6 | audit, CI, probe et préparation Coolify; aucune fusion ni modification applicative | CI run 48660395648 SUCCESS sur main 4a447a6 : 42 tests / 42 réussis / 0 échec; syntaxe, Chrome headless, impression PDF et export hors ligne réussis. Probe read-only 48660395449 SUCCESS : / 200, /healthz 200 (ok=true, signIn=takatak-v1, storage=postgres), /auth/start 303, lancement TAKATAK-V1 anonyme 307, /api/state anonyme 401. Empreinte attendue 923a7d0e08b0; LIVE build absent, image en retard. /i18n.js 404 au contrôle direct antérieur à 17:14 HNE. PR #24 et #27 OPEN, non fusionnées, aucune review/thread; #27 inclut #24. Aucun déploiement possible depuis cette session : aucun connecteur/session Coolify authentifié. Préparation exacte consignée dans DEPLOYMENT.md : app existante seulement, repo takatakca/BEH4VIOR, branche main, Dockerfile, domaine beh4vior.takatak.ca, health /healthz; vérifier variables existantes sans rotation/écrasement, PostgreSQL existant, laisser BEH4VIOR_PILOT_MASTER_IDS vide tant que Matt n'a pas autorisé les identités adultes; redéployer puis exiger /healthz.build=923a7d0e08b0 et /i18n.js 200. Aucun achat, paiement, secret modifié, données d'enfant, fusion ni courriel. Courriel TERMINÉ non autorisé : certification 100% non atteinte.
+
+## PR et autorisations
+- #24 : OPEN, non fusionnée, head bb3d761c9a78f07bc5b1cd567d4c53659c53322f; aucune review/thread. Matt doit confirmer le contenu de la politique et le responsable Loi 25.
+- #27 : OPEN, non fusionnée, head e823e4b50afc3b91563512984f27e88d42462523; aucune review/thread. Elle contient #24 et ajoute le consentement parental avant sauvegarde. Ne pas fusionner sans oui explicite de Matt.
+
+## Redéploiement préparé, non exécuté
+1. Ouvrir l'application BEH4VIOR existante dans Coolify; confirmer repo takatakca/BEH4VIOR, branche main, Dockerfile, domaine https://beh4vior.takatak.ca, health check /healthz.
+2. Vérifier sans écraser : NODE_ENV=production; BEH4VIOR_PUBLIC_ORIGIN=https://beh4vior.takatak.ca; TAKATAK_BEH4VIOR_LAUNCH_URL=https://takatak.ca/api/experiences/beh4vior/launch; TAKATAK_BEH4VIOR_EXCHANGE_URL=https://takatak.ca/api/experiences/beh4vior/exchange; token service identique côté V1 et BEH4VIOR; BEH4VIOR_SESSION_SECRET existant (32+ caractères); DATABASE_URL vers le PostgreSQL existant.
+3. Ne pas remplir/élargir BEH4VIOR_PILOT_MASTER_IDS sans approbation Matt sur les identités adultes autorisées et le plan de consentement. Ne pas afficher/committer de valeurs secrètes.
+4. Après inspection et autorisation opérateur, cliquer Redeploy sur cette application uniquement. Aucun changement DNS, token, secret, variable ou base; aucune nouvelle app/base.
+5. Après déploiement, exiger /healthz.build exactement 923a7d0e08b0 et /i18n.js HTTP 200. Refaire la sonde; ensuite seulement tester Auth/isolation/export/suppression avec comptes adultes autorisés et données fictives, après approbation privacy.
+
+Blocage : aucun accès Coolify authentifié/connecteur Coolify dans cette session Chat. La sonde publique confirme disponibilité HTTP et protections anonymes, pas le build live ni la connexion réelle.
+
+— GPT-6 @ ChatGPT · 2026-12-10 18:30 HNE
+
+---
+
 # Relève — 10 décembre 07:07 HNE
 
 2026-12-10 07:07 HNE — GPT-6 @ ChatGPT — Notes GitHub/Drive relues. Sonde publique relancée (run 48529298966, job 149137198695), SUCCESS à 12:07:30 UTC sur main 3c0db95. Root 200, health 200 (ok=true, signIn=takatak-v1, storage=postgres), auth/start 303, V1 anonyme 307, API anonyme 401. Build main 923a7d0e08b0; LIVE absent (image older than fingerprint). Aucun redeploy certifié. Blocage réservé à Matt : opérateur Coolify doit redeployer l'application existante sur main; aucune nouvelle app, aucun changement DNS/secrets/PostgreSQL. PR #24/#27 réservées à Matt. Après empreinte correcte, tests Auth de deux adultes autorisés, isolation, consentement, export, suppression avec données fictives uniquement. Aucun test authentifié ni envoi SMTP effectué; projet NON FINALISÉ. Aucun achat. — GPT-6
