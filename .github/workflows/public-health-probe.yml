@@ -4,6 +4,15 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    # Only what ships in the image. Notes and docs do not change the build, and the schedule below covers them.
+    paths:
+      - server.js
+      - lib/**
+      - app/**
+      - Dockerfile
+      - package.json
+      - package-lock.json
+      - .github/workflows/public-health-probe.yml
   schedule:
     - cron: '17 */6 * * *'
   pull_request:
@@ -15,11 +24,17 @@ on:
 permissions:
   contents: read
 
+# One probe at a time. Several notes pushed within seconds used to start several probes at once,
+# and one slow answer among them was reported as "production down" (runs 48673533870, 48675203939, 48675209312).
+concurrency:
+  group: beh4vior-public-probe
+  cancel-in-progress: false
+
 jobs:
   probe:
     name: Probe public BEH4VIOR endpoint (read-only)
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -30,17 +45,31 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          root_status="$(curl --silent --show-error --location --max-time 20 --output /tmp/beh4vior-root.html --write-out '%{http_code}' https://beh4vior.takatak.ca/ || true)"
+          # http <curl arguments...> prints the HTTP status. A timeout (000) or a 5xx answer is tried again,
+          # three tries in all, 5 then 10 seconds apart: one slow answer is not an outage.
+          http() {
+            local status=000 try
+            for try in 1 2 3; do
+              status="$(curl --silent --show-error --max-time 20 --write-out '%{http_code}' "$@" || true)"
+              status="${status:-000}"
+              case "${status}" in
+                000|5??) echo "try ${try}/3: HTTP ${status} for ${*: -1}" >&2; [ "${try}" = 3 ] || sleep $((try * 5)) ;;
+                *) break ;;
+              esac
+            done
+            printf '%s' "${status}"
+          }
+          root_status="$(http --location --output /tmp/beh4vior-root.html https://beh4vior.takatak.ca/)"
           echo "BEH4VIOR root HTTP: ${root_status:-000}"
           test "${root_status:-000}" = "200"
           test -s /tmp/beh4vior-root.html
 
-          health_status="$(curl --silent --show-error --location --max-time 20 --output /tmp/beh4vior-health.json --write-out '%{http_code}' https://beh4vior.takatak.ca/healthz || true)"
+          health_status="$(http --location --output /tmp/beh4vior-health.json https://beh4vior.takatak.ca/healthz)"
           echo "BEH4VIOR /healthz HTTP: ${health_status:-000}"
           test "${health_status:-000}" = "200"
           cat /tmp/beh4vior-health.json
 
-          auth_status="$(curl --silent --show-error --max-time 20 --dump-header /tmp/beh4vior-auth-start.headers --output /dev/null --write-out '%{http_code}' https://beh4vior.takatak.ca/auth/start || true)"
+          auth_status="$(http --dump-header /tmp/beh4vior-auth-start.headers --output /dev/null https://beh4vior.takatak.ca/auth/start)"
           echo "BEH4VIOR /auth/start HTTP: ${auth_status:-000}"
           test "${auth_status:-000}" = "303"
 
@@ -62,12 +91,12 @@ jobs:
           print("PASS: health reports TAKATAK-V1 and PostgreSQL ready; V1 launch redirect and state format are valid.")
           PY
 
-          v1_status="$(curl --silent --show-error --max-time 20 --dump-header /tmp/beh4vior-v1.headers --output /dev/null --write-out '%{http_code}' "$(cat /tmp/beh4vior-v1-launch.url)" || true)"
+          v1_status="$(http --dump-header /tmp/beh4vior-v1.headers --output /dev/null "$(cat /tmp/beh4vior-v1-launch.url)")"
           echo "TAKATAK-V1 launch route HTTP: ${v1_status:-000}"
           test "${v1_status:-000}" = "307"
           grep -iq '^location: https://takatak.ca/login' /tmp/beh4vior-v1.headers
 
-          state_status="$(curl --silent --show-error --max-time 20 --output /tmp/beh4vior-state.json --write-out '%{http_code}' https://beh4vior.takatak.ca/api/state || true)"
+          state_status="$(http --output /tmp/beh4vior-state.json https://beh4vior.takatak.ca/api/state)"
           echo "BEH4VIOR unauthenticated /api/state HTTP: ${state_status:-000}"
           test "${state_status:-000}" = "401"
 
@@ -84,3 +113,5 @@ jobs:
           else
             echo "::warning title=BEH4VIOR production is behind main::live=${live:-none} main=${expected}. Redeploy the existing BEH4VIOR app in Coolify (branch main)."
           fi
+          i18n_status="$(curl --silent --max-time 20 --output /dev/null --write-out '%{http_code}' https://beh4vior.takatak.ca/i18n.js || true)"
+          echo "live /i18n.js HTTP: ${i18n_status:-000} (200 once the image with PR #16 or later is deployed)"

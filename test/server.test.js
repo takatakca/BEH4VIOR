@@ -26,8 +26,21 @@ async function setup(t) {
   });
   const v1Origin = 'http://127.0.0.1:' + v1.address().port;
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'b4-')), 'db.json');
+  // Production stores in PostgreSQL. With BEH4VIOR_TEST_DATABASE_URL set (CI job "postgres"), every test here runs
+  // against a real PostgreSQL instead of the JSON file. The table is dropped first, so only ever point this at a throwaway database.
+  const pgUrl = process.env.BEH4VIOR_TEST_DATABASE_URL || '';
+  if (pgUrl) {
+    const { Pool } = require('pg');
+    const pool = new Pool({ connectionString: pgUrl, max: 1 });
+    await pool.query('drop table if exists beh4vior_docs');
+    await pool.end();
+    const boot = require('../lib/storage').createStorage({ DATABASE_URL: pgUrl });
+    await boot.init(); // what server.js does once at start-up
+    await boot.close();
+  }
+  const store = pgUrl ? { DATABASE_URL: pgUrl } : { BEH4VIOR_DATA_FILE: file };
   const app = createApp({ TAKATAK_BEH4VIOR_LAUNCH_URL: v1Origin + '/api/experiences/beh4vior/launch', TAKATAK_BEH4VIOR_EXCHANGE_URL: v1Origin + '/api/experiences/beh4vior/exchange',
-    TAKATAK_BEH4VIOR_SERVICE_TOKEN: TOKEN, BEH4VIOR_SESSION_SECRET: 'x'.repeat(40), BEH4VIOR_DATA_FILE: file });
+    TAKATAK_BEH4VIOR_SERVICE_TOKEN: TOKEN, BEH4VIOR_SESSION_SECRET: 'x'.repeat(40), ...store });
   const srv = await listen(app.handler);
   const origin = 'http://127.0.0.1:' + srv.address().port;
   t.after(() => { v1.close(); srv.close(); });
