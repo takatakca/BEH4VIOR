@@ -30,7 +30,7 @@ async function until(check, label, attempts = 60) {
   const browser = spawnSync('sh', ['-lc', 'command -v google-chrome || command -v chromium || command -v chromium-browser'], {encoding:'utf8'});
   const chromePath = browser.stdout.trim();
   assert.ok(chromePath, 'Chrome/Chromium must be installed on the CI runner');
-  let server, chrome, socket;
+  let server, chrome, socket, chromeStderr = '';
   try {
     server = spawn(process.execPath, ['server.js'], {
       cwd: root, env: {...process.env, PORT:String(appPort), BEH4VIOR_DEMO:'1', NODE_ENV:'development'},
@@ -43,11 +43,13 @@ async function until(check, label, attempts = 60) {
       '--no-first-run', '--no-default-browser-check', '--remote-allow-origins=*',
       '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=' + debugPort,
       '--user-data-dir=' + profile, 'about:blank'
-    ], {stdio:'ignore'});
+    ], {stdio:['ignore','ignore','pipe']});
+    chrome.stderr.setEncoding('utf8');
+    chrome.stderr.on('data', chunk => { chromeStderr = (chromeStderr + chunk).slice(-4000); });
     const version = await until(async () => {
       const response = await fetch('http://127.0.0.1:' + debugPort + '/json/version');
       return response.ok ? response.json() : null;
-    }, 'Chrome DevTools endpoint');
+    }, 'Chrome DevTools endpoint', 120).catch(error => { throw new Error(error.message + '\\nChrome stderr: ' + chromeStderr); });
     socket = new WebSocket(version.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
       socket.addEventListener('open', resolve, {once:true});
