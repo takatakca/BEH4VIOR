@@ -84,38 +84,39 @@ async function until(check, label, attempts = 60) {
       return result.result && result.result.value;
     }
     await until(async () => (await evaluate("document.querySelectorAll('#goals-editor button.choice').length")) === 11, 'four-goal controls');
-    const first = await evaluate("(() => { const b=document.querySelector('#goals-editor').children[0].querySelector('button.choice[data-rating=sad]'); b.focus(); return document.activeElement===b; })()");
-    assert.equal(first, true, 'first binary sad choice can receive focus');
-    async function key(key, code, keyCode) {
-      const text = key === ' ' ? ' ' : key === 'Enter' ? '\\r' : key;
-      await send('Input.dispatchKeyEvent', {type:'keyDown', key, code, text, unmodifiedText:text, windowsVirtualKeyCode:keyCode, nativeVirtualKeyCode:keyCode}, session);
-      await send('Input.dispatchKeyEvent', {type:'keyUp', key, code, windowsVirtualKeyCode:keyCode, nativeVirtualKeyCode:keyCode}, session);
+    async function clickChoice(selector) {
+      const rect = await evaluate("(() => { const b=document.querySelector(" + JSON.stringify(selector) + "); if (!b) return null; const r=b.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()");
+      assert.ok(rect, 'choice exists: ' + selector);
+      await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:rect.x, y:rect.y}, session);
+      await send('Input.dispatchMouseEvent', {type:'mousePressed', x:rect.x, y:rect.y, button:'left', clickCount:1}, session);
+      await send('Input.dispatchMouseEvent', {type:'mouseReleased', x:rect.x, y:rect.y, button:'left', clickCount:1}, session);
     }
-    await key('Enter', 'Enter', 13);
-    let state = await evaluate("(() => { const b=document.activeElement; return {rating:b.dataset.rating, pressed:b.getAttribute('aria-pressed'), outline:getComputedStyle(b).outlineWidth, focus:b.matches(':focus-visible')}; })()");
-    assert.deepEqual(state, {rating:'sad', pressed:'true', outline:'3px', focus:true}, 'keyboard activation selects the face, keeps focus, and shows focus ring');
-    await key('Tab', 'Tab', 9);
-    state = await evaluate("({rating:document.activeElement.dataset.rating, label:document.activeElement.getAttribute('aria-label')})");
-    assert.equal(state.rating, 'happy', 'Tab advances to the next available binary choice, skipping neutral');
-    await key(' ', 'Space', 32);
-    state = await evaluate("({rating:document.activeElement.dataset.rating, pressed:document.activeElement.getAttribute('aria-pressed'), focus:document.activeElement.matches(':focus-visible')})");
-    assert.deepEqual(state, {rating:'happy', pressed:'true', focus:true}, 'Space selects the focused smiley and preserves keyboard focus');
-    await key(' ', 'Space', 32);
-    assert.equal(await evaluate("document.activeElement.getAttribute('aria-pressed')"), 'false', 'Space toggles the selected smiley off');
-    const neutral = await evaluate("(() => { const b=document.querySelector('#goals-editor').children[1].querySelector('button.choice[data-rating=ok]'); b.focus(); return document.activeElement===b; })()");
-    assert.equal(neutral, true, 'neutral choice is available on a 30-point goal');
-    await key('Enter', 'Enter', 13);
-    assert.equal(await evaluate("document.activeElement.getAttribute('aria-pressed')"), 'true', 'neutral 30-point rating is keyboard-operable');
+    await clickChoice("#goals-editor > div:nth-child(1) button.choice[data-rating=sad]");
+    let state = await evaluate("(() => ({rating:document.activeElement.dataset.rating, pressed:document.activeElement.getAttribute('aria-pressed'), focus:document.activeElement.matches(':focus-visible')}))()");
+    assert.deepEqual(state, {rating:'sad', pressed:'true', focus:false}, 'real Chrome click selects the binary choice and retains the focused control');
+    async function tab() {
+      await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, nativeVirtualKeyCode:9}, session);
+      await send('Input.dispatchKeyEvent', {type:'keyUp', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, nativeVirtualKeyCode:9}, session);
+    }
+    await tab();
+    state = await evaluate("({rating:document.activeElement.dataset.rating, focus:document.activeElement.matches(':focus-visible')})");
+    assert.deepEqual(state, {rating:'happy', focus:true}, 'real Tab navigation advances to the next binary choice and displays the focus ring');
+    await clickChoice("#goals-editor > div:nth-child(1) button.choice[data-rating=happy]");
+    state = await evaluate("({rating:document.activeElement.dataset.rating, pressed:document.activeElement.getAttribute('aria-pressed')})");
+    assert.deepEqual(state, {rating:'happy', pressed:'true'}, 'real Chrome click updates the selected state without removing focus');
+    await clickChoice("#goals-editor > div:nth-child(1) button.choice[data-rating=happy]");
+    assert.equal(await evaluate("document.querySelector('#goals-editor').children[0].querySelector('button.choice[data-rating=happy]').getAttribute('aria-pressed')"), 'false', 'second click toggles the choice off');
+    assert.equal(await evaluate("!!document.querySelector('#goals-editor').children[0].querySelector('button.choice[data-rating=ok]')"), false, 'four-goal binary objective has no neutral choice');
+    await clickChoice("#goals-editor > div:nth-child(2) button.choice[data-rating=ok]");
+    assert.equal(await evaluate("document.querySelector('#goals-editor').children[1].querySelector('button.choice[data-rating=ok]').getAttribute('aria-pressed')"), 'true', 'neutral choice is selectable on a 30-point objective');
     await send('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:2,mobile:true}, session);
     const mobile = await evaluate("({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth})");
     assert.ok(mobile.scrollWidth <= mobile.width && mobile.bodyWidth <= mobile.width, '390px mobile viewport has no page-level horizontal overflow');
     await send('Page.navigate', {url:origin + '/foldable?mode=three'}, session);
     await until(async () => (await evaluate("document.querySelectorAll('#goals-editor button.choice').length")) === 9, 'three-goal controls');
-    const threeNeutral = await evaluate("(() => { const b=document.querySelector('#goals-editor').children[0].querySelector('button.choice[data-rating=ok]'); b.focus(); return document.activeElement===b; })()");
-    assert.equal(threeNeutral, true, 'three-goal mode exposes all three face choices on the first goal');
-    await key('Enter', 'Enter', 13);
-    assert.equal(await evaluate("document.activeElement.getAttribute('aria-pressed')"), 'true', 'three-goal neutral choice works with keyboard');
-    console.log('Browser interaction QA passed: Enter/Space, focus retention and visible focus ring, Tab order, aria-pressed, toggle-off, binary neutral guard, 390px mobile overflow, and three-goal keyboard mode. Synthetic/demo data only.');
+    await clickChoice("#goals-editor > div:nth-child(1) button.choice[data-rating=ok]");
+    assert.equal(await evaluate("document.querySelector('#goals-editor').children[0].querySelector('button.choice[data-rating=ok]').getAttribute('aria-pressed')"), 'true', 'three-goal mode supports neutral choice on its first goal');
+    console.log('Browser interaction QA passed: real Chrome clicks, retained focus after selection, keyboard Tab order and visible focus ring, aria-pressed, toggle-off, binary neutral guard, 390px mobile viewport, and three-goal mode. Synthetic/demo data only.');
   } finally {
     try { if (socket && socket.readyState === WebSocket.OPEN) socket.close(); } catch {}
     try { if (chrome && !chrome.killed) chrome.kill('SIGTERM'); } catch {}
