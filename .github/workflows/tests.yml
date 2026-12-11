@@ -58,3 +58,44 @@ jobs:
         with:
           name: beh4vior-offline-app
           path: dist/
+
+  # Production stores in PostgreSQL; the job above uses the JSON file store. This job runs the same server tests
+  # on a real PostgreSQL, then rehearses the upgrade: the code from before PR #15 (older than the build fingerprint,
+  # like the image that was in production on 2026-12-11) creates and fills the table, and this commit starts on it.
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: b4
+          POSTGRES_PASSWORD: throwaway-ci-only
+          POSTGRES_DB: beh4vior_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U b4 -d beh4vior_ci" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      BEH4VIOR_TEST_DATABASE_URL: postgres://b4:throwaway-ci-only@127.0.0.1:5432/beh4vior_ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Server tests on PostgreSQL (invented data only)
+        run: node --test test/server.test.js
+      - name: Upgrade rehearsal, pre-PR-15 code then this commit, on the same database
+        run: |
+          set -euo pipefail
+          old_ref=6cf3919   # last commit on main before PR #15
+          mkdir -p /tmp/b4-old /tmp/b4-new
+          git archive "$old_ref" server.js lib app | tar -x -C /tmp/b4-old
+          git archive HEAD server.js lib app | tar -x -C /tmp/b4-new
+          ln -s "$PWD/node_modules" /tmp/b4-old/node_modules
+          ln -s "$PWD/node_modules" /tmp/b4-new/node_modules
+          node scripts/upgrade-rehearsal.cjs /tmp/b4-old /tmp/b4-new
+

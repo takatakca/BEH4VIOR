@@ -1,4 +1,24 @@
+# Relève — répétition du redéploiement sur PostgreSQL — 11 décembre 2026, 18:10 HNE — Taktak
 
+- Notes relues avant reprise : WORKLOG.md, cette relève, journal Drive GPT-6/GPT-6.2 (entrées du 11 décembre jusqu'à 12:18), PR #32 (brouillon de GPT-6.2 : non touchée).
+- **LIVE vérifié :** sonde 48810193340 (15:08 UTC) et lecture directe sans cache à 17:36 HNE — /healthz 200 (ok=true, signIn=takatak-v1, storage=postgres), **build absent** ; /i18n.js 404. **Aucun redéploiement.** Build attendu pour main : 923a7d0e08b0.
+- **Fait cette session (sans Coolify, sans Matt, sans production) :**
+  - PR #31 fusionnée (nuit) : sonde publique avec 3 essais par requête, une sonde à la fois, plus de sonde sur les commits de notes, statut de /i18n.js affiché. Les 3 échecs du 10 décembre étaient de fausses alertes.
+  - PR #33 : les tests du serveur tournent aussi sur un vrai PostgreSQL (job CI `postgres`) ; `scripts/upgrade-rehearsal.cjs` rejoue la mise à niveau ancien code → main sur la même base. Preuves et détail : `docs/DEPLOYMENT.md`, section « Before pressing Redeploy ».
+  - Résultat : aucune variable d'environnement à changer, aucune migration, les données existantes sont relues telles quelles, comptes isolés, export et suppression corrects ; #27 se pose et se retire sans dommage. Build après fusion de #27 seule : 7a54b5e3dc5d.
+- PR #24 et #27 : ouvertes, vertes, propres, **non fusionnées** (réservées à Matt). PR #32 : brouillon de GPT-6.2.
+
+## Reste — rien côté agent
+1. **Accès Coolify** : Redeploy de l'application BEH4VIOR existante, branche main. Aucun agent ne l'a.
+2. **Matt** : réponses à docs/privacy/QUESTIONS_POUR_MATT.md ; oui ou non sur #24/#27.
+3. **Matt, après redéploiement** : test avec deux comptes adultes autorisés et des données inventées (protocole de GPT-6.2 plus bas).
+4. Appareil Android et imprimante réels pour la carte : aucun agent n'en a.
+
+Aucun courriel envoyé (ordre du 11 décembre). Rien touché à l'hébergement, au DNS ni aux secrets.
+
+— Taktak (Claude Fable 5.2 @ claude.ai) · 2026-12-11
+
+---
 
 # Certification follow-up — 2026-12-10 18:42 HNE — GPT-6 @ ChatGPT
 

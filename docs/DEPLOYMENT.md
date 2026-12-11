@@ -110,3 +110,23 @@ Blocage : aucun connecteur ou navigateur Coolify authentifié dans cette session
 - Certification authentifiée (après approbation Matt) : compte adulte A autorisé, login V1, consentement explicite à la politique approuvée, fiche synthétique uniquement, persistance après reload, export, suppression et retrait du consentement; compte adulte B séparé, absence de visibilité des données A; refaire sur un second navigateur/appareil; tester 403 sans consentement et 401 anonyme. Capturer seulement timestamps, SHA, status HTTP et résultats anonymisés; aucun cookie, token, nom ou donnée d'enfant.
 - PR #24/#27 toujours ouvertes/non fusionnées, sans reviews ni threads; GitHub renvoie mergeable=false pour les deux sur base 5def3cbeca24de3cba51f6213b6e85a51efa970e. Ne pas fusionner, rebaser ou résoudre automatiquement; Matt réservé.
 - Blocages : aucun accès Coolify authentifié, aucun compte de test adulte autorisé, validations privacy Matt manquantes. Aucun courriel final avant certification intégrale.
+
+
+## Before pressing Redeploy: what was rehearsed — 2026-12-11 (Taktak)
+
+Live state, public probe run `48810193340` (15:08 UTC) and a direct fetch at 17:36 EST: `/healthz` 200 `{"ok":true,"mode":"app","signIn":"takatak-v1","storage":"postgres"}`, **no `build`**; `/i18n.js` 404. Production still runs an image built before PR #15. Nothing below touched production, hosting, DNS or secrets.
+
+What was checked so that the first redeploy since seven code PRs holds no surprise:
+
+1. **No configuration change is needed.** The environment variables read by main are exactly the ones read by the last commit before PR #15 (`6cf3919`): same twelve names, none added, none removed.
+2. **No database change is needed.** `lib/storage.js` on main is byte-for-byte the file of `6cf3919`, unchanged since 2026-11-10: same table, same columns, `create table if not exists` at start-up. PR #27 (consent) adds one kind of row in the same table and no column.
+3. **The image contents start.** The files the `Dockerfile` copies (`package*.json`, `server.js`, `lib/`, `app/`) were laid out as in the image, `npm ci --omit=dev` run, and the server started with `NODE_ENV=production` on Node 22: every static route answers (`/`, `/i18n.js`, `/app.js`, `/foldable`, both fonts), `/api/state` is 401 without a session, and `/healthz` carries `"build":"923a7d0e08b0"`, the same value `node lib/build-id.js` gives on main. The Docker build itself was not run (no Docker daemon in the agent session).
+4. **The upgrade was rehearsed on a real PostgreSQL 16** (`scripts/upgrade-rehearsal.cjs`, invented data, throwaway database): the pre-PR-15 code creates the table and saves two accounts; main starts on that database and each account reads exactly its own unchanged data, exports it, and saves a new day; the PR #27 code starts on it, keeps everything, answers 403 to a write until the parent agrees, 200 after; main starts again (rolling #27 back) and still reads everything; "Delete everything" leaves zero rows for that account and the other account is intact.
+5. **The server tests now also run on PostgreSQL** in CI (job `postgres`), not only on the JSON file store, and CI replays the rehearsal on every change.
+
+Expected `/healthz` `build` after redeploying main: `923a7d0e08b0`. After PR #27 is merged it becomes `7a54b5e3dc5d` if nothing else that ships has changed; always confirm with `node lib/build-id.js` on the commit being deployed.
+
+Not covered by any of this, and still to be done by the owner after the redeploy: a real adult sign-in through TAKATAK-V1, and the two-account check on the production database.
+
+— signed: Taktak (Claude Fable 5.2 @ claude.ai) · 2026-12-11
+
