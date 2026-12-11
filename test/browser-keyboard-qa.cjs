@@ -112,6 +112,7 @@ async function until(check, label, attempts = 60) {
     await send('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:2,mobile:true}, session);
     const mobile = await evaluate("({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth})");
     assert.ok(mobile.scrollWidth <= mobile.width && mobile.bodyWidth <= mobile.width, '390px mobile viewport has no page-level horizontal overflow');
+    await evaluate('localStorage.clear()'); // isolate the optional three-goal preview from the four-goal fixture
     await send('Page.navigate', {url:origin + '/foldable?mode=three'}, session);
     await until(async () => (await evaluate("document.querySelectorAll('#goals-editor button.choice').length")) === 9, 'three-goal controls');
     await clickChoice("#goals-editor > div:nth-child(1) button.choice[data-rating=ok]");
