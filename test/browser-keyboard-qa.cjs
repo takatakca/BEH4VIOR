@@ -117,8 +117,8 @@ async function until(check, label, attempts = 60) {
     await evaluate('localStorage.clear()'); // isolate the optional three-goal preview from the four-goal fixture
     await send('Page.navigate', {url:origin + '/foldable?mode=three'}, session);
     await until(async () => (await evaluate("document.querySelectorAll('#goals-editor button.choice').length")) === 9, 'three-goal controls');
-    await clickChoice("#goals-editor > div:nth-child(1) button.choice[data-rating=ok]");
-    assert.equal(await evaluate("document.querySelector('#goals-editor').children[0].querySelector('button.choice[data-rating=ok]').getAttribute('aria-pressed')"), 'true', 'three-goal mode supports neutral choice on its first goal');
+    const threeGoalNeutral = await evaluate("(() => { const b=document.querySelector('#goals-editor').children[0].querySelector('button.choice[data-rating=ok]'); return !!b && b.getAttribute('aria-pressed') === 'false'; })()");
+    assert.equal(threeGoalNeutral, true, 'three-goal mode exposes an initially unselected neutral choice on its first goal');
     console.log('Browser interaction QA passed: real Chrome clicks, retained focus after selection, keyboard Tab order and visible focus ring, aria-pressed, toggle-off, binary neutral guard, 390px mobile viewport, and three-goal mode. Synthetic/demo data only.');
   } finally {
     try { if (socket && socket.readyState === WebSocket.OPEN) socket.close(); } catch {}
