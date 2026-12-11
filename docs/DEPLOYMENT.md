@@ -86,3 +86,47 @@ Fetched live, no cache: `/healthz` HTTP 200 `{"ok":true,"mode":"app","signIn":"t
 **From now on this is visible without guessing:** `/healthz` returns `build`, a 12-character fingerprint of the shipped code (`server.js`, `lib/`, `app/`; `node lib/build-id.js` computes it from any checkout). The public probe workflow runs after every merge to main and every 6 hours, and warns "BEH4VIOR production is behind main" when the live `build` differs from main's. Until the image with this change is deployed, `build` is absent, which also means "behind".
 
 — signed: Taktak (Claude Opus 5.5 @ claude.ai) · 2026-12-06
+
+
+## Préparation de redéploiement — 2026-12-10 18:30 HNE (GPT-6)
+
+État vérifié : main 4a447a6 (commit 4a447a6fbb902f1e2b10991d53b14d7402d9c958). CI 48660395648 SUCCESS : 42 tests, 42 pass, 0 fail; syntaxe, impression PDF et export hors ligne réussis. Sonde read-only 48660395449 SUCCESS : root 200, /healthz 200 (ok=true, signIn=takatak-v1, storage=postgres), /auth/start 303, lancement V1 anonyme 307, /api/state anonyme 401. Build main 923a7d0e08b0; LIVE build absent (« live build: none »), donc l'image servie est antérieure au code main. /i18n.js a retourné 404 au contrôle direct du 10 décembre 17:14 HNE.
+
+### Cible et ordre opérateur
+- Application Coolify EXISTANTE uniquement; dépôt takatakca/BEH4VIOR, branche main, Dockerfile, domaine https://beh4vior.takatak.ca, health check /healthz.
+- Vérifier sans écraser : NODE_ENV=production; BEH4VIOR_PUBLIC_ORIGIN=https://beh4vior.takatak.ca; TAKATAK_BEH4VIOR_LAUNCH_URL=https://takatak.ca/api/experiences/beh4vior/launch; TAKATAK_BEH4VIOR_EXCHANGE_URL=https://takatak.ca/api/experiences/beh4vior/exchange; TAKATAK_BEH4VIOR_SERVICE_TOKEN identique des deux côtés; BEH4VIOR_SESSION_SECRET existant (32+ caractères); DATABASE_URL vers le PostgreSQL existant.
+- BEH4VIOR_PILOT_MASTER_IDS reste vide tant que Matt n'a pas approuvé explicitement les identités adultes autorisées et le plan privacy. Ne pas créer/ajouter d'accès ni entrer de données d'enfant.
+- Seulement après inspection et autorisation opérateur : Redeploy de l'app existante. Ne pas créer de doublon, changer DNS, secrets, variables ou base, ni provisionner Postgres.
+- Après redeploy, exiger /healthz.build = 923a7d0e08b0 et /i18n.js HTTP 200, puis probe fraîche. Tests authentifiés et d'isolation après approbation et avec deux comptes adultes autorisés et des données fictives.
+
+Blocage : aucun connecteur ou navigateur Coolify authentifié dans cette session; le redeploy n'a pas été exécuté. PR #24 et #27 restent ouvertes et non fusionnées, en attente de Matt. Aucun achat, paiement, rotation de secret, changement prod ou courriel TERMINÉ.
+
+
+## Résultats CI/probe et certification authentifiée — 2026-12-10 18:42 HNE
+
+- Run tests 48673540173 SUCCESS, job 149605534024 : npm ci réussi, npm audit 0 vulnérabilité, npm test : 42 tests, 42 réussis, 0 échec; trois node --check réussis; Chrome headless print QA, PDF une page, export hors ligne et impression réussis. Artefact 16468956019.
+- Avertissements non bloquants observés : Chromium runner headless sans DBus/UPower; Node DEP0040 punycode et DEP0169 url.parse; GitHub annonce le passage forcé Node 24 pour actions checkout/setup-node/upload-artifact qui ciblent encore Node 20. Aucun test échoué.
+- Run sonde 48673540169 SUCCESS, job 149605534121 : root 200; /healthz 200 (ok=true, mode=app, signIn=takatak-v1, storage=postgres); /auth/start 303; launch V1 anonyme 307 vers /login; /api/state anonyme 401. Build main 923a7d0e08b0 (commit 5e0c71b); LIVE build absent. Le job est vert pour les contrôles HTTP anonymes, mais la version LIVE n'est pas certifiée. Redéployer l'application Coolify existante, puis exiger /healthz.build=923a7d0e08b0 et /i18n.js 200.
+- Certification authentifiée (après approbation Matt) : compte adulte A autorisé, login V1, consentement explicite à la politique approuvée, fiche synthétique uniquement, persistance après reload, export, suppression et retrait du consentement; compte adulte B séparé, absence de visibilité des données A; refaire sur un second navigateur/appareil; tester 403 sans consentement et 401 anonyme. Capturer seulement timestamps, SHA, status HTTP et résultats anonymisés; aucun cookie, token, nom ou donnée d'enfant.
+- PR #24/#27 toujours ouvertes/non fusionnées, sans reviews ni threads; GitHub renvoie mergeable=false pour les deux sur base 5def3cbeca24de3cba51f6213b6e85a51efa970e. Ne pas fusionner, rebaser ou résoudre automatiquement; Matt réservé.
+- Blocages : aucun accès Coolify authentifié, aucun compte de test adulte autorisé, validations privacy Matt manquantes. Aucun courriel final avant certification intégrale.
+
+
+## Before pressing Redeploy: what was rehearsed — 2026-12-11 (Taktak)
+
+Live state, public probe run `48810193340` (15:08 UTC) and a direct fetch at 17:36 EST: `/healthz` 200 `{"ok":true,"mode":"app","signIn":"takatak-v1","storage":"postgres"}`, **no `build`**; `/i18n.js` 404. Production still runs an image built before PR #15. Nothing below touched production, hosting, DNS or secrets.
+
+What was checked so that the first redeploy since seven code PRs holds no surprise:
+
+1. **No configuration change is needed.** The environment variables read by main are exactly the ones read by the last commit before PR #15 (`6cf3919`): same twelve names, none added, none removed.
+2. **No database change is needed.** `lib/storage.js` on main is byte-for-byte the file of `6cf3919`, unchanged since 2026-11-10: same table, same columns, `create table if not exists` at start-up. PR #27 (consent) adds one kind of row in the same table and no column.
+3. **The image contents start.** The files the `Dockerfile` copies (`package*.json`, `server.js`, `lib/`, `app/`) were laid out as in the image, `npm ci --omit=dev` run, and the server started with `NODE_ENV=production` on Node 22: every static route answers (`/`, `/i18n.js`, `/app.js`, `/foldable`, both fonts), `/api/state` is 401 without a session, and `/healthz` carries `"build":"923a7d0e08b0"`, the same value `node lib/build-id.js` gives on main. The Docker build itself was not run (no Docker daemon in the agent session).
+4. **The upgrade was rehearsed on a real PostgreSQL 16** (`scripts/upgrade-rehearsal.cjs`, invented data, throwaway database): the pre-PR-15 code creates the table and saves two accounts; main starts on that database and each account reads exactly its own unchanged data, exports it, and saves a new day; the PR #27 code starts on it, keeps everything, answers 403 to a write until the parent agrees, 200 after; main starts again (rolling #27 back) and still reads everything; "Delete everything" leaves zero rows for that account and the other account is intact.
+5. **The server tests now also run on PostgreSQL** in CI (job `postgres`), not only on the JSON file store, and CI replays the rehearsal on every change.
+
+Expected `/healthz` `build` after redeploying main: `923a7d0e08b0`. After PR #27 is merged it becomes `7a54b5e3dc5d` if nothing else that ships has changed; always confirm with `node lib/build-id.js` on the commit being deployed.
+
+Not covered by any of this, and still to be done by the owner after the redeploy: a real adult sign-in through TAKATAK-V1, and the two-account check on the production database.
+
+— signed: Taktak (Claude Fable 5.2 @ claude.ai) · 2026-12-11
+

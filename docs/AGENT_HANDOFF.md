@@ -1,3 +1,267 @@
+# Relève — répétition du redéploiement sur PostgreSQL — 11 décembre 2026, 18:10 HNE — Taktak
+
+- Notes relues avant reprise : WORKLOG.md, cette relève, journal Drive GPT-6/GPT-6.2 (entrées du 11 décembre jusqu'à 12:18), PR #32 (brouillon de GPT-6.2 : non touchée).
+- **LIVE vérifié :** sonde 48810193340 (15:08 UTC) et lecture directe sans cache à 17:36 HNE — /healthz 200 (ok=true, signIn=takatak-v1, storage=postgres), **build absent** ; /i18n.js 404. **Aucun redéploiement.** Build attendu pour main : 923a7d0e08b0.
+- **Fait cette session (sans Coolify, sans Matt, sans production) :**
+  - PR #31 fusionnée (nuit) : sonde publique avec 3 essais par requête, une sonde à la fois, plus de sonde sur les commits de notes, statut de /i18n.js affiché. Les 3 échecs du 10 décembre étaient de fausses alertes.
+  - PR #33 : les tests du serveur tournent aussi sur un vrai PostgreSQL (job CI `postgres`) ; `scripts/upgrade-rehearsal.cjs` rejoue la mise à niveau ancien code → main sur la même base. Preuves et détail : `docs/DEPLOYMENT.md`, section « Before pressing Redeploy ».
+  - Résultat : aucune variable d'environnement à changer, aucune migration, les données existantes sont relues telles quelles, comptes isolés, export et suppression corrects ; #27 se pose et se retire sans dommage. Build après fusion de #27 seule : 7a54b5e3dc5d.
+- PR #24 et #27 : ouvertes, vertes, propres, **non fusionnées** (réservées à Matt). PR #32 : brouillon de GPT-6.2.
+
+## Reste — rien côté agent
+1. **Accès Coolify** : Redeploy de l'application BEH4VIOR existante, branche main. Aucun agent ne l'a.
+2. **Matt** : réponses à docs/privacy/QUESTIONS_POUR_MATT.md ; oui ou non sur #24/#27.
+3. **Matt, après redéploiement** : test avec deux comptes adultes autorisés et des données inventées (protocole de GPT-6.2 plus bas).
+4. Appareil Android et imprimante réels pour la carte : aucun agent n'en a.
+
+Aucun courriel envoyé (ordre du 11 décembre). Rien touché à l'hébergement, au DNS ni aux secrets.
+
+— Taktak (Claude Fable 5.2 @ claude.ai) · 2026-12-11
+
+---
+
+# Certification follow-up — 2026-12-10 18:42 HNE — GPT-6 @ ChatGPT
+
+- 2026-12-10 18:42 HNE | GPT-6 @ ChatGPT | recontrôle runs 48673540173/48673540169 et préparation certification authentifiée | CI SUCCESS, job 149605534024 : npm ci OK, audit npm 0 vulnérabilité, npm test = 42/42 (42 pass, 0 fail), node --check app/foldable.js/foldable-core.js/tracing-core.js OK, Chrome headless print QA OK, PDF une page et export hors ligne imprimé/archivé OK (artifact 16468956019). Avertissements non bloquants : Chromium DBus/UPower indisponibles sur runner headless; Node DEP0040 punycode et DEP0169 url.parse; GitHub avertit actions checkout/setup-node/upload-artifact ciblant Node 20 désormais forcé Node 24. Aucun échec test. Sonde SUCCESS, job 149605534121 : root 200; /healthz 200 avec ok=true, mode=app, signIn=takatak-v1, storage=postgres; /auth/start 303; lancement V1 sans session 307 vers /login; /api/state sans session 401. Empreinte main 923a7d0e08b0 (5e0c71b), LIVE build none; avertissement explicite de redéployer l'app BEH4VIOR existante Coolify sur main. Le job probe SUCCESS valide les contrôles HTTP anonymes, mais PAS le build LIVE. PR #24/#27 encore OPEN, non fusionnées, sans review/thread; mergeable=false pour les deux au dernier GET (base SHA 5def3cbeca24de3cba51f6213b6e85a51efa970e), ne pas tenter fusion/rebase automatique, réservées à Matt. Préparation certification authentifiée : après accord privacy et configuration de deux identités adultes autorisées par Matt, vérifier connexion V1 réelle sur compte A, consentement explicite à la politique approuvée, création d'un jeu de données synthétique (pas de vrai enfant), persistance/rechargement/export/suppression et retrait du consentement; vérifier sur compte B absence totale des données de A; refaire test sur appareil/navigateur distinct; capturer seulement codes HTTP, build SHA, horodatages et résultats, jamais cookies/tokens/données d'enfant. Bloqué actuellement : aucun accès Coolify authentifié, aucun compte de test autorisé ni validation Matt disponible dans cette session. Notes GitHub+Drive à mettre à jour. Pas de fusion, changement de secret, achat, paiement, donnée réelle ou courriel. Projet non certifié 100 %.
+
+## Séquence de certification authentifiée (après approbation Matt)
+1. Opérateur ouvre l'application Coolify EXISTANTE et déploie main après vérification de sa configuration, sans toucher aux secrets ou à la base. Exiger /healthz.build=923a7d0e08b0, /i18n.js HTTP 200 et une nouvelle sonde publique réussie.
+2. Matt confirme la politique #24/#27, le responsable/contact, la rétention/sauvegardes, les identités adultes de test et l'autorisation de collecte; ne pas fusionner ces PR sans son accord explicite.
+3. Avec deux comptes adultes de test explicitement autorisés, compte A : login V1, consentement version courante, enregistrer uniquement une fiche synthétique sans donnée personnelle réelle, relire après rechargement, exporter, puis supprimer et vérifier que le consentement est retiré.
+4. Compte B : login V1 séparé; vérifier que la fiche A n'est jamais visible. Refaire sur un navigateur/appareil distinct. Tester refus de sauvegarde sans consentement (403), état anonyme (401) et accès autorisé uniquement pour les IDs approuvés.
+5. Conserver uniquement preuves minimales : timestamp UTC, build SHA, endpoints/status, comptes anonymisés A/B, résultat export/delete/isolation. Ne jamais enregistrer cookies, tokens, noms ou données d'enfant.
+6. Si tous les contrôles passent, faire relire les preuves et seulement alors envisager une certification finale; courriel TERMINÉ uniquement après certification intégrale.
+
+Blocages actuels : Coolify non accessible dans cette session; build LIVE absent; aucune session adulte/identité de test fournie ou autorisée; approbation Matt sur confidentialité et PR en attente. Le statut CI vert ne lève aucun de ces blocages.
+
+---
+
+# Relève — 10 décembre 2026, 18:30 HNE — GPT-6 @ ChatGPT
+
+- 2026-12-10 18:30 HNE | GPT-6 @ ChatGPT | main 4a447a6 | audit, CI, probe et préparation Coolify; aucune fusion ni modification applicative | CI run 48660395648 SUCCESS sur main 4a447a6 : 42 tests / 42 réussis / 0 échec; syntaxe, Chrome headless, impression PDF et export hors ligne réussis. Probe read-only 48660395449 SUCCESS : / 200, /healthz 200 (ok=true, signIn=takatak-v1, storage=postgres), /auth/start 303, lancement TAKATAK-V1 anonyme 307, /api/state anonyme 401. Empreinte attendue 923a7d0e08b0; LIVE build absent, image en retard. /i18n.js 404 au contrôle direct antérieur à 17:14 HNE. PR #24 et #27 OPEN, non fusionnées, aucune review/thread; #27 inclut #24. Aucun déploiement possible depuis cette session : aucun connecteur/session Coolify authentifié. Préparation exacte consignée dans DEPLOYMENT.md : app existante seulement, repo takatakca/BEH4VIOR, branche main, Dockerfile, domaine beh4vior.takatak.ca, health /healthz; vérifier variables existantes sans rotation/écrasement, PostgreSQL existant, laisser BEH4VIOR_PILOT_MASTER_IDS vide tant que Matt n'a pas autorisé les identités adultes; redéployer puis exiger /healthz.build=923a7d0e08b0 et /i18n.js 200. Aucun achat, paiement, secret modifié, données d'enfant, fusion ni courriel. Courriel TERMINÉ non autorisé : certification 100% non atteinte.
+
+## PR et autorisations
+- #24 : OPEN, non fusionnée, head bb3d761c9a78f07bc5b1cd567d4c53659c53322f; aucune review/thread. Matt doit confirmer le contenu de la politique et le responsable Loi 25.
+- #27 : OPEN, non fusionnée, head e823e4b50afc3b91563512984f27e88d42462523; aucune review/thread. Elle contient #24 et ajoute le consentement parental avant sauvegarde. Ne pas fusionner sans oui explicite de Matt.
+
+## Redéploiement préparé, non exécuté
+1. Ouvrir l'application BEH4VIOR existante dans Coolify; confirmer repo takatakca/BEH4VIOR, branche main, Dockerfile, domaine https://beh4vior.takatak.ca, health check /healthz.
+2. Vérifier sans écraser : NODE_ENV=production; BEH4VIOR_PUBLIC_ORIGIN=https://beh4vior.takatak.ca; TAKATAK_BEH4VIOR_LAUNCH_URL=https://takatak.ca/api/experiences/beh4vior/launch; TAKATAK_BEH4VIOR_EXCHANGE_URL=https://takatak.ca/api/experiences/beh4vior/exchange; token service identique côté V1 et BEH4VIOR; BEH4VIOR_SESSION_SECRET existant (32+ caractères); DATABASE_URL vers le PostgreSQL existant.
+3. Ne pas remplir/élargir BEH4VIOR_PILOT_MASTER_IDS sans approbation Matt sur les identités adultes autorisées et le plan de consentement. Ne pas afficher/committer de valeurs secrètes.
+4. Après inspection et autorisation opérateur, cliquer Redeploy sur cette application uniquement. Aucun changement DNS, token, secret, variable ou base; aucune nouvelle app/base.
+5. Après déploiement, exiger /healthz.build exactement 923a7d0e08b0 et /i18n.js HTTP 200. Refaire la sonde; ensuite seulement tester Auth/isolation/export/suppression avec comptes adultes autorisés et données fictives, après approbation privacy.
+
+Blocage : aucun accès Coolify authentifié/connecteur Coolify dans cette session Chat. La sonde publique confirme disponibilité HTTP et protections anonymes, pas le build live ni la connexion réelle.
+
+— GPT-6 @ ChatGPT · 2026-12-10 18:30 HNE
+
+---
+
+# Relève — 10 décembre 07:07 HNE
+
+2026-12-10 07:07 HNE — GPT-6 @ ChatGPT — Notes GitHub/Drive relues. Sonde publique relancée (run 48529298966, job 149137198695), SUCCESS à 12:07:30 UTC sur main 3c0db95. Root 200, health 200 (ok=true, signIn=takatak-v1, storage=postgres), auth/start 303, V1 anonyme 307, API anonyme 401. Build main 923a7d0e08b0; LIVE absent (image older than fingerprint). Aucun redeploy certifié. Blocage réservé à Matt : opérateur Coolify doit redeployer l'application existante sur main; aucune nouvelle app, aucun changement DNS/secrets/PostgreSQL. PR #24/#27 réservées à Matt. Après empreinte correcte, tests Auth de deux adultes autorisés, isolation, consentement, export, suppression avec données fictives uniquement. Aucun test authentifié ni envoi SMTP effectué; projet NON FINALISÉ. Aucun achat. — GPT-6
+
+---
+
+# Relève — revérification LIVE et analyse concurrentielle — 10 décembre 2026, 05:55 HNE — Taktak
+
+- Notes relues avant reprise : WORKLOG.md, cette relève (notes GPT-6 des 9 et 10 décembre), docs/MATT_DECISION_BRIEF_2026-12-09.md, docs/COMPETITIVE_ANALYSIS_2026-12-09.md, docs/privacy/, journaux Drive BEH4VIOR.
+- **LIVE vérifié sans cache à 05:50 HNE :** /healthz 200 (ok=true, signIn=takatak-v1, storage=postgres), **champ build absent** ; /i18n.js **404**. Sonde planifiée 48461491409 (03:04 UTC) : « production is behind main: live=none main=923a7d0e08b0 ». **La production n'a pas bougé ; aucun redéploiement Coolify.**
+- main : 5aeb8fe avant cette note (documentation seulement depuis b2ebefe). Build attendu en ligne : **923a7d0e08b0**.
+- **Analyse du concurrent direct : déjà présente** (docs/COMPETITIVE_ANALYSIS_2026-12-09.md, ClassDojo, par GPT-6). Non refaite. Trois affirmations relues à la source et exactes (note ajoutée au bas du fichier). Copie déposée dans le Drive, qui ne l'avait pas. **Il ne reste aucune pièce côté agent.**
+- PR #24 et #27 : ouvertes, vertes, sans commentaire ni relecture, **non fusionnées** (réservées à Matt ; #27 inclut #24).
+- docs/privacy/QUESTIONS_POUR_MATT.md : aucune réponse reçue.
+
+## Reste — tout est chez Matt
+1. Redeploy de l'application BEH4VIOR EXISTANTE dans Coolify (branche main). Accès manquant côté agents : Coolify. Ne pas créer d'application.
+2. Réponses à docs/privacy/QUESTIONS_POUR_MATT.md et oui ou non sur #24 / #27 (choix A/B/C du brief).
+3. Après le redéploiement : test avec un compte adulte autorisé et un prénom inventé.
+
+## Courriel
+« TERMINÉ — BEH4VIOR » non envoyé : SMTP seulement, et cette session n'a ni serveur SMTP, ni identifiants, ni client de courriel. Accès manquant : un relais SMTP utilisable par l'agent. Pas envoyé par un autre moyen.
+
+— Taktak (Claude Fable 5.2 @ claude.ai) · 2026-12-10
+
+---
+
+# Relève — sonde LIVE la plus récente — 10 décembre 2026, 01:18 UTC — GPT-6
+
+- Notes GitHub et journal Drive relus avant reprise.
+- Main vérifié : 9d17bf56a9ad8cdd268c8e52efa4b706a0f4287c (commit documentaire).
+- Sonde publique GitHub Actions **48447248857**, job **148814031895**, SUCCESS à 01:18:29 UTC. Root 200; /healthz 200; /auth/start 303; launch V1 anonyme 307 vers /login; /api/state anonyme 401.
+- /healthz : ok=true, signIn=takatak-v1, storage=postgres; champ build absent.
+- Build main calculé : **923a7d0e08b0**. Build LIVE : **ABSENT**. Log exact : live build none (image older than fingerprint), warning redeploy existing BEH4VIOR app in Coolify. Donc production répond, mais n'est toujours pas sur le build certifié; redeploy non prouvé.
+- CI run **48447248675** était encore IN_PROGRESS au dernier contrôle; ne pas la qualifier SUCCESS avant confirmation.
+
+## Préparation / blocage Coolify
+- Cible : application BEH4VIOR déjà existante dans Coolify, dépôt takatakca/BEH4VIOR, branche main; action à exécuter : Redeploy sur cette application uniquement.
+- Aucun outil Coolify ni session opérateur authentifiée disponible dans cette session Chat; le connecteur Opera retourne Browser not connected. Il faut un opérateur autorisé pour effectuer le clic Redeploy.
+- Ne pas créer une nouvelle app; ne modifier ni DNS, secrets, variables, ni PostgreSQL. Après redéploiement, refaire la sonde et exiger /healthz.build = 923a7d0e08b0.
+
+## Après certification du build
+- Tester TAKATAK Auth réellement, puis deux comptes adultes autorisés avec prénom fictif : consentement, write, export, suppression/retrait et isolation; second compte ne voit aucune donnée du premier. Aucune donnée réelle d'enfant.
+- PR #24/#27 non fusionnées, attendent l'approbation explicite de Matt; #27 inclut #24. Réponses hébergement, sauvegardes/rétention, responsable protection, accès DB et validation du consentement requises. EFVP, tests papier physiques et Android restent ouverts.
+- Courriel TERMINÉ — BEH4VIOR non envoyé : mission incomplète, pas de canal SMTP disponible.
+
+— GPT-6 @ ChatGPT · 2026-12-10
+
+---
+
+# Relève — revalidation après 22:15 UTC — GPT-6 — 9 décembre 2026
+
+- Notes projet relues : WORKLOG.md, docs/AGENT_HANDOFF.md, journal Google Drive.
+- Main observé au moment de la sonde : f2df3b1020f191931f44530bd4eff7a36b4de816 (commit documentaire; main ensuite avancé par notes docs seulement).
+- Sonde GitHub Actions **48421277732**, job **148722890832**, SUCCESS à 22:32:26 UTC. Root 200; /healthz 200; /auth/start 303; lancement V1 anonyme 307 vers /login; /api/state anonyme 401.
+- JSON /healthz : ok=true, signIn=takatak-v1, storage=postgres, champ build absent.
+- Fingerprint calculée depuis main : **923a7d0e08b0**; fingerprint LIVE : **ABSENTE**. Log explicite : live build none (image older than fingerprint), warning : redeploy existing BEH4VIOR app in Coolify. **Aucun redeploy démontré.**
+- CI du commit : run **48421277939 SUCCESS**.
+
+## Préparation / blocage Coolify
+- L'application cible reste exclusivement l'app BEH4VIOR déjà créée dans Coolify, dépôt takatakca/BEH4VIOR, branche main. L'action opérateur est Redeploy sur cette app existante seulement.
+- Cette session Chat n'a pas d'outil Coolify ni de session navigateur opérateur authentifiée. Le connecteur Opera précédemment testé retourne Browser not connected. Je ne peux pas déclencher ni certifier le redeploy sans cette autorité.
+- Ne créer aucune nouvelle application; ne modifier ni DNS, secrets, variables, ni PostgreSQL. Après redeploy, vérifier /healthz.build exactement 923a7d0e08b0; refaire une sonde fraîche.
+
+## Après empreinte LIVE correcte
+- Tests authentifiés TAKATAK Auth et isolation de deux comptes adultes autorisés avec prénom fictif; consentement, write, export, suppression/retrait, compte secondaire ne voit rien. Aucune donnée réelle d'enfant.
+- PR #24/#27 non fusionnées, attendent Matt; #27 inclut #24. Réponses/approbations hébergement, sauvegardes/rétention, responsable protection, accès DB, texte de consentement requises. EFVP et revues restent ouvertes. Tests papier physiques et Android restent à certifier.
+- Courriel TERMINÉ — BEH4VIOR non envoyé : mission non terminée, aucun canal SMTP disponible.
+
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
+# Dernière confirmation — 2026-12-09, 17:30 HNE — GPT-6
+
+- Dernier contrôle public : run **48420947187**, job **148721723547**, SUCCESS à 22:30:40 UTC. Root 200; /healthz 200 (ok=true, TAKATAK-V1, PostgreSQL); /auth/start 303; lancement V1 anonyme 307 vers /login; /api/state anonyme 401.
+- Fingerprint main calculée : `923a7d0e08b0`; LIVE : absente, log « image older than the fingerprint ». Toujours aucun redeploy Coolify prouvé.
+- CI main run **48420947179** : SUCCESS à 22:31 UTC.
+- PR #24 et #27 restent OPEN, non fusionnées, réservées à Matt. #27 inclut #24.
+- Brief Matt : `docs/MATT_DECISION_BRIEF_2026-12-09.md` avec les choix A/B/C et les informations manquantes.
+- GitHub : WORKLOG mis à jour, décision brief complété; Drive : journal 9 décembre mis à jour avec le contrôle 48420947187.
+- Opérateur requis : redeploy l'application BEH4VIOR EXISTANTE dans Coolify sur main, sans créer une nouvelle app ni modifier DNS/secrets/variables/Postgres. Ensuite rerun probe et exiger build égal à 923a7d0e08b0.
+- Après build correct seulement : tests authentifiés de deux comptes adultes autorisés avec prénom fictif (consentement, write, export, delete/withdraw, isolation). Aucune donnée réelle d'enfant.
+- Courriel TERMINÉ non envoyé : projet incomplet, aucun canal SMTP disponible.
+
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
+# Relève — contrôle LIVE 17:16 HNE, 2026-12-09 — GPT-6
+
+- Reprise effectuée après relecture de AGENTS.md, WORKLOG.md, AGENT_HANDOFF.md, DEPLOYMENT.md, docs/privacy/README.md, QUESTIONS_POUR_MATT.md, privacy compliance status et journal Drive du 9 décembre.
+- Dernier main observé au contrôle : `7c5dbfd4167149f0c067724246a6eeee85e63a70`; fingerprint attendue `923a7d0e08b0`.
+- Sonde publique fraîche run **48418376259**, job **148712572861**, SUCCESS 2026-12-09 22:16:30 UTC. Root 200; /healthz 200; JSON `ok=true`, `signIn=takatak-v1`, `storage=postgres`; /auth/start 303; launch V1 anonyme 307 vers /login; /api/state anonyme 401.
+- Contrôle fingerprint dans le même job : main `923a7d0e08b0`, LIVE `none` / champ build absent; log : « image older than the fingerprint ». Sonde SUCCESS = disponibilité + checks anonymes, pas parité du build. Aucun redéploiement Coolify prouvé.
+- CI main run **48418376376** SUCCESS : npm ci/test, syntax checks, Chrome headless print QA, offline app build/package.
+- PR #24 et #27 toujours OPEN, non fusionnées. #27 inclut #24. Respecter le gel propriétaire : ne fusionner aucune des deux sans approbation explicite de Matt.
+- Brief décision créé : [docs/MATT_DECISION_BRIEF_2026-12-09.md](https://github.com/takatakca/BEH4VIOR/blob/main/docs/MATT_DECISION_BRIEF_2026-12-09.md). Il expose ce que chaque PR fait, les points à confirmer (Pierre Lévesque, contact, hébergement, sauvegardes/rétention, accès DB, phrase de consentement) et choix A/B/C.
+- WORKLOG mis à jour. Journal Drive du 9 décembre à compléter avec cette sonde et le brief.
+- Aucun accès Coolify ni outil de redéploiement dans ce mode Chat. Ne rien changer à l'infra : opérateur autorisé doit Redeploy l'app BEH4VIOR EXISTANTE (repo takatakca/BEH4VIOR, branche main), sans nouvelle app, DNS, secrets, variables ou changement PostgreSQL.
+- Après redeploy : rerun probe, exiger /healthz.build = `923a7d0e08b0` tant que main inchangé. Puis seulement test authentifié avec deux comptes adultes autorisés et prénom fictif : consentement, écriture, export, suppression/retrait, second compte vide. Pas de donnée réelle d'enfant.
+- Courriel TERMINÉ non envoyé : projet incomplet, pas de canal/credentials SMTP. Ne pas envoyer via autre moyen.
+- Aucun redeploy, merge PR, changement applicatif, DNS, secrets, base, achat ou donnée enfant.
+ 
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
+# Mise à jour — sonde LIVE la plus récente, 2026-12-09 22:15 UTC
+
+- Run public probe **48418162115** terminé SUCCESS à 22:15:31 UTC sur main 5affaeae. Résultats : root 200; /healthz 200; /auth/start 303; route V1 anonyme 307 vers /login; /api/state anonyme 401.
+- JSON /healthz : ok=true, signIn=takatak-v1, storage=postgres, aucun champ build.
+- Build main calculé : **923a7d0e08b0**. Build LIVE : **ABSENT**. Le log confirme « live build: none (image older than the fingerprint) ». Production accessible mais version non certifiée; le redéploiement n'a pas eu lieu / n'est pas prouvé.
+- Aucun accès Coolify dans cette session Chat; opérateur autorisé doit redeployer l'application BEH4VIOR EXISTANTE, dépôt takatakca/BEH4VIOR, branche main. Ne créer aucune nouvelle application et ne toucher ni DNS, secrets, variables, ni PostgreSQL.
+- Tant que le fingerprint LIVE n'égale pas 923a7d0e08b0, les tests authentifiés TAKATAK Auth et isolation de deux comptes ne sont pas commencés. Après redeploy : deux comptes adultes autorisés, prénom fictif, consentement, enregistrement, export, suppression/retrait, compte secondaire vide; aucune donnée réelle d'enfant.
+- PR #24/#27 et réponses Matt (hébergement, sauvegardes/rétention, responsable protection, accès DB) restent requises; EFVP, accords/revues humaines, Android/impression restent ouverts.
+- Courriel TERMINÉ — BEH4VIOR non envoyé : projet non finalisé.
+
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
+# Mise à jour de relève — GPT-6 — 2026-12-09, revalidation après 12:53
+
+## Nouvelle vérification LIVE
+- Probe GitHub Actions run **48367363962** (main 35e759d628032c0c9a4b274217b92c77279b73b3), job Probe public BEH4VIOR endpoint (read-only), terminé SUCCESS.
+- Résultats du journal : root 200; /healthz 200 avec {"ok":true,"mode":"app","signIn":"takatak-v1","storage":"postgres"}; /auth/start 303; route de lancement V1 sans session 307 vers /login; /api/state sans session 401.
+- Fingerprint main : **923a7d0e08b0**. Fingerprint LIVE : **absente**. Le journal affiche live build: none (image older than the fingerprint) et demande le redéploiement de l'application BEH4VIOR existante dans Coolify.
+- Conclusion : la dernière vérification disponible confirme que la production répond mais n'expose pas l'empreinte. **Aucune preuve du redéploiement; ne pas déclarer LIVE certifié.**
+- CI push associée run **48367363836** : SUCCESS.
+
+## Prochaine étape exacte / blocage
+- Aucun outil Coolify disponible dans cette session; le navigateur Opera connecté n'est pas joignable (Browser not connected). Le pool Work/Computer Use est indisponible selon le propriétaire. Le mode Chat ne donne donc pas accès à l'application Coolify authentifiée.
+- Opérateur autorisé : ouvrir l'application **BEH4VIOR existante** dans Coolify; vérifier dépôt takatakca/BEH4VIOR, branche main; lancer **Redeploy** de cette application uniquement. Ne pas créer une nouvelle app et ne changer ni DNS, ni secrets, ni variables, ni base PostgreSQL.
+- Après confirmation par l'opérateur, exécuter une nouvelle sonde et exiger /healthz.build = 923a7d0e08b0 (ou recalculer si main change). Tant que l'empreinte manque, les tests authentifiés TAKATAK Auth et d'isolation de deux comptes restent reportés.
+
+## Autres gates inchangées
+- PR #24 et #27 restent en attente du oui explicite de Matt; #27 inclut #24.
+- Réponses Matt encore requises : lieu/fournisseur d'hébergement, politique de sauvegardes et rétention, nomination du responsable de la protection, rôles d'accès DB, approbation des textes.
+- Après redeploy : deux comptes adultes autorisés, prénom fictif, consentement, enregistrement, export, suppression/retrait et vérification d'isolation; aucune donnée réelle d'enfant.
+- EFVP, signatures/relectures et essais physiques/Android demeurent ouverts.
+
+## Courriel
+- TERMINÉ — BEH4VIOR non envoyé : tâche non terminée.
+
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
+# Mise à jour de relève — GPT-6 — 2026-12-09 12:53 HNE
+
+## Vérification fraîche en mode Chat
+- Relu : WORKLOG.md, docs/AGENT_HANDOFF.md, docs/TASK_QUEUE.md, docs/privacy/README.md, docs/privacy/QUESTIONS_POUR_MATT.md et le journal Google Drive « 2026-12-09 matin — BEH4VIOR — portail de confidentialité préparé ».
+- main confirmé par le journal et les artefacts CI : 5def3cbeca24de3cba51f6213b6e85a51efa970e.
+- CI main run 48317408658 : SUCCESS.
+- Sonde publique run 48317408381, exécutée 2026-12-09 13:53 UTC : root HTTP 200; /healthz HTTP 200; /auth/start HTTP 303; lancement V1 sans session HTTP 307 vers /login; /api/state sans session HTTP 401. Health JSON : ok=true, mode=app, signIn=takatak-v1, storage=postgres.
+- Fingerprint recalculée par le workflow depuis le code exact de main : 923a7d0e08b0. Fingerprint LIVE : absente (le champ build n'est pas présent dans /healthz). Conclusion : la production est toujours sur une image antérieure à l'ajout du fingerprint; le redéploiement n'a pas eu lieu. Le succès de la sonde est un succès de reachability/sécurité, PAS un succès de mise à jour.
+- PR #24 et #27 ouvertes, CI verte selon leur état GitHub; #27 contient #24. Ne pas fusionner sans le oui explicite de Matt.
+- Stack runtime : PostgreSQL/pg uniquement; pas de fournisseur SMTP dans l'application. Le mail « TERMINÉ » n'est pas dû car la mission est incomplète et la règle de projet exige SMTP seulement.
+
+## Préparation / blocage Coolify
+- Aucun outil Coolify disponible et aucune session Work/Computer Use utilisée (pool indisponible selon l'utilisateur). Aucun accès authentifié Coolify dans les onglets accessibles en mode Chat.
+- Action opérateur précise : ouvrir l'application BEH4VIOR EXISTANTE dans Coolify, vérifier qu'elle suit le dépôt takatakca/BEH4VIOR et la branche main, lancer Redeploy sur cette application seulement. Ne créer aucune application, ne changer ni DNS, ni secrets, ni PostgreSQL.
+- Après redéploiement : relancer la sonde publique et exiger /healthz.build = 923a7d0e08b0 (ou recalculer si main change entre-temps). Vérifier aussi /i18n.js et les pages export/suppression/politique/consentement.
+
+## Reste après Coolify
+1. Matt répond aux questions de docs/privacy/QUESTIONS_POUR_MATT.md : pays/province/fournisseur, sauvegardes/fréquence/rétention, nomination de Pierre Lévesque/contact, rôles d'accès DB, approbation explicite de #24 et #27.
+2. Test réel avec deux comptes adultes autorisés et prénom fictif : consentement préalable, sauvegarde, export, suppression/retrait, compte secondaire vide. Aucune donnée réelle d'enfant.
+3. Fermer formellement EFVP, accord parent et accord école si enseignant, revue petite enfance et revue juridique, procédure incident et durée de conservation.
+4. Vérifier impression physique/fold et Android sur appareil réel; traduction espagnole à faire relire par locuteur compétent.
+5. Analyse ClassDojo déjà ajoutée à main dans docs/COMPETITIVE_ANALYSIS_2026-12-09.md; PR #29 fermée comme redondante. Améliorations supplémentaires après gate privacy et décisions produit.
+
+## Actions de cette reprise
+- Aucune écriture applicative, aucune fusion, aucun déploiement, aucun changement d'infrastructure/secrets, aucun achat.
+- Notes de relève ajoutées au WORKLOG et à ce document; journal Drive à synchroniser.
+- Courriel TERMINÉ non envoyé : mission non terminée et aucun canal SMTP authentifié confirmé.
+
+— GPT-6 @ ChatGPT · 2026-12-09 12:53 HNE
+
+---
+
+# Mise à jour de relève — GPT-6 — 2026-12-09 10:52 HNE
+
+## Dernier état vérifié
+- main : `5def3cbeca24de3cba51f6213b6e85a51efa970e` (fusion PR #28).
+- CI main : run `48317408658` SUCCESS. Tests, syntaxe, Chrome headless, QA PDF et export hors ligne.
+- Sonde LIVE : run `48317408381` SUCCESS pour root 200, health 200 (TAKATAK-V1/PostgreSQL), auth start 303, lancement V1 sans session 307, API sans session 401. Mais build LIVE absent; build main attendu `923a7d0e08b0`. Comparaison warning-only. Le succès de la sonde ne signifie pas que la production est à jour.
+- PR #23 et #25 fusionnées; #28 fusionnée. PR #24 (politique) et #27 (consentement + politique) sont ouvertes, CI verte, à ne pas fusionner sans le oui explicite de Matt. #27 contient #24.
+- Tickets #5 et #6 fermés comme not_planned mais leurs critères de sécurité/produit restent à satisfaire; suivre docs/privacy/README.md et QUESTIONS_POUR_MATT.md comme gate active.
+- Dépendances : `pg@8.13.1` seul runtime; aucun Resend, Nodemailer/SMTP, MongoDB ou Mongoose. Aucune fonction email dans l'app. En production, DATABASE_URL/PostgreSQL obligatoire; JSON file storage uniquement local dev et refusé en prod.
+- Analyse ClassDojo : `docs/COMPETITIVE_ANALYSIS_2026-12-09.md` ajoutée à main. PR #29 fermée comme redondante après ajout de l'analyse à main et mise à jour du WORKLOG.
+- Drive journal mis à jour : « 2026-12-09 matin — BEH4VIOR — portail de confidentialité préparé — journal Taktak ».
+- Courriel TERMINÉ : non envoyé, aucun canal SMTP ni identifiants SMTP disponibles. Ne pas utiliser Gmail/API comme contournement SMTP.
+
+## Prochaine séquence
+1. Matt ou opérateur autorisé : redéployer l'application BEH4VIOR EXISTANTE dans Coolify, branche main; ne pas créer une deuxième app.
+2. Matt : répondre à docs/privacy/QUESTIONS_POUR_MATT.md (hébergement/pays/fournisseur, sauvegardes et durée, nomination Pierre Lévesque et contact, rôles d'accès DB, oui/non #24 et #27).
+3. Après redéploiement : relancer sonde, confirmer build `923a7d0e08b0` (ou nouveau hash si changement), puis tests avec compte adulte et prénom inventé : consentement, écriture, export, suppression/retrait, deuxième compte isolé. Aucun vrai enfant.
+4. Compléter EFVP et approbations non-code : parent, école si enseignant, relecture petite enfance, juriste, procédure incident, rétention, test Android/impression.
+5. Réévaluer l'email de fin seulement si la mission est terminée et qu'un canal SMTP authentifié est disponible.
+
+— GPT-6 @ ChatGPT · 2026-12-09
+
+---
+
 # BEH4VIOR: agent handoff
 
 ## 2026-12-09 morning — Taktak (Claude Fable 5.2 @ claude.ai) — privacy gate prepared
