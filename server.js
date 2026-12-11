@@ -118,6 +118,8 @@ function createApp(env = process.env, deps = {}) {
     '/foldable.js': ['foldable.js', 'text/javascript; charset=utf-8'],
     '/foldable-core.js': ['foldable-core.js', 'text/javascript; charset=utf-8'],
     '/tracing-core.js': ['tracing-core.js', 'text/javascript; charset=utf-8'],
+    '/confidentialite': ['privacy.html', 'text/html; charset=utf-8'],
+    '/privacy': ['privacy.html', 'text/html; charset=utf-8'],
     '/fonts/fredoka.woff2': ['fonts/fredoka.woff2', 'font/woff2'],
     '/fonts/nunito.woff2': ['fonts/nunito.woff2', 'font/woff2'],
     '/storage.js': [cfg.demo ? 'storage-local.js' : 'storage-server.js', 'text/javascript; charset=utf-8'],

@@ -199,3 +199,34 @@ test('no page contacts a third party: fonts are served by the site itself', asyn
     assert.strictEqual(Buffer.from(await r.arrayBuffer()).subarray(0, 4).toString('latin1'), 'wOF2');
   }
 });
+
+test('the privacy policy is public, bilingual, names the Law 25 officer, and every page links to it', async t => {
+  const { origin } = await setup(t);
+  for (const p of ['/confidentialite', '/privacy']) {
+    const r = await fetch(origin + p); // no session
+    assert.strictEqual(r.status, 200);
+    assert.match(r.headers.get('content-type'), /text\/html/);
+    const html = await r.text();
+    assert.match(html, /<section id="fr" lang="fr-CA">[\s\S]*Politique de confidentialité/);
+    assert.match(html, /<section id="en" lang="en">[\s\S]*Privacy policy/);
+    assert.strictEqual((html.match(/Pierre Lévesque/g) || []).length, 2);
+    assert.strictEqual((html.match(/mailto:support@takatak\.ca/g) || []).length, 2);
+    assert.ok(!/<script/i.test(html), 'the policy page needs no script');
+  }
+  for (const p of ['/', '/foldable']) {
+    assert.match(await (await fetch(origin + p)).text(), /<a href="\/confidentialite">Confidentialité · Privacy<\/a>/);
+  }
+});
+
+test('the policy only promises what the code does: 12-hour session, 10-minute sign-in cookie, the two data buttons', () => {
+  const fsx = require('node:fs'), pathx = require('node:path');
+  const root = pathx.join(__dirname, '..');
+  const server = fsx.readFileSync(pathx.join(root, 'server.js'), 'utf8');
+  const policy = fsx.readFileSync(pathx.join(root, 'app', 'privacy.html'), 'utf8');
+  const i18n = fsx.readFileSync(pathx.join(root, 'app', 'i18n.js'), 'utf8');
+  assert.match(server, /SESSION_MAX_MS = 12 \* 60 \* 60 \* 1000/); assert.match(policy, /12 heures/); assert.match(policy, /12 hours/);
+  assert.match(server, /STATE_MAX_S = 600/); assert.match(policy, /10 minutes/);
+  for (const label of ['Télécharger une copie', 'Tout supprimer', 'Download a copy', 'Delete everything']) {
+    assert.ok(i18n.includes("'" + label + "'"), label + ' is not a button label any more'); assert.ok(policy.includes(label));
+  }
+});
