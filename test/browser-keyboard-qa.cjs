@@ -86,6 +86,7 @@ async function until(check, label, attempts = 60) {
     assert.equal(first, true, 'first binary sad choice can receive focus');
     async function key(key, code, keyCode) {
       await send('Input.dispatchKeyEvent', {type:'keyDown', key, code, windowsVirtualKeyCode:keyCode, nativeVirtualKeyCode:keyCode}, session);
+      await send('Input.dispatchKeyEvent', {type:'char', key, code, text:key === ' ' ? ' ' : key === 'Enter' ? '\\r' : key, unmodifiedText:key === ' ' ? ' ' : key === 'Enter' ? '\\r' : key}, session);
       await send('Input.dispatchKeyEvent', {type:'keyUp', key, code, windowsVirtualKeyCode:keyCode, nativeVirtualKeyCode:keyCode}, session);
     }
     await key('Enter', 'Enter', 13);
