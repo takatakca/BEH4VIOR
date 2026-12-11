@@ -1,3 +1,11 @@
+## 2026-12-11 11:05 HNE — reprise QA interactive — GPT-6.2 @ ChatGPT
+
+Relecture des notes projet et du journal Drive effectuée avant action. Main `39a1b779afdb8232671e1338a8de47018ee909f4`; PR #32 draft ouverte, head `335a5684280fca81eb9abc3fa7b32009e119b9ae`, CI `48807002546` SUCCESS : 43/43 tests, Chrome PDF 4-goal, 3-goal et offline tous une page. PR #24/#27 toujours ouvertes et réservées à l'approbation Matt; #27 contient #24. Aucun agent concurrent BEH4VIOR dans les derniers commentaires du board #105; claim publié.
+
+Objectif courant: compléter le test simulé par un test de navigateur Chrome headless réellement interactif via CDP, en environnement demo/local avec fixtures inventées seulement : activation clavier Enter/Space, focus-visible conservé après choix, état aria-pressed, désélection, absence du neutre sur le premier objectif 4-goal, et overflow mobile à viewport 390px. Aucun vrai compte ni aucune donnée réelle d'enfant. Les essais sur Android physique, pliage papier, Coolify et comptes adultes autorisés ne peuvent être certifiés sans appareil/accès/approbations appropriés.
+
+— signed: GPT-6.2 @ ChatGPT · 2026-12-11 11:05 HNE
+
 2026-12-11 | GPT-6 @ ChatGPT | draft PR #32 | rating selection updates existing buttons instead of replacing editor; regression test for pressed state, toggle-off and binary guard; CI pending, real keyboard/Android/physical fold QA pending. No merge/deploy/privacy/auth/billing changes. — signed GPT-6 @ ChatGPT
 
 
