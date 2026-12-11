@@ -103,6 +103,20 @@ async function until(check, label, attempts = 60) {
     await tab();
     state = await evaluate("({rating:document.activeElement.dataset.rating, focus:document.activeElement.matches(':focus-visible')})");
     assert.deepEqual(state, {rating:'happy', focus:true}, 'real Tab navigation advances to the next binary choice and displays the focus ring');
+    // Native keyboard activation: no DOM click or synthetic JS event fallback.
+    async function activate(key, code, vk, text) {
+      await send('Input.dispatchKeyEvent', {type:'keyDown', key, code, windowsVirtualKeyCode:vk, nativeVirtualKeyCode:vk, text, unmodifiedText:text}, session);
+      await send('Input.dispatchKeyEvent', {type:'keyUp', key, code, windowsVirtualKeyCode:vk, nativeVirtualKeyCode:vk}, session);
+    }
+    for (const [key, code, vk, text] of [['Enter','Enter',13,'\r'],[' ','Space',32,' ']]) {
+      await activate(key, code, vk, text);
+      await until(async () => (await evaluate("document.activeElement.getAttribute('aria-pressed')")) === 'true', code + ' selects');
+      assert.equal(await evaluate("document.activeElement.dataset.rating"), 'happy');
+      await activate(key, code, vk, text);
+      await until(async () => (await evaluate("document.activeElement.getAttribute('aria-pressed')")) === 'false', code + ' deselects');
+      assert.equal(await evaluate("document.activeElement.matches(':focus-visible')"), true);
+    }
+    console.log('Native Chrome Enter and Space selection/deselection passed.');
     await clickChoice("#goals-editor > div:nth-child(1) button.choice[data-rating=happy]");
     state = await evaluate("({rating:document.activeElement.dataset.rating, pressed:document.activeElement.getAttribute('aria-pressed')})");
     assert.deepEqual(state, {rating:'happy', pressed:'true'}, 'real Chrome click updates the selected state without removing focus');
