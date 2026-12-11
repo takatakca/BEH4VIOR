@@ -28,3 +28,9 @@ test('offline worksheet carries both languages and no server-only note', () => {
   assert.ok(!output.includes('data-i18n="fold.note"'));
   assert.ok(!output.includes('<script src="/i18n.js">'));
 });
+
+test('offline worksheet has no link to the server privacy page', () => {
+  execFileSync(process.execPath, [path.join(root, 'scripts', 'build-offline.cjs')], {cwd: root});
+  const output = fs.readFileSync(path.join(root, 'dist', 'BEH4VIOR-Fourfold-Offline.html'), 'utf8');
+  assert.ok(!output.includes('/confidentialite'));
+});

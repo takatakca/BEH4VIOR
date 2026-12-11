@@ -16,6 +16,9 @@ const { cleanDay, cleanChild, isDate } = require('./lib/validate');
 
 const APP_DIR = path.join(__dirname, 'app');
 const BUILD_ID = require('./lib/build-id').buildId(__dirname); // fingerprint of the shipped code, compared with main by the public probe
+// Version of the privacy policy a parent agrees to (the "last updated" date in app/privacy.html).
+// Change both together: a new version asks every parent again before anything more is saved.
+const POLICY_VERSION = '2026-12-09';
 const SESSION_MAX_MS = 12 * 60 * 60 * 1000;
 const STATE_MAX_S = 600;
 const BODY_LIMIT = 64 * 1024;
@@ -118,6 +121,8 @@ function createApp(env = process.env, deps = {}) {
     '/foldable.js': ['foldable.js', 'text/javascript; charset=utf-8'],
     '/foldable-core.js': ['foldable-core.js', 'text/javascript; charset=utf-8'],
     '/tracing-core.js': ['tracing-core.js', 'text/javascript; charset=utf-8'],
+    '/confidentialite': ['privacy.html', 'text/html; charset=utf-8'],
+    '/privacy': ['privacy.html', 'text/html; charset=utf-8'],
     '/fonts/fredoka.woff2': ['fonts/fredoka.woff2', 'font/woff2'],
     '/fonts/nunito.woff2': ['fonts/nunito.woff2', 'font/woff2'],
     '/storage.js': [cfg.demo ? 'storage-local.js' : 'storage-server.js', 'text/javascript; charset=utf-8'],
@@ -188,16 +193,20 @@ function createApp(env = process.env, deps = {}) {
         if (!storage) return send(res, 503, { ok: false, message: 'Storage is not configured.' });
         if (req.method === 'GET' && p === '/api/state') {
           const s = await storage.getState(me.id);
-          return send(res, 200, { ok: true, displayName: me.name || '', child: s.child, days: s.days });
+          return send(res, 200, { ok: true, displayName: me.name || '', child: s.child, days: s.days, policyVersion: POLICY_VERSION, consent: s.consent && s.consent.version === POLICY_VERSION ? s.consent : null });
         }
         if (req.method === 'GET' && p === '/api/export') { // the parent's own copy of everything kept for this account
           const s = await storage.getState(me.id);
           const file = 'beh4vior-export-' + new Date().toISOString().slice(0, 10) + '.json';
-          return send(res, 200, JSON.stringify({ product: 'beh4vior', format: 1, exportedAt: new Date().toISOString(), child: s.child, days: s.days }, null, 2),
+          return send(res, 200, JSON.stringify({ product: 'beh4vior', format: 1, exportedAt: new Date().toISOString(), consent: s.consent, child: s.child, days: s.days }, null, 2),
             { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + file + '"', 'Cache-Control': 'no-store' });
         }
         if (req.method !== 'GET' && !sameOrigin(req)) return send(res, 403, { ok: false, message: 'Cross-site request refused.' });
         const dayMatch = /^\/api\/days\/([^/]+)$/.exec(p);
+        if (req.method === 'PUT' && (dayMatch || p === '/api/child')) { // nothing about a child is saved before the parent has agreed
+          const given = await storage.getConsent(me.id);
+          if (!given || given.version !== POLICY_VERSION) return send(res, 403, { ok: false, code: 'consent_required', message: 'Parental consent is required before anything is saved.' });
+        }
         if (req.method === 'PUT' && dayMatch) {
           const date = decodeURIComponent(dayMatch[1]);
           const day = isDate(date) ? cleanDay(date, await readJson(req)) : null;
@@ -210,6 +219,13 @@ function createApp(env = process.env, deps = {}) {
           if (!child) return send(res, 400, { ok: false, message: 'Invalid name.' });
           await storage.putChild(me.id, child);
           return send(res, 200, { ok: true });
+        }
+        if (req.method === 'PUT' && p === '/api/consent') { // the parent agrees to the policy shown on the consent screen
+          const body = await readJson(req);
+          if (!body || body.accepted !== true || body.version !== POLICY_VERSION) return send(res, 400, { ok: false, message: 'Consent must name the current policy version.' });
+          const consent = { version: POLICY_VERSION, at: new Date().toISOString() };
+          await storage.putConsent(me.id, consent);
+          return send(res, 200, { ok: true, consent });
         }
         if (req.method === 'DELETE' && p === '/api/everything') { // the parent's own delete path
           await storage.deleteAll(me.id);

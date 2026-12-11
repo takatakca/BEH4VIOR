@@ -4,7 +4,7 @@
  * which resolves to the store, or to null when nobody is signed in.
  */
 (function () {
-  var state = { child: null, days: {} }, daySubs = [], childSubs = [];
+  var state = { child: null, days: {}, consent: null, policyVersion: null }, daySubs = [], childSubs = [];
   var note = document.getElementById('note');
   function t(k, v) { return window.BEH4VIOR_I18N ? window.BEH4VIOR_I18N.t(k, v) : k; }
   function api(method, url, body) {
@@ -12,6 +12,7 @@
       headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) {
         if (r.status === 401) { var e = new Error('signed out'); e.code = 'signed_out'; throw e; }
+        if (r.status === 403) { var e0 = new Error('consent required'); e0.code = 'consent_required'; throw e0; }
         if (r.status === 400 || r.status === 413) { var e2 = new Error('rejected'); e2.code = 'rejected'; throw e2; }
         if (!r.ok) { var e3 = new Error('unavailable'); e3.code = 'unavailable'; throw e3; }
         return r.json();
@@ -22,12 +23,17 @@
   }
   function childSnap() { return { exists: !!state.child, data: function () { return state.child; } }; }
   function publish() { var d = daySnap(), c = childSnap(); daySubs.forEach(function (f) { f(d); }); childSubs.forEach(function (f) { f(c); }); }
-  function load() { return api('GET', '/api/state').then(function (s) { state.child = s.child || null; state.days = s.days || {}; return s; }); }
+  function load() { return api('GET', '/api/state').then(function (s) { state.child = s.child || null; state.days = s.days || {}; state.consent = s.consent || null; state.policyVersion = s.policyVersion || null; return s; }); }
   var store = {
     // The parent's own data: a downloadable copy, and a delete that really deletes (server DELETE /api/everything).
     exportUrl: '/api/export',
     deleteEverything: function () {
-      return api('DELETE', '/api/everything').then(function () { state.child = null; state.days = {}; publish(); });
+      return api('DELETE', '/api/everything').then(function () { state.child = null; state.days = {}; state.consent = null; publish(); });
+    },
+    // Parental consent: the server saves nothing about a child until the parent has agreed to the current policy.
+    needsConsent: function () { return !state.consent; },
+    giveConsent: function () {
+      return api('PUT', '/api/consent', { accepted: true, version: state.policyVersion }).then(function (r) { state.consent = r.consent; });
     },
     doc: function () {
       return {

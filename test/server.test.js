@@ -45,16 +45,22 @@ async function setup(t) {
   const origin = 'http://127.0.0.1:' + srv.address().port;
   t.after(() => { v1.close(); srv.close(); });
   const code = id => { const c = Buffer.from(require('node:crypto').randomBytes(32)).toString('base64url'); codes.set(c, id); return c; };
-  async function signIn(id) {
+  async function signIn(id, { consent = true } = {}) {
     const start = await fetch(origin + '/auth/start', { redirect: 'manual' });
     assert.strictEqual(start.status, 303);
     const stateCookie = start.headers.getSetCookie()[0].split(';')[0];
     const state = new URL(start.headers.get('location')).searchParams.get('state');
     assert.match(state, /^[A-Za-z0-9_-]{43}$/);
     const cb = await fetch(origin + '/auth/callback?code=' + code(id) + '&state=' + state, { redirect: 'manual', headers: { cookie: stateCookie } });
-    return { cb, cookie: (cb.headers.getSetCookie().find(c => c.startsWith('b4s=') && !c.includes('Max-Age=0')) || '').split(';')[0] };
+    const cookie = (cb.headers.getSetCookie().find(c => c.startsWith('b4s=') && !c.includes('Max-Age=0')) || '').split(';')[0];
+    if (cookie && consent) await agree(cookie); // most tests are about what happens once the parent has agreed
+    return { cb, cookie };
   }
-  return { origin, signIn, code };
+  async function agree(cookie) {
+    const st = await (await fetch(origin + '/api/state', { headers: { cookie } })).json();
+    return fetch(origin + '/api/consent', { method: 'PUT', headers: { cookie, 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify({ accepted: true, version: st.policyVersion }) });
+  }
+  return { origin, signIn, code, agree };
 }
 const DAY = { faces: { recessAM: 'sad', circle: 'happy', bogus: 'happy', desk: 'purple' }, cellNotes: { recessAM: 'x'.repeat(999) }, proud: 'p', notes: '', extra: 1,
   goals: [{ period: 'recessAM', text: 'Come inside', kind: 'fix', from: '2026-11-10', why: '' }, { period: 'nope', text: 'x' }] };
@@ -198,4 +204,78 @@ test('no page contacts a third party: fonts are served by the site itself', asyn
     assert.strictEqual(r.headers.get('content-type'), 'font/woff2');
     assert.strictEqual(Buffer.from(await r.arrayBuffer()).subarray(0, 4).toString('latin1'), 'wOF2');
   }
+});
+
+test('the privacy policy is public, bilingual, names the Law 25 officer, and every page links to it', async t => {
+  const { origin } = await setup(t);
+  for (const p of ['/confidentialite', '/privacy']) {
+    const r = await fetch(origin + p); // no session
+    assert.strictEqual(r.status, 200);
+    assert.match(r.headers.get('content-type'), /text\/html/);
+    const html = await r.text();
+    assert.match(html, /<section id="fr" lang="fr-CA">[\s\S]*Politique de confidentialité/);
+    assert.match(html, /<section id="en" lang="en">[\s\S]*Privacy policy/);
+    assert.strictEqual((html.match(/Pierre Lévesque/g) || []).length, 2);
+    assert.strictEqual((html.match(/mailto:support@takatak\.ca/g) || []).length, 2);
+    assert.ok(!/<script/i.test(html), 'the policy page needs no script');
+  }
+  for (const p of ['/', '/foldable']) {
+    assert.match(await (await fetch(origin + p)).text(), /<a href="\/confidentialite">Confidentialité · Privacy<\/a>/);
+  }
+});
+
+test('the policy only promises what the code does: 12-hour session, 10-minute sign-in cookie, the two data buttons', () => {
+  const fsx = require('node:fs'), pathx = require('node:path');
+  const root = pathx.join(__dirname, '..');
+  const server = fsx.readFileSync(pathx.join(root, 'server.js'), 'utf8');
+  const policy = fsx.readFileSync(pathx.join(root, 'app', 'privacy.html'), 'utf8');
+  const i18n = fsx.readFileSync(pathx.join(root, 'app', 'i18n.js'), 'utf8');
+  assert.match(server, /SESSION_MAX_MS = 12 \* 60 \* 60 \* 1000/); assert.match(policy, /12 heures/); assert.match(policy, /12 hours/);
+  assert.match(server, /STATE_MAX_S = 600/); assert.match(policy, /10 minutes/);
+  for (const label of ['Télécharger une copie', 'Tout supprimer', 'Download a copy', 'Delete everything']) {
+    assert.ok(i18n.includes("'" + label + "'"), label + ' is not a button label any more'); assert.ok(policy.includes(label));
+  }
+});
+
+test('nothing about a child is saved before the parent agrees; agreeing is recorded, exported, and removed by delete everything', async t => {
+  const { origin, signIn, agree } = await setup(t);
+  const a = await signIn(ID_A, { consent: false }), b = await signIn(ID_B);
+  const h = { cookie: a.cookie, 'Content-Type': 'application/json', Origin: origin };
+  const state = async () => (await fetch(origin + '/api/state', { headers: { cookie: a.cookie } })).json();
+  let s = await state();
+  assert.strictEqual(s.consent, null); assert.match(s.policyVersion, /^\d{4}-\d{2}-\d{2}$/);
+  for (const [url, body] of [['/api/days/2026-11-10', DAY], ['/api/child', { name: 'Sam' }]]) {
+    const r = await fetch(origin + url, { method: 'PUT', headers: h, body: JSON.stringify(body) });
+    assert.strictEqual(r.status, 403); assert.strictEqual((await r.json()).code, 'consent_required');
+  }
+  s = await state(); assert.deepStrictEqual(s.days, {}); assert.strictEqual(s.child, null);
+  // consent must be explicit, for the current policy, same-origin, and signed in
+  const put = (body, headers = h) => fetch(origin + '/api/consent', { method: 'PUT', headers, body: JSON.stringify(body) });
+  assert.strictEqual((await put({ accepted: true, version: '2000-01-01' })).status, 400);
+  assert.strictEqual((await put({ version: s.policyVersion })).status, 400);
+  assert.strictEqual((await put({ accepted: true, version: s.policyVersion }, { ...h, Origin: 'https://evil.example' })).status, 403);
+  assert.strictEqual((await put({ accepted: true, version: s.policyVersion }, { 'Content-Type': 'application/json', Origin: origin })).status, 401);
+  assert.strictEqual((await state()).consent, null);
+  assert.strictEqual((await agree(a.cookie)).status, 200);
+  s = await state();
+  assert.strictEqual(s.consent.version, s.policyVersion); assert.ok(Math.abs(Date.now() - Date.parse(s.consent.at)) < 60000);
+  assert.strictEqual((await fetch(origin + '/api/days/2026-11-10', { method: 'PUT', headers: h, body: JSON.stringify(DAY) })).status, 200);
+  const exported = await (await fetch(origin + '/api/export', { headers: { cookie: a.cookie } })).json();
+  assert.strictEqual(exported.consent.version, s.policyVersion);
+  // withdrawing: delete everything also removes the agreement, for this account only
+  assert.strictEqual((await fetch(origin + '/api/everything', { method: 'DELETE', headers: h })).status, 200);
+  s = await state(); assert.strictEqual(s.consent, null);
+  assert.strictEqual((await fetch(origin + '/api/child', { method: 'PUT', headers: h, body: JSON.stringify({ name: 'Sam' }) })).status, 403);
+  const sb = await (await fetch(origin + '/api/state', { headers: { cookie: b.cookie } })).json();
+  assert.ok(sb.consent, 'the other account keeps its own agreement');
+});
+
+test('the version a parent agrees to is the date printed on the policy', () => {
+  const fsx = require('node:fs'), pathx = require('node:path'), root = pathx.join(__dirname, '..');
+  const version = /const POLICY_VERSION = '(\d{4})-(\d{2})-(\d{2})'/.exec(fsx.readFileSync(pathx.join(root, 'server.js'), 'utf8'));
+  const policy = fsx.readFileSync(pathx.join(root, 'app', 'privacy.html'), 'utf8');
+  const fr = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+version[2] - 1];
+  const en = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+version[2] - 1];
+  assert.ok(policy.includes('Dernière mise à jour : ' + +version[3] + ' ' + fr + ' ' + version[1]));
+  assert.ok(policy.includes('Last updated: ' + en + ' ' + +version[3] + ', ' + version[1]));
 });

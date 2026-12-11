@@ -46,6 +46,8 @@ button { cursor: pointer }
 .daynav button { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); font-size: 1.1rem; line-height: 1 }
 .daynav span { min-width: 9.5em; text-align: center }
 .lang { border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 10px; font: 700 .9rem var(--body); color: var(--ink) }
+.primary:disabled { opacity: .45; cursor: not-allowed }
+.legal { text-align: center; font-size: .9rem; padding: 8px 0 4px } .legal a { color: var(--muted) }
 #status { min-height: 1.3em; font-size: .85rem; color: var(--muted) }
 
 .score { display: flex; align-items: center; gap: 20px; flex-wrap: wrap }
@@ -133,6 +135,7 @@ input[type=text], .notes textarea { width: 100%; border: 1.5px solid var(--line)
   <main id="main">
     <div class="empty" data-i18n="main.placeholder">The five good things for the day show here, with a star for each one earned at school.</div>
   </main>
+  <footer class="legal"><a href="/confidentialite">Confidentialité · Privacy</a></footer>
 </div>
 
 <script src="i18n.js"></script>
