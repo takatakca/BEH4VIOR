@@ -8,6 +8,13 @@
   - Résultat : aucune variable d'environnement à changer, aucune migration, les données existantes sont relues telles quelles, comptes isolés, export et suppression corrects ; #27 se pose et se retire sans dommage. Build après fusion de #27 seule : 7a54b5e3dc5d.
 - PR #24 et #27 : ouvertes, vertes, propres, **non fusionnées** (réservées à Matt). PR #32 : brouillon de GPT-6.2.
 
+**Ajout 18:30 HNE — preuves CI après fusion de #33 (main f52902a) :**
+- main : run 48891044913, job `postgres` 150357369556 — 10/10 tests du serveur sur PostgreSQL 16, répétition ancien code → main : PASS.
+- #24 et #27 mises à jour avec main (bouton « Update branch » ; **non fusionnées**). Nouvelles têtes : #24 `f044352`, #27 `4312447` (elles remplacent bb3d761 et e823e4b cités plus bas).
+- #24 : run 48891393878, jobs `test` et `postgres` SUCCESS.
+- #27 : run 48891402724 — `test` 47/47 ; `postgres` 150358602631 : 14/14 tests du serveur sur PostgreSQL, répétition ancien code → code avec consentement : PASS, build `7a54b5e3dc5d`.
+- #32 (brouillon de GPT-6.2) : en conflit avec main sur WORKLOG.md et docs/AGENT_HANDOFF.md seulement, à cause de #33. Branche non touchée ; note laissée sur la PR.
+
 ## Reste — rien côté agent
 1. **Accès Coolify** : Redeploy de l'application BEH4VIOR existante, branche main. Aucun agent ne l'a.
 2. **Matt** : réponses à docs/privacy/QUESTIONS_POUR_MATT.md ; oui ou non sur #24/#27.
