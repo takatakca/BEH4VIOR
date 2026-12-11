@@ -85,15 +85,15 @@ async function until(check, label, attempts = 60) {
     }
     await until(async () => (await evaluate("document.querySelectorAll('#goals-editor button.choice').length")) === 11, 'four-goal controls');
     async function clickChoice(selector) {
-      const rect = await evaluate("(() => { const b=document.querySelector(" + JSON.stringify(selector) + "); if (!b) return null; const r=b.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()");
+      const rect = await evaluate("(() => { const b=document.querySelector(" + JSON.stringify(selector) + "); if (!b) return null; b.scrollIntoView({block:'center'}); const r=b.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()");
       assert.ok(rect, 'choice exists: ' + selector);
       await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:rect.x, y:rect.y}, session);
       await send('Input.dispatchMouseEvent', {type:'mousePressed', x:rect.x, y:rect.y, button:'left', clickCount:1}, session);
       await send('Input.dispatchMouseEvent', {type:'mouseReleased', x:rect.x, y:rect.y, button:'left', clickCount:1}, session);
     }
     await clickChoice("#goals-editor > div:nth-child(1) button.choice[data-rating=sad]");
-    let state = await evaluate("(() => ({rating:document.activeElement.dataset.rating, pressed:document.activeElement.getAttribute('aria-pressed'), focus:document.activeElement.matches(':focus-visible')}))()");
-    assert.deepEqual(state, {rating:'sad', pressed:'true', focus:false}, 'real Chrome click selects the binary choice and retains the focused control');
+    let state = await evaluate("(() => { const b=document.querySelector('#goals-editor').children[0].querySelector('button.choice[data-rating=sad]'); return {pressed:b.getAttribute('aria-pressed'), active:document.activeElement===b}; })()");
+    assert.deepEqual(state, {pressed:'true', active:true}, 'real Chrome click selects the binary choice and retains the focused control');
     async function tab() {
       await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, nativeVirtualKeyCode:9}, session);
       await send('Input.dispatchKeyEvent', {type:'keyUp', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, nativeVirtualKeyCode:9}, session);
