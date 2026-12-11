@@ -71,9 +71,11 @@ async function until(check, label, attempts = 60) {
       });
     }
     const target = await send('Target.createTarget', {url:'about:blank'});
+    await send('Target.activateTarget', {targetId:target.targetId});
     const attached = await send('Target.attachToTarget', {targetId:target.targetId, flatten:true});
     const session = attached.sessionId;
     await send('Page.enable', {}, session);
+    await send('Page.bringToFront', {}, session);
     await send('Runtime.enable', {}, session);
     await send('Page.navigate', {url:origin + '/foldable'}, session);
     async function evaluate(expression) {
