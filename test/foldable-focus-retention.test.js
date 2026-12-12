@@ -1,0 +1,26 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync(require('node:path').join(__dirname, '../app/foldable.js'), 'utf8');
+const select = source.slice(source.indexOf('  function selectRating('), source.indexOf('  function makeChoice('));
+test('rating updates existing controls, preserves focus and toggles off', () => {
+  const buttons = ['sad','ok','happy'].map(rating => ({dataset:{rating}, pressed:'false', setAttribute(key,value){assert.equal(key,'aria-pressed');this.pressed=value;}}));
+  const state = {mode:'four', goals:[{rating:null},{rating:null}]};
+  let saves=0, previews=0;
+  const context = {state, save(){saves++;}, drawPreview(){previews++;}, drawGoals(){assert.fail('must not replace focused controls');}, $(){return {children:[null,{querySelectorAll(){return buttons;}}]};}};
+  vm.createContext(context);
+  vm.runInContext(select, context);
+  context.selectRating(1,'happy');
+  assert.equal(state.goals[1].rating,'happy');
+  assert.deepEqual(buttons.map(b=>b.pressed),['false','false','true']);
+  context.selectRating(1,'ok');
+  assert.deepEqual(buttons.map(b=>b.pressed),['false','true','false']);
+  context.selectRating(1,'ok');
+  assert.deepEqual(buttons.map(b=>b.pressed),['false','false','false']);
+  context.selectRating(0,'ok');
+  assert.equal(state.goals[0].rating,null);
+  assert.equal(saves,3);
+  assert.equal(previews,3);
+});

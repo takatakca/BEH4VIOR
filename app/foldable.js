@@ -39,13 +39,18 @@
     if (state.mode !== 'three' && index === 0 && kind === 'ok') return;
     state.goals[index].rating = state.goals[index].rating === kind ? null : kind;
     save();
-    drawGoals();
+    // Rating changes do not change the available choices; keep the existing DOM and focus.
+    const buttons = $('goals-editor').children[index].querySelectorAll('button.choice');
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.rating === state.goals[index].rating));
+    }
     drawPreview();
   }
   function makeChoice(index, kind) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'choice';
+    button.dataset.rating = kind;
     const n = core.points({rating: kind}, index, state.mode);
     button.innerHTML = faceSvg(kind) + '<span>' + t('fold.points', {n}) + '</span>';
     button.setAttribute('aria-pressed', state.goals[index].rating === kind ? 'true' : 'false');
