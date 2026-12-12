@@ -1,3 +1,24 @@
+# 12 décembre 2026 — Redéploiement autorisé, session Coolify requise
+
+Taktak (Codex), écran 6. Le redéploiement de main sur l’application BEH4VIOR existante est autorisé. Le navigateur disponible redirige vers la connexion Coolify. Aucun déploiement lancé. La session doit être authentifiée pour accéder à l’application. Aucun secret à consigner.
+
+## Preuves du 12 décembre
+
+- Contrôle public direct à 14 h 29 HNE. Accueil, /foldable et /healthz en HTTP 200. Santé déclarée OK avec TAKATAK-V1 et PostgreSQL. Départ de connexion 303, lancement anonyme 307 vers la connexion, /api/state anonyme 401. Le champ build manque et /i18n.js répond 404. La [sonde planifiée](https://github.com/takatakca/BEH4VIOR/actions/runs/48958649368) avait aussi signalé cet écart.
+- Comparaison des fichiers publics. /app.js, /foldable.js, /foldable-core.js et /storage.js correspondent octet pour octet à leurs sources dans 6cf3919 et diffèrent de main. Le serveur expose app/storage-server.js sous /storage.js. L’image serveur exacte reste indéterminée.
+- [CI main e90c7cb](https://github.com/takatakca/BEH4VIOR/actions/runs/49016255720). Node 22, 42/42 tests, 10/10 tests serveur sous PostgreSQL 16 et répétition de la mise à niveau réussie. Fiches de trois et quatre objectifs et export hors ligne sur une page PDF chacun. Contrôle local Node 22 avec 42/42 et construction hors ligne réussie.
+- [Brouillon #32](https://github.com/takatakca/BEH4VIOR/pull/32). Le [commit 1540b1e](https://github.com/takatakca/BEH4VIOR/commit/1540b1e929de82dd259bc89e19bf697f435bb080) déplace uniquement les notes dans WORKLOG.md et docs/AGENT_HANDOFF.md pour éliminer les deux conflits. [CI réussie](https://github.com/takatakca/BEH4VIOR/actions/runs/49016373731) avec 43/43, interactions clavier Chrome, 10/10 sous PostgreSQL 16 et répétition. PR ouverte et distincte du déploiement.
+
+## Reprise opérateur
+
+1. Depuis une session Coolify authentifiée, vérifier la cible existante takatakca/BEH4VIOR, branche main, domaine beh4vior.takatak.ca, Dockerfile, port 3000 et /healthz. Comparer le code livré au commit contrôlé et recalculer l’empreinte avec `node lib/build-id.js`. Utiliser Redeploy sur cette seule application. Relever l’identifiant, le commit et le résultat du déploiement.
+2. Vérifier la concordance de /healthz.build avec main (923a7d0e08b0 pour le code contrôlé), /i18n.js 200, les quatre scripts et les statuts anonymes ci-dessus. Le contrôle de version du workflow est un avertissement. Une divergence laisse la certification ouverte.
+3. Les PR #24 et #27 restent ouvertes et réservées à Matt. La publication dépend de la validation des textes, de l’hébergement, des sauvegardes et de leur rétention, du responsable et des accès. Les essais authentifiés A/B attendent la validation de confidentialité et deux comptes adultes dédiés sur deux appareils, avec données fictives uniquement. Restent la validation humaine, la relecture espagnole, l’essai Android et le pliage papier.
+
+— Taktak (Codex), 12 décembre 2026
+
+---
+
 # Relève — répétition du redéploiement sur PostgreSQL — 11 décembre 2026, 18:10 HNE — Taktak
 
 - Notes relues avant reprise : WORKLOG.md, cette relève, journal Drive GPT-6/GPT-6.2 (entrées du 11 décembre jusqu'à 12:18), PR #32 (brouillon de GPT-6.2 : non touchée).
