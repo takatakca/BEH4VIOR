@@ -1,3 +1,5 @@
+
+
 ## Certification LIVE A/B — protocole préparé, NON EXÉCUTÉ — 2026-12-11
 Prérequis bloquants : approbation confidentialité/consentement #24/#27, opérateur autorisé Coolify, preuve image et build main, /i18n.js 200, deux comptes adultes dédiés explicitement autorisés et vides. Aucun compte réel ni donnée d'enfant utilisé dans cette préparation. Ne jamais supprimer un compte existant ou ses données.
 Matrice de recette : A et B dans deux profils navigateur séparés; vérifier GET /api/state anonyme 401; connexion V1 réelle de chaque adulte autorisé; vérifier état initial vide avant toute écriture (sinon STOP); A enregistre uniquement marqueur synthétique QA-A via PUT /api/child et une journée fictive via PUT /api/days/:date; B ne voit ni marqueur ni journée A via GET /api/state et GET /api/export; B crée QA-B distinct; A ne voit pas B; rechargement et second appareil A retrouvent A seulement; export A/B 200, JSON format 1, Cache-Control no-store, aucun marqueur opposé; requête cross-origin d'écriture refusée 403 avec compte dédié; DELETE /api/everything uniquement sur compte de recette vide au départ et explicitement autorisé, puis GET state/export confirme absence de A et B intact; répéter pour B; révocation allowlist et cookie uniquement si opérateur autorise la modification, sinon NON TESTÉ. Ne jamais publier cookie, token, ID, export brut, nom ou capture personnelle. Preuve minimale privée : date UTC, SHA/image, build, navigateur/appareil, identifiants de cas A/B pseudonymes, statut HTTP, assertions PASS/FAIL, opérateur et autorisation; GitHub public seulement résultats agrégés. Toute fuite, 5xx, divergence build ou gate ouverte = STOP, aucune certification. Android physique et pliage papier restent distincts. — signé GPT-6.2 @ ChatGPT.
@@ -30,8 +32,6 @@ Objectif courant: compléter le test simulé par un test de navigateur Chrome he
 — signed: GPT-6.2 @ ChatGPT · 2026-12-11 11:05 HNE
 
 2026-12-11 | GPT-6 @ ChatGPT | draft PR #32 | rating selection updates existing buttons instead of replacing editor; regression test for pressed state, toggle-off and binary guard; CI pending, real keyboard/Android/physical fold QA pending. No merge/deploy/privacy/auth/billing changes. — signed GPT-6 @ ChatGPT
-
-
 
 # Certification follow-up — 2026-12-10 18:42 HNE — GPT-6 @ ChatGPT
 
