@@ -126,14 +126,33 @@ async function until(check, label, attempts = 60) {
     await clickChoice("#goals-editor > div:nth-child(2) button.choice[data-rating=ok]");
     assert.equal(await evaluate("document.querySelector('#goals-editor').children[1].querySelector('button.choice[data-rating=ok]').getAttribute('aria-pressed')"), 'true', 'neutral choice is selectable on a 30-point objective');
     await send('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:2,mobile:true}, session);
-    const mobile = await evaluate("({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth})");
-    assert.ok(mobile.scrollWidth <= mobile.width && mobile.bodyWidth <= mobile.width, '390px mobile viewport has no page-level horizontal overflow');
+    async function checkMobile(mode) {
+      for (const lang of ['fr', 'en', 'es']) {
+        const mobile = await evaluate(`(() => {
+          const picker = document.getElementById('lang');
+          picker.value = ${JSON.stringify(lang)};
+          picker.dispatchEvent(new Event('change'));
+          const select = document.getElementById('mode'), rect = select.getBoundingClientRect();
+          return {lang: document.documentElement.lang.split('-')[0], mode: select.value,
+            width: innerWidth, root: document.documentElement.scrollWidth, body: document.body.scrollWidth,
+            left: rect.left, right: rect.right};
+        })()`);
+        assert.equal(mobile.lang, lang);
+        assert.equal(mobile.mode, mode);
+        assert.equal(mobile.width, 390);
+        assert.ok(mobile.root <= mobile.width && mobile.body <= mobile.width &&
+          mobile.left >= 0 && mobile.right > mobile.left && mobile.right <= mobile.width,
+          'Visible mode selector and no page overflow: ' + JSON.stringify(mobile));
+      }
+    }
+    await checkMobile('four');
     await evaluate('localStorage.clear()'); // isolate the optional three-goal preview from the four-goal fixture
     await send('Page.navigate', {url:origin + '/foldable?mode=three'}, session);
     await until(async () => (await evaluate("document.querySelectorAll('#goals-editor button.choice').length")) === 9, 'three-goal controls');
     const threeGoalNeutral = await evaluate("(() => { const b=document.querySelector('#goals-editor').children[0].querySelector('button.choice[data-rating=ok]'); return !!b && b.getAttribute('aria-pressed') === 'false'; })()");
     assert.equal(threeGoalNeutral, true, 'three-goal mode exposes an initially unselected neutral choice on its first goal');
-    console.log('Browser interaction QA passed: real Chrome clicks, retained focus after selection, keyboard Tab order and visible focus ring, aria-pressed, toggle-off, binary neutral guard, 390px mobile viewport, and three-goal mode. Synthetic/demo data only.');
+    await checkMobile('three');
+    console.log('Browser interaction QA passed: clicks, focus, Tab, Enter, Space, aria-pressed, binary guard, 390px width in both modes and FR/EN/ES. Synthetic/demo data only.');
   } finally {
     try { if (socket && socket.readyState === WebSocket.OPEN) socket.close(); } catch {}
     try { if (chrome && !chrome.killed) chrome.kill('SIGTERM'); } catch {}
