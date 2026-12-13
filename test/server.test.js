@@ -83,6 +83,22 @@ test('sign-in through the V1 exchange, save and read back, cleaned', async t => 
   assert.strictEqual((await fetch(origin + '/api/days/not-a-date', { method: 'PUT', headers: h, body: '{}' })).status, 400);
 });
 
+test('calendar dates reject rollover, preserve leap day and correct an invalid goal source', async t => {
+  const { origin, signIn } = await setup(t);
+  const { cookie } = await signIn(ID_A);
+  const headers = { cookie, 'Content-Type': 'application/json', Origin: origin };
+  const save = date => fetch(origin + '/api/days/' + date, {
+    method: 'PUT', headers, body: JSON.stringify({ goals: [{ period: 'circle', from: '2026-02-31' }] })
+  });
+  for (const date of ['2026-02-29', '2026-02-31', '2026-04-31', '1900-02-29', '2026-13-01']) {
+    assert.strictEqual((await save(date)).status, 400, date);
+  }
+  assert.strictEqual((await save('2024-02-29')).status, 200);
+  const state = await (await fetch(origin + '/api/state', { headers: { cookie } })).json();
+  assert.deepStrictEqual(Object.keys(state.days), ['2024-02-29']);
+  assert.strictEqual(state.days['2024-02-29'].goals[0].from, '2024-02-29');
+});
+
 test('one account never sees another account', async t => {
   const { origin, signIn } = await setup(t);
   const a = await signIn(ID_A), b = await signIn(ID_B);
