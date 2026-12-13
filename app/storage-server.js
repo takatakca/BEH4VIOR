@@ -24,13 +24,20 @@
   function childSnap() { return { exists: !!state.child, data: function () { return state.child; } }; }
   function publish() { var d = daySnap(), c = childSnap(); daySubs.forEach(function (f) { f(d); }); childSubs.forEach(function (f) { f(c); }); }
   // A delayed visibility refresh must never undo a newer refresh, agreement or deletion.
-  var revision = 0, change = 0;
+  var revision = 0, change = 0, pendingRead = null;
   function load() {
     var request = ++revision;
+    // Record only successful local saves that overlap this specific read.
+    var updates = pendingRead = [];
     return api('GET', '/api/state').then(function (s) {
       if (request !== revision) return;
+      var sameAgreement = state.consent && s.consent && state.policyVersion === s.policyVersion &&
+        state.consent.at === s.consent.at;
       state = { child: s.child || null, days: s.days || {}, consent: s.consent || null, policyVersion: s.policyVersion || null };
+      if (sameAgreement) updates.forEach(function (apply) { apply(); });
       return s;
+    }).finally(function () {
+      if (pendingRead === updates) pendingRead = null;
     });
   }
   function refresh() {
@@ -38,13 +45,17 @@
   }
   function clearState() {
     revision++;
+    pendingRead = null;
     state = { child: null, days: {}, consent: null, policyVersion: state.policyVersion };
     publish();
   }
   function save(url, body, apply) {
     var current = state;
     return api('PUT', url, body).then(function () {
-      if (current === state) apply();
+      if (current === state) {
+        apply();
+        if (pendingRead) pendingRead.push(apply);
+      }
     }, function (err) {
       if (err.code === 'consent_required' && current === state) {
         clearState();

@@ -99,11 +99,17 @@
   }
   function queueChild() {
     clearTimeout(childTimer);
-    const job = childTimer = setTimeout(() => {
+    const name = child.trim();
+    const job = childTimer = setTimeout(async () => {
       if (consentOpen) return;
-      db.doc('settings/child').set({ name: child.trim() }).then(
-        () => { if (job === childTimer) say(t('say.saved')); },
-        () => { if (job === childTimer) say(t('say.nameFail')); });
+      try {
+        await db.doc('settings/child').set({ name });
+        if (job === childTimer) say(t('say.saved'));
+      } catch {
+        if (job === childTimer) say(t('say.nameFail'));
+      } finally {
+        if (job === childTimer) childTimer = null;
+      }
     }, 600);
   }
 
@@ -261,7 +267,11 @@
   if (syncConsent()) render();
   let slowShown = false;
   const slow = setTimeout(() => { slowShown = true; say(t('say.slow')); }, 10000);
-  db.doc('settings/child').onSnapshot(s => { child = s.exists ? (s.data().name || '') : ''; softRender(); }, () => {});
+  db.doc('settings/child').onSnapshot(s => {
+    if (childTimer !== null) return; // An edit is waiting for its timer or the server's reply.
+    child = s.exists ? (s.data().name || '') : '';
+    softRender();
+  }, () => {});
   db.collection('days').onSnapshot(snap => {
     // A change of consent takes priority even when an input still has focus.
     const consentChanged = syncConsent();

@@ -9,10 +9,10 @@ const vm = require('node:vm');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const pending = { days: { '2026-12-01': {} }, child: { name: 'Example' }, policyVersion: '2026-12-09', consent: null };
 const accepted = { ...pending, consent: { version: pending.policyVersion } };
-const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => structuredClone(body) });
 
 async function tracker(initial) {
-  const events = {}, timers = new Set(), writes = [];
+  const events = {}, timers = new Set(), writes = [], bodies = [];
   const main = { contains: () => true, addEventListener: (type, fn) => { events[type] = fn; } };
   const elements = { main, daynav: { addEventListener() {} }, daylabel: {}, status: {} };
   const document = {
@@ -28,6 +28,7 @@ async function tracker(initial) {
     fetch(url, opts) {
       if (url === '/api/state') return Promise.resolve(response);
       writes.push(url);
+      bodies.push(opts.body ? JSON.parse(opts.body) : null);
       return Promise.resolve(writeResponse);
     }
   });
@@ -36,7 +37,11 @@ async function tracker(initial) {
   }
   await tick();
   return {
-    store: await context.window.BEH4VIOR_STORE_READY, main, elements, document, events, timers, writes,
+    store: await context.window.BEH4VIOR_STORE_READY, main, elements, document, events, timers, writes, bodies,
+    async flush() {
+      for (const timer of [...timers]) { timers.delete(timer); timer(); }
+      await tick();
+    },
     async show(next) { response = next; events.visibilitychange(); await tick(); },
     respond(next) { writeResponse = next; }
   };
@@ -106,4 +111,47 @@ test('pending consent never reuses a checkbox for an updated policy', async () =
   checkBlocked(t);
   assert.equal(t.elements['consent-check'].checked, false);
   assert.match(t.main.innerHTML, /id="consent-yes" disabled/);
+});
+
+test('a foreground refresh cannot replace a pending name and later snapshots resume', async () => {
+  const t = await tracker(accepted);
+  const save = Promise.withResolvers();
+  t.respond(save.promise);
+  t.events.input({ target: { dataset: { child: '' }, value: ' New example ' } });
+  await t.show(reply(accepted));
+  await t.flush();
+  assert.deepEqual(t.bodies, [{ name: 'New example' }]);
+  await t.show(reply(accepted));
+  assert.match(t.main.innerHTML, /New example/);
+  save.resolve(reply({}));
+  await tick();
+  await t.show(reply({ ...accepted, child: { name: 'Updated elsewhere' } }));
+  assert.match(t.main.innerHTML, /Updated elsewhere/);
+});
+
+test('a read started before a successful write cannot erase notes on the next save', async () => {
+  const t = await tracker(accepted);
+  const late = Promise.withResolvers();
+  const edit = (field, value) => t.events.input({ target: { dataset: { field }, value } });
+  edit('notes', 'New note');
+  await t.show(late.promise);
+  await t.flush();
+  late.resolve(reply(accepted));
+  await tick();
+  edit('proud', 'New example');
+  await t.flush();
+  assert.equal(t.bodies[0].notes, 'New note');
+  assert.equal(t.bodies[1].notes, 'New note');
+  assert.equal(t.bodies[1].proud, 'New example');
+});
+
+test('a concurrent successful write cannot suppress a withdrawal in a delayed snapshot', async () => {
+  const t = await tracker(accepted);
+  const late = Promise.withResolvers();
+  t.events.input({ target: { dataset: { field: 'notes' }, value: 'New note' } });
+  await t.show(late.promise);
+  await t.flush();
+  late.resolve(reply(pending));
+  await tick();
+  checkBlocked(t);
 });
