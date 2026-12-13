@@ -196,7 +196,7 @@ function createApp(env = process.env, deps = {}) {
           return send(res, 200, { ok: true, displayName: me.name || '', child: s.child, days: s.days, policyVersion: POLICY_VERSION, consent: s.consent && s.consent.version === POLICY_VERSION ? s.consent : null });
         }
         if (req.method === 'GET' && p === '/api/export') { // the parent's own copy of everything kept for this account
-          const s = await storage.getState(me.id);
+          const s = await storage.getState(me.id, { fullExport: true });
           const file = 'beh4vior-export-' + new Date().toISOString().slice(0, 10) + '.json';
           return send(res, 200, JSON.stringify({ product: 'beh4vior', format: 1, exportedAt: new Date().toISOString(), consent: s.consent, child: s.child, days: s.days }, null, 2),
             { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + file + '"', 'Cache-Control': 'no-store' });

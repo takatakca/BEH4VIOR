@@ -92,10 +92,18 @@
     return '<div class="notes" style="margin-top:20px"><label for="child-name">' + t('child.label') + '<input type="text" id="child-name" data-child value="' + esc(child) + '" maxlength="40" autocomplete="off"></label></div>';
   }
   let childTimer = null;
+  function cancelPendingSaves() {
+    clearTimeout(childTimer);
+    childTimer = null;
+    Object.keys(pend).forEach(k => { clearTimeout(pend[k].timer); delete pend[k]; });
+  }
   function queueChild() {
     clearTimeout(childTimer);
-    childTimer = setTimeout(() => {
-      db.doc('settings/child').set({ name: child.trim() }).then(() => say(t('say.saved')), () => say(t('say.nameFail')));
+    const job = childTimer = setTimeout(() => {
+      if (consentOpen) return;
+      db.doc('settings/child').set({ name: child.trim() }).then(
+        () => { if (job === childTimer) say(t('say.saved')); },
+        () => { if (job === childTimer) say(t('say.nameFail')); });
     }, 600);
   }
 
@@ -106,9 +114,22 @@
       '<p>' + t('consent.p1') + '</p><p>' + t('consent.p2') + '</p>' +
       '<p><a href="/confidentialite">' + t('consent.link') + '</a></p>' +
       '<label for="consent-check" style="display:flex;flex-direction:row;gap:10px;align-items:flex-start;font-weight:600"><input type="checkbox" id="consent-check" style="width:22px;height:22px;flex:none;margin-top:2px"' + (checked ? ' checked' : '') + '><span>' + t('consent.check') + '</span></label>' +
-      '<button type="button" class="primary" id="consent-yes"' + (checked ? '' : ' disabled') + '>' + t('consent.btn') + '</button></section>';
+      '<button type="button" class="primary" id="consent-yes"' + (checked ? '' : ' disabled') + '>' + t('consent.btn') + '</button></section>' +
+      (route() === 'week' ? dataField() : '');
   }
-  function askConsent() { consentOpen = true; render(); }
+  let policyVersion = null;
+  function syncConsent() {
+    const required = !!(db.needsConsent && db.needsConsent());
+    const version = db.policyVersion ? db.policyVersion() : null;
+    if (consentOpen === required && policyVersion === version) return false;
+    policyVersion = version;
+    consentOpen = required;
+    armed = wipeArmed = dirty = false;
+    if (required) cancelPendingSaves();
+    const box = document.getElementById('consent-check');
+    if (box) box.checked = false;
+    return true;
+  }
   function render() {
     const r = route();
     document.querySelectorAll('[data-tab]').forEach(a => a.dataset.tab === r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -132,11 +153,18 @@
     p.timer = setTimeout(() => flush(date), 500);
   }
   async function flush(date) {
-    const p = pend[date]; p.timer = null;
+    const p = pend[date];
+    if (!p || consentOpen) return;
+    p.timer = null;
     if (p.busy) { p.again = true; return; }
     p.busy = true;
-    try { await db.collection('days').doc(date).set(JSON.parse(JSON.stringify(days[date]))); say(t('say.saved')); }
-    catch (e) { say(t(e && e.code === 'signed_out' ? 'say.signedOut' : e && e.code === 'invalid_argument' ? 'say.readOnly' : e && e.code === 'consent_required' ? 'consent.needed' : 'say.saveFail')); }
+    try {
+      await db.collection('days').doc(date).set(JSON.parse(JSON.stringify(days[date])));
+      if (pend[date] === p) say(t('say.saved'));
+    } catch (e) {
+      if (pend[date] === p) say(t(e && e.code === 'signed_out' ? 'say.signedOut' : e && e.code === 'invalid_argument' ? 'say.readOnly' : e && e.code === 'consent_required' ? 'consent.needed' : 'say.saveFail'));
+    }
+    if (pend[date] !== p) return;
     p.busy = false;
     if (p.again) { p.again = false; flush(date); }
   }
@@ -165,7 +193,7 @@
     if (e.target.closest('#consent-yes')) {
       const box = document.getElementById('consent-check');
       if (!box || !box.checked) return;
-      db.giveConsent().then(() => { consentOpen = false; say(''); render(); },
+      db.giveConsent().then(() => { say(''); },
         err => say(t(err && err.code === 'signed_out' ? 'say.signedOut' : 'consent.fail')));
       return;
     }
@@ -173,9 +201,14 @@
     if (e.target.closest('#wipe')) {
       if (!wipeArmed) { wipeArmed = true; render(); return; }
       wipeArmed = false;
-      Object.keys(pend).forEach(k => { clearTimeout(pend[k].timer); delete pend[k]; });
+      cancelPendingSaves();
       say(t('say.deleting'));
-      db.deleteEverything().then(() => { days = {}; child = ''; say(t('say.deleted')); if (db.needsConsent && db.needsConsent()) askConsent(); else render(); },
+      db.deleteEverything().then(() => {
+        days = {}; child = '';
+        const box = document.getElementById('consent-check');
+        if (box) box.checked = false;
+        say(t('say.deleted')); render();
+      },
         err => { say(t(err && err.code === 'signed_out' ? 'say.deleteSignedOut' : 'say.deleteFail')); render(); });
       return;
     }
@@ -225,11 +258,13 @@
       : '<div class="empty"><h2>' + t('signin.h') + '</h2><p>' + t('signin.p') + '</p><p style="margin-top:14px"><a class="primary" href="/auth/start">' + t('signin.btn') + '</a></p></div>';
     return;
   }
-  if (db.needsConsent && db.needsConsent()) askConsent();
+  if (syncConsent()) render();
   let slowShown = false;
   const slow = setTimeout(() => { slowShown = true; say(t('say.slow')); }, 10000);
   db.doc('settings/child').onSnapshot(s => { child = s.exists ? (s.data().name || '') : ''; softRender(); }, () => {});
   db.collection('days').onSnapshot(snap => {
+    // A change of consent takes priority even when an input still has focus.
+    const consentChanged = syncConsent();
     const fresh = {};
     snap.docs.forEach(doc => {
       const v = JSON.parse(JSON.stringify(doc.data()));
@@ -244,6 +279,6 @@
       sel = keys.find(k => days[k].goals.length) || keys[0] || shift(toS(new Date(Date.now() - 864e5)), 1);
     }
     loaded = true;
-    softRender();
+    if (consentChanged) render(); else softRender();
   }, () => { clearTimeout(slow); say(t('say.openFail')); });
 })();

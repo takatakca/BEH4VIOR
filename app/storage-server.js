@@ -23,29 +23,67 @@
   }
   function childSnap() { return { exists: !!state.child, data: function () { return state.child; } }; }
   function publish() { var d = daySnap(), c = childSnap(); daySubs.forEach(function (f) { f(d); }); childSubs.forEach(function (f) { f(c); }); }
-  function load() { return api('GET', '/api/state').then(function (s) { state.child = s.child || null; state.days = s.days || {}; state.consent = s.consent || null; state.policyVersion = s.policyVersion || null; return s; }); }
+  // A delayed visibility refresh must never undo a newer refresh, agreement or deletion.
+  var revision = 0, change = 0;
+  function load() {
+    var request = ++revision;
+    return api('GET', '/api/state').then(function (s) {
+      if (request !== revision) return;
+      state = { child: s.child || null, days: s.days || {}, consent: s.consent || null, policyVersion: s.policyVersion || null };
+      return s;
+    });
+  }
+  function refresh() {
+    return load().then(function (s) { if (s) publish(); }, function () {});
+  }
+  function clearState() {
+    revision++;
+    state = { child: null, days: {}, consent: null, policyVersion: state.policyVersion };
+    publish();
+  }
+  function save(url, body, apply) {
+    var current = state;
+    return api('PUT', url, body).then(function () {
+      if (current === state) apply();
+    }, function (err) {
+      if (err.code === 'consent_required' && current === state) {
+        clearState();
+        refresh();
+      }
+      throw err;
+    });
+  }
   var store = {
     // The parent's own data: a downloadable copy, and a delete that really deletes (server DELETE /api/everything).
     exportUrl: '/api/export',
     deleteEverything: function () {
-      return api('DELETE', '/api/everything').then(function () { state.child = null; state.days = {}; state.consent = null; publish(); });
+      change++;
+      return api('DELETE', '/api/everything').then(clearState);
     },
     // Parental consent: the server saves nothing about a child until the parent has agreed to the current policy.
     needsConsent: function () { return !state.consent; },
+    policyVersion: function () { return state.policyVersion; },
     giveConsent: function () {
-      return api('PUT', '/api/consent', { accepted: true, version: state.policyVersion }).then(function (r) { state.consent = r.consent; });
+      var request = ++change, version = state.policyVersion, before = revision;
+      return api('PUT', '/api/consent', { accepted: true, version: version }).then(function (r) {
+        if (request !== change) return;
+        if (revision !== before) return refresh();
+        revision++;
+        state.consent = r.consent;
+        publish();
+      });
     },
     doc: function () {
       return {
         onSnapshot: function (next) { childSubs.push(next); setTimeout(function () { next(childSnap()); }, 0); return function () {}; },
-        set: function (data) { return api('PUT', '/api/child', { name: String(data.name || '') }).then(function () { state.child = { name: String(data.name || '') }; }); }
+        set: function (data) { return save('/api/child', { name: String(data.name || '') }, function () { state.child = { name: String(data.name || '') }; }); }
       };
     },
     collection: function () {
       return {
         onSnapshot: function (next) { daySubs.push(next); setTimeout(function () { next(daySnap()); }, 0); return function () {}; },
         doc: function (id) {
-          return { set: function (data) { return api('PUT', '/api/days/' + encodeURIComponent(id), data).then(function () { state.days[id] = JSON.parse(JSON.stringify(data)); }); } };
+          return { set: function (data) { return save('/api/days/' + encodeURIComponent(id), data, function () { state.days[id] = JSON.parse(JSON.stringify(data)); }); } };
         }
       };
     }
@@ -62,7 +100,7 @@
     showWho();
     if (window.BEH4VIOR_I18N) window.BEH4VIOR_I18N.onChange(showWho);
     // Pick up changes made on another device when the page comes back to the front.
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) load().then(publish, function () {}); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
     return store;
   }, function (e) {
     if (e.code !== 'signed_out') window.BEH4VIOR_UNAVAILABLE = t('store.unreachable');

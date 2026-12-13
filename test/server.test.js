@@ -60,7 +60,7 @@ async function setup(t) {
     const st = await (await fetch(origin + '/api/state', { headers: { cookie } })).json();
     return fetch(origin + '/api/consent', { method: 'PUT', headers: { cookie, 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify({ accepted: true, version: st.policyVersion }) });
   }
-  return { origin, signIn, code, agree };
+  return { origin, signIn, code, agree, storage: app.storage };
 }
 const DAY = { faces: { recessAM: 'sad', circle: 'happy', bogus: 'happy', desk: 'purple' }, cellNotes: { recessAM: 'x'.repeat(999) }, proud: 'p', notes: '', extra: 1,
   goals: [{ period: 'recessAM', text: 'Come inside', kind: 'fix', from: '2026-11-10', why: '' }, { period: 'nope', text: 'x' }] };
@@ -146,6 +146,33 @@ test('a parent can download a copy of their own data, and only their own', async
   assert.strictEqual(e.child.name, 'Sam'); assert.deepStrictEqual(Object.keys(e.days), ['2026-11-10']);
   const eb = await (await fetch(origin + '/api/export', { headers: { cookie: b.cookie } })).json();
   assert.deepStrictEqual(eb.days, {}); assert.strictEqual(eb.child, null);
+});
+
+test('export includes all 501 prior days before renewed consent, without widening the PostgreSQL tracker', async t => {
+  const { origin, signIn, storage } = await setup(t);
+  const a = await signIn(ID_A, { consent: false }), b = await signIn(ID_B);
+  const dates = Array.from({ length: 501 }, (_, i) => new Date(Date.UTC(2024, 0, i + 1)).toISOString().slice(0, 10));
+  // Existing records may predate the current policy. Seed through the test store.
+  for (const date of dates) await storage.putDay(ID_A, date, { notes: date });
+  await storage.putChild(ID_A, { name: 'Example' });
+  await storage.putDay(ID_B, dates[0], { notes: 'other' });
+  const read = async (who, path) => {
+    const r = await fetch(origin + path, { headers: { cookie: who.cookie } });
+    assert.strictEqual(r.status, 200);
+    if (path === '/api/export') assert.strictEqual(r.headers.get('cache-control'), 'no-store');
+    return r.json();
+  };
+  const state = await read(a, '/api/state');
+  if (storage.kind === 'postgres') assert.deepStrictEqual(Object.keys(state.days).sort(), dates.slice(1));
+  const copy = await read(a, '/api/export');
+  assert.strictEqual(copy.consent, null);
+  assert.strictEqual(copy.child.name, 'Example');
+  assert.deepStrictEqual(Object.keys(copy.days).sort(), dates);
+  for (const date of dates) assert.strictEqual(copy.days[date].notes, date);
+  const other = await read(b, '/api/export');
+  assert.deepStrictEqual(other.days, { [dates[0]]: { notes: 'other' } });
+  assert.strictEqual(other.child, null);
+  assert.ok(other.consent);
 });
 
 test('delete everything removes one account only, and refuses cross-site requests', async t => {
