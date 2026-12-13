@@ -1,35 +1,48 @@
 # BEH4VIOR — intégration, livraison et décision de confidentialité
 
-## 12 décembre 2026 à 21 h 47 HNE • Taktak (Codex) • BEH4VIOR
+## 12 décembre 2026 à 22 h 10 HNE • Taktak (Codex) • BEH4VIOR
 
-**Intégration validée sur les trois têtes. Production non certifiée.** La [PR nº 32](https://github.com/takatakca/BEH4VIOR/pull/32) est passée en revue, ouverte avec `draft=false` et `merged=false`. Les [nº 24](https://github.com/takatakca/BEH4VIOR/pull/24) et [nº 27](https://github.com/takatakca/BEH4VIOR/pull/27) sont ouvertes et attendent toujours la décision de Matt sur les textes. Aucun déploiement ni fusion effectués.
+**Production non certifiée.** Aucun des deux points de mesure n’a reçu la page d’accueil du service. Aucune fusion ni livraison. Les corrections restent sur les branches.
 
-### Branches vérifiées sur GitHub
+### Mesures publiques, heure de Toronto
 
-- **Nº 32** — [fe318ccb27b12260fdf23dc7cffec44de01df9ed](https://github.com/takatakca/BEH4VIOR/commit/fe318ccb27b12260fdf23dc7cffec44de01df9ed). [CI 49057715164](https://github.com/takatakca/BEH4VIOR/actions/runs/49057715164) réussie. [Node 43/43, clavier et largeur](https://github.com/takatakca/BEH4VIOR/actions/runs/49057715164/job/150901730136) et [PostgreSQL 10/10](https://github.com/takatakca/BEH4VIOR/actions/runs/49057715164/job/150901730409). La grille accepte la largeur disponible et les contrôles passent sur une colonne sur les écrans étroits.
-- **Nº 24** — [f044352f531b5b70645d2a019e3385de23c0831a](https://github.com/takatakca/BEH4VIOR/commit/f044352f531b5b70645d2a019e3385de23c0831a). Tête conservée, incluse dans les deux dernières étapes cumulatives.
-- **Nº 27** — [1e4ab5b94bbb81ccad39de2a8648672c6e6a2370](https://github.com/takatakca/BEH4VIOR/commit/1e4ab5b94bbb81ccad39de2a8648672c6e6a2370). [CI 49057816903](https://github.com/takatakca/BEH4VIOR/actions/runs/49057816903) réussie. [Node 52/52](https://github.com/takatakca/BEH4VIOR/actions/runs/49057816903/job/150902058620) et [PostgreSQL 15/15](https://github.com/takatakca/BEH4VIOR/actions/runs/49057816903/job/150902058793). L’empreinte propre à cette branche est `90dc515e393f`. Les corrections sont intégrées à la PR existante. Aucun changement des textes de politique ou d’attestation.
-- Les deux CI ont réussi la répétition PostgreSQL et produit trois PDF d’une page chacun. Aucun test échoué ou ignoré. Neuf fichiers modifiés ou ajoutés, tous relus à l’identique par SHA.
+- Deux séries de 15 contrôles HTTPS anonymes sans cache sur https://beh4vior.takatak.ca, de 21 h 56 min 54 s à 21 h 58 min 36 s et de 22 h 02 min 49 s à 22 h 04 min 51 s. Chaque série a donné 15 réponses HTTP 503 de passerelle, y compris sur `/healthz`, `/auth/start` et `/api/state`. Les douze pages, scripts et polices ont renvoyé la même erreur de 91 octets, SHA-256 `2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6`.
+- La passerelle indique une expiration du délai de connexion avant réception des en-têtes. À 22 h 09 min 49 s, `/healthz` renvoyait encore 503 en texte brut. Aucun champ `build` vérifiable. Les résultats antérieurs sur `6cf3919`, les polices et `/i18n.js` ne permettent plus d’identifier la version servie.
+- [Sonde GitHub 48958649368, tentative 2](https://github.com/takatakca/BEH4VIOR/actions/runs/48958649368/job/150906408259) — trois délais de connexion sur `/` à 21 h 59 min 51 s, 22 h 00 min 16 s et 22 h 00 min 46 s. Aucune réponse HTTP. Le code curl 000 ne désigne pas un statut du serveur. La sonde s’est arrêtée avant la santé. La cause et la portée de l’indisponibilité restent inconnues.
 
-### Assemblage local sur dbfca5a
+### Intervention à préparer
 
-Git 2.56.1 a conservé les deux parents à chaque étape sans conflit ni résolution manuelle. Le résultat complet est identique à l’arbre nº 32 + nº 27, car la nº 27 reprend la nº 24. Les trois étapes ont réussi les tests Node 22.24.0, les tests serveur sous PostgreSQL 16.16 jetable, les vérifications de syntaxe et la construction hors ligne.
+1. L’opérateur autorisé doit d’abord rapprocher ces heures des événements Coolify de l’application existante, de l’état de l’instance et du routage du domaine au port 3000. Relever image, origine, santé interne, résultat public et état PostgreSQL. Distinguer l’incident de disponibilité de la livraison des PR. Aucune correction de configuration présumée.
+2. Ordre testé pour une intégration autorisée — nº 32, puis nº 24 et nº 27 uniquement après décision privée de Matt, puis nº 35 après revue du brouillon. La nº 27 inclut la nº 24. Préserver la filiation, revérifier les modifications et la CI après chaque étape. Si une tête ou la stratégie d’intégration change, refaire l’assemblage. Aucune publication automatique des textes.
+3. Le code actuel de `main` donne `923a7d0e08b0`. La simulation des quatre PR donne `de9b8a507c94`. Calculer la valeur du SHA effectivement autorisé avec `node lib/build-id.js`. Exiger la sauvegarde et la restauration isolée vérifiées puis une autorisation de livraison distincte. Appliquer la procédure ci-dessous et reprendre les 15 contrôles. Ajouter les deux pages de confidentialité uniquement si approuvées.
+4. La décision unique de Matt couvre l’hébergement, les sauvegardes, la rétention, les accès et les formulations de l’accord. Après validation, consigner les résultats physiques sur deux appareils et profils adultes autorisés, Android hors ligne et les deux pliages papier Lettre. Ajouter une saisie de prénom pendant le retour au premier plan et vérifier la note sauvegardée après relecture. Aucune donnée réelle d’enfant.
 
-- Nº 32 — 43/43 Node, 10/10 PostgreSQL, empreinte `deff5303b367`, arbre `8771aaf709badc47d17ab1efe07c5d67225ed316`.
-- Nº 32 → nº 24 — 46/46 Node, 12/12 PostgreSQL, empreinte `32c7908f6830`, arbre `008e89ccb0ad242de8ce9f86463e8a2d1323a920`.
-- Nº 32 → nº 24 → nº 27 — 53/53 Node, 15/15 PostgreSQL, empreinte `41e53efd4098`, arbre `5fd217c600bdb9bbd254d0409c17f4fae6bda184`. Export HTML de 57 842 octets, SHA-256 `b3edb87393ce74c1b5c33626590a9d811040f9694b752d073ff5877e9a918ce1`.
+### Preuves sur les branches
 
-### Preuves fonctionnelles
+Les quatre PR sont ouvertes. Les huit tâches de CI des PR ont réussi, sans test ignoré, avec répétition PostgreSQL et trois PDF d’une page par PR. Les résultats ci-dessous sont propres à chaque tête. Le contrôle du site public est distinct.
 
-1. Firefox 153, fenêtre 390 × 844. Sur la nº 32, puis sur la pile complète, 12/12 parcours par exécution. Les modes trois et quatre objectifs en FR, EN et ES passent sur HTTP local et fichier autonome. Document et corps à 390 px, sélecteur compris entre 16 et 374 px. Clic, Tab, Entrée, Espace, focus et feuille de style d’impression vérifiés. Reproduction depuis la racine avec Playwright Python et Firefox installés, après `npm run build:offline`, par `python3 test/firefox-worksheet.py`. En DOM simulé, 240/240 sélections et désélections réussies.
-2. Export — la consultation PostgreSQL conserve les 500 dates les plus récentes. `/api/export` renvoie 200 et les 501 journées fictives, dont le 1er janvier 2024, même avant une réacceptation. L’autre compte reste isolé, y compris sur une date partagée. La réponse complète est encore assemblée en mémoire.
-3. Consentement — deux interfaces simulées par langue, FR/EN/ES. Acceptation et retrait synchronisés au retour au premier plan, même pendant la saisie. Les sauvegardes différées sont annulées au retrait et une ancienne réponse ne peut plus rétablir un accord périmé. Dans Jours, export, annulation et suppression restent disponibles avant accord, avec la saisie bloquée. Deux instances locales sur PostgreSQL confirment le parcours 403 avant accord, 200 à l’accord, 200 à la sauvegarde, 200 à la suppression et 403 ensuite.
-4. Passage direct de `6cf3919` à la pile et passage par nº 32 + nº 24, ajout de la nº 27 puis retour arrière réussis. Quatre journées de A relues après retour, zéro ligne de A après effacement fictif et B intact. Après un premier dépassement du délai de 65 s lors des essais parallèles, les trois suites PostgreSQL ont terminé en série. Les interactions DOM ont été exécutées par lots après interruption du premier processus.
-5. Serveur local en mode production avec configuration fictive et base jetable. Santé 200 et `41e53efd4098`, 14 fichiers et alias identiques, départ V1 303 sans suivre la redirection et état anonyme 401. Aucun test du site public pendant cette passe.
+- [Nº 32](https://github.com/takatakca/BEH4VIOR/pull/32) — [fe318ccb27b12260fdf23dc7cffec44de01df9ed](https://github.com/takatakca/BEH4VIOR/commit/fe318ccb27b12260fdf23dc7cffec44de01df9ed). [CI Node 43/43 et PostgreSQL 10/10](https://github.com/takatakca/BEH4VIOR/actions/runs/49057715164).
+- [Nº 24](https://github.com/takatakca/BEH4VIOR/pull/24) — [f044352f531b5b70645d2a019e3385de23c0831a](https://github.com/takatakca/BEH4VIOR/commit/f044352f531b5b70645d2a019e3385de23c0831a). [CI Node 45/45 et PostgreSQL 12/12](https://github.com/takatakca/BEH4VIOR/actions/runs/48891393878).
+- [Nº 27](https://github.com/takatakca/BEH4VIOR/pull/27) — [eeac42f0c3f633a1869faf779178f431ce82bd1c](https://github.com/takatakca/BEH4VIOR/commit/eeac42f0c3f633a1869faf779178f431ce82bd1c). [CI Node 55/55 et PostgreSQL 15/15](https://github.com/takatakca/BEH4VIOR/actions/runs/49059384283).
+- [Nº 35](https://github.com/takatakca/BEH4VIOR/pull/35) en brouillon — [4219ac514bd4aa04fdf1cf6ba4d754163d3c5966](https://github.com/takatakca/BEH4VIOR/commit/4219ac514bd4aa04fdf1cf6ba4d754163d3c5966). [CI Node 48/48 et PostgreSQL 11/11](https://github.com/takatakca/BEH4VIOR/actions/runs/49059382301).
 
-### Ce qui reste
+Huit nouveaux tests ont échoué avant les corrections. Les sept fichiers publiés sur les deux branches ont été relus par SHA.
 
-Le code de `main` conserve l’empreinte `923a7d0e08b0`. La dernière observation publique à 20 h 56 HNE ne contenait pas de champ build. Recalculer l’empreinte du SHA autorisé avant la prochaine livraison. Appliquer la procédure Coolify ci-dessous, puis vérifier le résultat LIVE. Restent la décision de confidentialité, les validations humaines, les comptes adultes autorisés sur deux appareils, Android et le pliage papier, y compris la vérification du motif de couverture FR/ES. Les textes n’ont pas été publiés.
+- **Nº 35** — six échecs reproduits. Une date vide ou impossible rétablit le jour actif. L’API refuse le 29 février 2026 (400 au lieu de 200) et accepte le 29 février 2024. Un changement de date ne conserve plus l’état de sauvegarde précédent. En cas de suppression locale refusée, la fiche reste visible sans fausse confirmation. Le score affiché correspond à la valeur enregistrée. Le changement de langue respecte les saisies.
+- **Nº 27** — deux échecs reproduits. Le prénom reste intact jusqu’à la fin de la sauvegarde. Une lecture commencée avant l’écriture ne peut plus rétablir une ancienne note. Un troisième test vérifie qu’un retrait d’accord reste pris en compte. Aucun changement de politique ou de libellé d’accord.
+
+### Assemblage local sur `5acd4e6`
+
+Simulation Git sans conflit en conservant les parents. Node 22.24.0 et PostgreSQL 16.16 isolé. Les chiffres indiquent le cumul après chaque ajout.
+
+- Nº 32 — 43/43 Node, 10/10 PostgreSQL, `deff5303b367`.
+- Puis nº 24 — 46/46 et 12/12, `32c7908f6830`.
+- Puis nº 27 — 56/56 et 15/15, `f4ece0b28518`.
+- Puis nº 35 — 62/62 et 16/16, `de9b8a507c94`, arbre `dd8270b3a70dcb050f45adfcaa10663245455e3d`. Syntaxe de 26 fichiers vérifiée. Fichier autonome de 58 380 octets, SHA-256 `22737c5e80825bbb266d8687f59150aa17c91f0382a2a112f98d4ccea0f0931b`.
+
+Avec des données fictives, le serveur local renvoie la bonne empreinte, 14 fichiers ou alias identiques, 303 au lancement et 401 pour l’état anonyme. Export de 501/501 journées contre 500 dans la vue courante. Sur deux instances locales, écriture refusée (403), accord (200), écriture (200), suppression (200), écriture à nouveau refusée (403). Passage direct depuis `6cf3919` et passage par nº 32 + nº 24 avec retour arrière réussis. Les quatre journées de A sont relues après retour, l’effacement fictif laisse zéro ligne de A et B reste intact.
+
+Firefox 153 à 390 × 844, 12/12 parcours FR/EN/ES pour trois et quatre objectifs sur HTTP local et fichier autonome. Document et corps à 390 px, sélecteur de 16 à 374 px. Après deux fermetures avant la première page, exécution réussie en limitant les processus de contenu et le préchargement. Même script `test/firefox-worksheet.py` et mêmes assertions. DOM simulé, 240/240 actions sur les sélecteurs et deux interfaces par langue pour les droits, l’accord, la synchronisation et le retrait.
 
 ## Procédure Coolify et certification LIVE
 
@@ -74,6 +87,37 @@ Effectuer 15 contrôles HTTPS anonymes sans cache, sans joindre de session exist
 5. **Portée de l’accord** — confirmer ou corriger le libellé dans les trois langues, la case initialement vide suivie d’un bouton, l’attestation parent ou tuteur seule ou avec justificatif supplémentaire, la disponibilité FR/EN de la politique pour un parcours ES et le retrait par suppression. Distinguer données antérieures et nouvelles écritures. Les deux parcours d’export sont corrigés et testés en local. Confirmer leur fonctionnement en production avant toute promesse.
 
 **Après la décision**, reporter les faits validés dans les documents pertinents. Pour tout changement de fond, aligner les dates FR/EN et `POLICY_VERSION`, puis retester l’accord antérieur, le refus, la réacceptation et le retrait. Conserver séparément la [finalisation de l’EFVP](https://github.com/takatakca/BEH4VIOR/blob/main/docs/privacy/EFVP_BROUILLON.md), la procédure d’incident, les signatures, les relectures juridique, pédagogique et linguistique, l’accord parental et l’accord de l’école avant toute saisie par son personnel. Le choix sur les textes ne déclenche aucune fusion ni publication. Aucune donnée réelle d’enfant pendant ces essais.
+
+## Historique du 12 décembre 2026 à 21 h 47 HNE • Taktak (Codex) • BEH4VIOR
+
+**Intégration validée sur les trois têtes. Production non certifiée.** La [PR nº 32](https://github.com/takatakca/BEH4VIOR/pull/32) est passée en revue, ouverte avec `draft=false` et `merged=false`. Les [nº 24](https://github.com/takatakca/BEH4VIOR/pull/24) et [nº 27](https://github.com/takatakca/BEH4VIOR/pull/27) sont ouvertes et attendent toujours la décision de Matt sur les textes. Aucun déploiement ni fusion effectués.
+
+### Branches vérifiées sur GitHub
+
+- **Nº 32** — [fe318ccb27b12260fdf23dc7cffec44de01df9ed](https://github.com/takatakca/BEH4VIOR/commit/fe318ccb27b12260fdf23dc7cffec44de01df9ed). [CI 49057715164](https://github.com/takatakca/BEH4VIOR/actions/runs/49057715164) réussie. [Node 43/43, clavier et largeur](https://github.com/takatakca/BEH4VIOR/actions/runs/49057715164/job/150901730136) et [PostgreSQL 10/10](https://github.com/takatakca/BEH4VIOR/actions/runs/49057715164/job/150901730409). La grille accepte la largeur disponible et les contrôles passent sur une colonne sur les écrans étroits.
+- **Nº 24** — [f044352f531b5b70645d2a019e3385de23c0831a](https://github.com/takatakca/BEH4VIOR/commit/f044352f531b5b70645d2a019e3385de23c0831a). Tête conservée, incluse dans les deux dernières étapes cumulatives.
+- **Nº 27** — [1e4ab5b94bbb81ccad39de2a8648672c6e6a2370](https://github.com/takatakca/BEH4VIOR/commit/1e4ab5b94bbb81ccad39de2a8648672c6e6a2370). [CI 49057816903](https://github.com/takatakca/BEH4VIOR/actions/runs/49057816903) réussie. [Node 52/52](https://github.com/takatakca/BEH4VIOR/actions/runs/49057816903/job/150902058620) et [PostgreSQL 15/15](https://github.com/takatakca/BEH4VIOR/actions/runs/49057816903/job/150902058793). L’empreinte propre à cette branche est `90dc515e393f`. Les corrections sont intégrées à la PR existante. Aucun changement des textes de politique ou d’attestation.
+- Les deux CI ont réussi la répétition PostgreSQL et produit trois PDF d’une page chacun. Aucun test échoué ou ignoré. Neuf fichiers modifiés ou ajoutés, tous relus à l’identique par SHA.
+
+### Assemblage local sur dbfca5a
+
+Git 2.56.1 a conservé les deux parents à chaque étape sans conflit ni résolution manuelle. Le résultat complet est identique à l’arbre nº 32 + nº 27, car la nº 27 reprend la nº 24. Les trois étapes ont réussi les tests Node 22.24.0, les tests serveur sous PostgreSQL 16.16 jetable, les vérifications de syntaxe et la construction hors ligne.
+
+- Nº 32 — 43/43 Node, 10/10 PostgreSQL, empreinte `deff5303b367`, arbre `8771aaf709badc47d17ab1efe07c5d67225ed316`.
+- Nº 32 → nº 24 — 46/46 Node, 12/12 PostgreSQL, empreinte `32c7908f6830`, arbre `008e89ccb0ad242de8ce9f86463e8a2d1323a920`.
+- Nº 32 → nº 24 → nº 27 — 53/53 Node, 15/15 PostgreSQL, empreinte `41e53efd4098`, arbre `5fd217c600bdb9bbd254d0409c17f4fae6bda184`. Export HTML de 57 842 octets, SHA-256 `b3edb87393ce74c1b5c33626590a9d811040f9694b752d073ff5877e9a918ce1`.
+
+### Preuves fonctionnelles
+
+1. Firefox 153, fenêtre 390 × 844. Sur la nº 32, puis sur la pile complète, 12/12 parcours par exécution. Les modes trois et quatre objectifs en FR, EN et ES passent sur HTTP local et fichier autonome. Document et corps à 390 px, sélecteur compris entre 16 et 374 px. Clic, Tab, Entrée, Espace, focus et feuille de style d’impression vérifiés. Reproduction depuis la racine avec Playwright Python et Firefox installés, après `npm run build:offline`, par `python3 test/firefox-worksheet.py`. En DOM simulé, 240/240 sélections et désélections réussies.
+2. Export — la consultation PostgreSQL conserve les 500 dates les plus récentes. `/api/export` renvoie 200 et les 501 journées fictives, dont le 1er janvier 2024, même avant une réacceptation. L’autre compte reste isolé, y compris sur une date partagée. La réponse complète est encore assemblée en mémoire.
+3. Consentement — deux interfaces simulées par langue, FR/EN/ES. Acceptation et retrait synchronisés au retour au premier plan, même pendant la saisie. Les sauvegardes différées sont annulées au retrait et une ancienne réponse ne peut plus rétablir un accord périmé. Dans Jours, export, annulation et suppression restent disponibles avant accord, avec la saisie bloquée. Deux instances locales sur PostgreSQL confirment le parcours 403 avant accord, 200 à l’accord, 200 à la sauvegarde, 200 à la suppression et 403 ensuite.
+4. Passage direct de `6cf3919` à la pile et passage par nº 32 + nº 24, ajout de la nº 27 puis retour arrière réussis. Quatre journées de A relues après retour, zéro ligne de A après effacement fictif et B intact. Après un premier dépassement du délai de 65 s lors des essais parallèles, les trois suites PostgreSQL ont terminé en série. Les interactions DOM ont été exécutées par lots après interruption du premier processus.
+5. Serveur local en mode production avec configuration fictive et base jetable. Santé 200 et `41e53efd4098`, 14 fichiers et alias identiques, départ V1 303 sans suivre la redirection et état anonyme 401. Aucun test du site public pendant cette passe.
+
+### Ce qui reste
+
+Le code de `main` conserve l’empreinte `923a7d0e08b0`. La dernière observation publique à 20 h 56 HNE ne contenait pas de champ build. Recalculer l’empreinte du SHA autorisé avant la prochaine livraison. Appliquer la procédure Coolify ci-dessous, puis vérifier le résultat LIVE. Restent la décision de confidentialité, les validations humaines, les comptes adultes autorisés sur deux appareils, Android et le pliage papier, y compris la vérification du motif de couverture FR/ES. Les textes n’ont pas été publiés.
 
 ## Historique du 12 décembre avant les corrections
 
