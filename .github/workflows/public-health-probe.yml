@@ -60,7 +60,7 @@ jobs:
           path: main-tree
       - uses: actions/checkout@v4
         with:
-          ref: 6cf3919
+          ref: 6cf3919b57148bb22c7e9d555ce4418fb4f0b84f
           path: legacy-tree
       - name: Check public root and production health
         shell: bash
