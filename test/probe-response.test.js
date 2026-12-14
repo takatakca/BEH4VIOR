@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { STATIC_ROUTES, diagnose, matchesStatic } = require('../scripts/probe-response.cjs');
+const { STATIC_ROUTES, diagnose, compareStatic, matchesStatic } = require('../scripts/probe-response.cjs');
 
 test('recognized health includes only allowlisted fields, even when not ready', () => {
   const result = diagnose('503', Buffer.from(JSON.stringify({
@@ -39,4 +39,20 @@ test('strict static verification rejects false 200, wrong MIME, redirects, missi
   ]) assert.equal(matchesStatic(status,type,body,expected,'text/javascript'), false);
   assert.equal(STATIC_ROUTES.length, 12);
   assert.equal(new Set(STATIC_ROUTES.map(r => r[0])).size, 12);
+});
+
+test('public asset diagnostics distinguish HTTP, MIME, empty-body and byte mismatches without exposing content', () => {
+  const expected = Buffer.from('reference asset');
+  const wrong = Buffer.from('private response bytes');
+  assert.equal(compareStatic('404','text/html',wrong,expected,'text/javascript').reason,'HTTP_STATUS_MISMATCH');
+  assert.equal(compareStatic('200','text/html',expected,expected,'text/javascript').reason,'MIME_MISMATCH');
+  assert.equal(compareStatic('200','text/javascript',Buffer.alloc(0),expected,'text/javascript').reason,'BODY_EMPTY_OR_MISSING');
+  const mismatch = compareStatic('200','text/javascript',wrong,expected,'text/javascript');
+  assert.equal(mismatch.reason,'BODY_MISMATCH');
+  assert.equal(mismatch.actualBytes,wrong.length);
+  assert.equal(mismatch.expectedBytes,expected.length);
+  assert.equal(mismatch.actualSha256.length,64);
+  assert.equal(mismatch.expectedSha256.length,64);
+  assert.equal(JSON.stringify(mismatch).includes('private response bytes'),false);
+  assert.equal(compareStatic('200','text/javascript; charset=utf-8',expected,expected,'text/javascript').reason,'EXACT_MATCH');
 });
