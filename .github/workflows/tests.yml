@@ -297,3 +297,5 @@ jobs:
       - name: Exercise combined production image with synthetic HTTPS identity and isolated database
         shell: bash
         run: bash scripts/candidate-image-qa.sh
+      - name: Report privacy and production release blockers (fail-closed)
+        run: node scripts/privacy-readiness.cjs
