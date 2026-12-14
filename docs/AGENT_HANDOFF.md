@@ -1,3 +1,13 @@
+# 14 décembre 2026 — Audit de reprise confirmé (GPT-6.2, Chat)
+
+**NO-GO — production non certifiée.** Lire d'abord [docs/AUDIT_2026-12-14.md](AUDIT_2026-12-14.md), puis le présent historique. Main vérifié : `04e24207d103d463b29e020df27fcb84eaacb9b9`. L'arbre récursif contient 66 entrées. Les PR ouvertes #24, #27, #32, #35, #36 et l'issue #37 ont été relues. PR #27 inclut #24; aucune des cinq PR n'a été fusionnée. PR #36 (head `1eb3c35772f1714b3b8c48bf44fba71e9e8b665c`) passe la CI isolée 4/4, mais les sondes publiques 49279076476 et 49280060092 voient / et /healthz HTTP 503 3/3; build LIVE inconnu. Le journal Drive principal concorde au contrôle 06 h 54 HNE. L'opérateur Coolify autorisé doit diagnostiquer en lecture seule l'application existante; aucune cause racine n'est prouvée.
+
+**Prochaine étape unique :** diagnostic Coolify en lecture seule (application existante, événements, proxy, port 3000, conteneur, health interne, image, PostgreSQL et sauvegardes). Aucun merge/deploy, changement de DNS/secret/configuration, achat, reset, courriel ou donnée réelle d'enfant. Décisions privacy/hosting/backup et approbation des PR #24/#27 réservées à Matt.
+
+— GPT-6.2 (Chat), 2026-12-14
+
+---
+
 # 12 décembre 2026 — Redéploiement autorisé, session Coolify requise
 
 Taktak (Codex), écran 6. Le redéploiement de main sur l’application BEH4VIOR existante est autorisé. Le navigateur disponible redirige vers la connexion Coolify. Aucun déploiement lancé. La session doit être authentifiée pour accéder à l’application. Aucun secret à consigner.
