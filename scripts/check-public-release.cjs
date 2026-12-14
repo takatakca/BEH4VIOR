@@ -1,7 +1,9 @@
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const RELEASE_ASSETS = ['/i18n.js', '/fonts/fredoka.woff2', '/fonts/nunito.woff2'];
+const { STATIC_ROUTES } = require('./probe-response.cjs');
+// A route is marked 200 only after status, MIME and exact bytes match the reference tree.
+const RELEASE_ASSETS = STATIC_ROUTES.map(([route]) => route);
 
 // Only anonymous release evidence, not authenticated certification.
 function assessRelease(expected, health, statuses) {
