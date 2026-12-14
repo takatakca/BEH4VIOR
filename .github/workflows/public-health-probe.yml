@@ -20,6 +20,10 @@ on:
       - .github/workflows/public-health-probe.yml
       - scripts/check-public-release.cjs
       - scripts/probe-response.cjs
+      - scripts/privacy-readiness.cjs
+      - docs/privacy/RELEASE_GATE_2026-12-14.json
+      - docs/privacy/EFVP_BROUILLON.md
+      - docs/privacy/QUESTIONS_POUR_MATT.md
   schedule:
     - cron: '17 */6 * * *'
   pull_request:
@@ -29,6 +33,10 @@ on:
       - scripts/check-public-release.cjs
       - scripts/probe-response.cjs
       - lib/build-id.js
+      - scripts/privacy-readiness.cjs
+      - docs/privacy/RELEASE_GATE_2026-12-14.json
+      - docs/privacy/EFVP_BROUILLON.md
+      - docs/privacy/QUESTIONS_POUR_MATT.md
 
 permissions:
   contents: read
@@ -138,3 +146,15 @@ jobs:
           done < "$scratch/routes"
           test "${#checks[@]}" -eq 12
           node scripts/check-public-release.cjs "$expected" /tmp/beh4vior-health.json "$STRICT_RELEASE" "${checks[@]}"
+      - name: Report privacy and owner readiness (strict certification requires approval)
+        if: always()
+        shell: bash
+        env:
+          STRICT_RELEASE: ${{ inputs.strict_release == true }}
+        run: |
+          set -euo pipefail
+          if [ "$STRICT_RELEASE" = "true" ]; then
+            node scripts/privacy-readiness.cjs --strict
+          else
+            node scripts/privacy-readiness.cjs
+          fi
