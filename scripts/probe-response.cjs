@@ -42,13 +42,35 @@ function diagnose(status, body, kind) {
     ? 'gateway-like-error' : 'unrecognized-response' };
 }
 
-function matchesStatic(status, contentType, received, expected, mime) {
-  return status === '200' && typeof contentType === 'string' &&
-    contentType.split(';')[0].trim().toLowerCase() === mime &&
-    Buffer.isBuffer(received) && Buffer.isBuffer(expected) &&
-    received.length > 0 && received.equals(expected);
+function compareStatic(status, contentType, received, expected, mime) {
+  const actual = Buffer.isBuffer(received) ? received : Buffer.alloc(0);
+  const reference = Buffer.isBuffer(expected) ? expected : Buffer.alloc(0);
+  const actualSha256 = crypto.createHash('sha256').update(actual).digest('hex');
+  const expectedSha256 = crypto.createHash('sha256').update(reference).digest('hex');
+  if (status !== '200') return { pass: false, reason: 'HTTP_STATUS_MISMATCH', status, actualBytes: actual.length };
+  if (typeof contentType !== 'string' || !contentType.trim()) {
+    return { pass: false, reason: 'MIME_MISSING', status, actualBytes: actual.length };
+  }
+  const actualMime = contentType.split(';')[0].trim().toLowerCase();
+  if (actualMime !== mime) {
+    return { pass: false, reason: 'MIME_MISMATCH', status, actualMime, expectedMime: mime };
+  }
+  if (!Buffer.isBuffer(received) || actual.length === 0) {
+    return { pass: false, reason: 'BODY_EMPTY_OR_MISSING', status, actualMime };
+  }
+  if (!Buffer.isBuffer(expected) || reference.length === 0) {
+    return { pass: false, reason: 'REFERENCE_EMPTY_OR_MISSING', status, actualMime };
+  }
+  if (!actual.equals(reference)) {
+    return { pass: false, reason: 'BODY_MISMATCH', status, actualMime,
+      actualBytes: actual.length, expectedBytes: reference.length, actualSha256, expectedSha256 };
+  }
+  return { pass: true, reason: 'EXACT_MATCH', status, actualMime, bytes: actual.length, sha256: actualSha256 };
 }
-module.exports = { STATIC_ROUTES, diagnose, matchesStatic };
+function matchesStatic(status, contentType, received, expected, mime) {
+  return compareStatic(status, contentType, received, expected, mime).pass;
+}
+module.exports = { STATIC_ROUTES, diagnose, compareStatic, matchesStatic };
 
 if (require.main === module) {
   const [mode, ...args] = process.argv.slice(2);
@@ -59,6 +81,12 @@ if (require.main === module) {
     console.log('HEALTH_RESPONSE ' + JSON.stringify(diagnose(healthStatus, read(healthFile), 'health')));
   } else if (mode === 'routes') {
     for (const route of STATIC_ROUTES) console.log(route.join(' '));
+  } else if (mode === 'compare-report') {
+    const [status, type, received, expected, mime] = args;
+    const read = file => fs.existsSync(file) ? fs.readFileSync(file) : null;
+    const report = compareStatic(status, type, read(received), read(expected), mime);
+    console.log(JSON.stringify(report));
+    if (!report.pass) process.exitCode = 1;
   } else if (mode === 'compare') {
     const [status, type, received, expected, mime] = args;
     const read = file => fs.existsSync(file) ? fs.readFileSync(file) : null;
