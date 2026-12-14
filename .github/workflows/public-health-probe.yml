@@ -2,6 +2,11 @@ name: BEH4VIOR public production probe
 
 on:
   workflow_dispatch:
+    inputs:
+      strict_release:
+        description: 'Fail when the public build or release assets do not match main'
+        type: boolean
+        default: false
   push:
     branches: [main]
     # Only what ships in the image. Notes and docs do not change the build, and the schedule below covers them.
@@ -53,7 +58,7 @@ jobs:
               status="$(curl --silent --show-error --max-time 20 --write-out '%{http_code}' "$@" || true)"
               status="${status:-000}"
               case "${status}" in
-                000|5??) echo "try ${try}/3: HTTP ${status} for ${*: -1}" >&2; [ "${try}" = 3 ] || sleep $((try * 5)) ;;
+                000|5??) echo "try ${try}/3: HTTP ${status} for public request" >&2; [ "${try}" = 3 ] || sleep $((try * 5)) ;;
                 *) break ;;
               esac
             done
@@ -84,7 +89,7 @@ jobs:
 
           headers = Path("/tmp/beh4vior-auth-start.headers").read_text().splitlines()
           location = next((line.split(":", 1)[1].strip() for line in headers if line.lower().startswith("location:")), "")
-          assert location.startswith("https://takatak.ca/api/experiences/beh4vior/launch?state="), f"unexpected V1 redirect: {location}"
+          assert location.startswith("https://takatak.ca/api/experiences/beh4vior/launch?state="), "unexpected V1 redirect"
           state = location.rsplit("state=", 1)[1]
           assert re.fullmatch(r"[A-Za-z0-9_-]{43}", state), "V1 launch state is invalid"
           Path("/tmp/beh4vior-v1-launch.url").write_text(location)
@@ -100,18 +105,23 @@ jobs:
           echo "BEH4VIOR unauthenticated /api/state HTTP: ${state_status:-000}"
           test "${state_status:-000}" = "401"
 
-      - name: Does production run the code on main? (warning only)
+      - name: Check anonymous release evidence (strict for manual certification)
         shell: bash
+        env:
+          STRICT_RELEASE: ${{ inputs.strict_release == true }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
           expected="$(node lib/build-id.js main-tree)"
-          live="$(python3 -c 'import json;print(json.load(open("/tmp/beh4vior-health.json")).get("build") or "")')"
-          echo "main build: ${expected} ($(git -C main-tree rev-parse --short HEAD))"
-          echo "live build: ${live:-none (image older than the fingerprint)}"
-          if [ "${live}" = "${expected}" ]; then
-            echo "PASS: production serves exactly the code on main."
-          else
-            echo "::warning title=BEH4VIOR production is behind main::live=${live:-none} main=${expected}. Redeploy the existing BEH4VIOR app in Coolify (branch main)."
-          fi
-          i18n_status="$(curl --silent --max-time 20 --output /dev/null --write-out '%{http_code}' https://beh4vior.takatak.ca/i18n.js || true)"
-          echo "live /i18n.js HTTP: ${i18n_status:-000} (200 once the image with PR #16 or later is deployed)"
+          echo "Expected main build: ${expected} ($(git -C main-tree rev-parse --short HEAD))"
+          asset_status() {
+            local status
+            status="$(curl --silent --show-error --retry 2 --retry-delay 5 --retry-max-time 80 --max-time 20 --output /dev/null --write-out '%{http_code}' "https://beh4vior.takatak.ca/$1" || true)"
+            printf '%s' "${status:-000}"
+          }
+          i18n="$(asset_status i18n.js)"
+          fredoka="$(asset_status fonts/fredoka.woff2)"
+          nunito="$(asset_status fonts/nunito.woff2)"
+          echo "/i18n.js HTTP: ${i18n}"
+          echo "/fonts/fredoka.woff2 HTTP: ${fredoka}"
+          echo "/fonts/nunito.woff2 HTTP: ${nunito}"
+          node scripts/check-public-release.cjs "$expected" /tmp/beh4vior-health.json "$STRICT_RELEASE" "$i18n" "$fredoka" "$nunito"
