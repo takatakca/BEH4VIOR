@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "project": "takatakca/BEH4VIOR",
+  "asOf": "2026-12-14T08:49:59-05:00",
+  "releaseStatus": "NO_GO",
+  "ownerApproval": "NOT_RECORDED",
+  "verifiedEvidence": {
+    "candidateHead": "1eb3c35772f1714b3b8c48bf44fba71e9e8b665c",
+    "candidateCiRun": "https://github.com/takatakca/BEH4VIOR/actions/runs/49280060044",
+    "candidateRuntimeJob": "https://github.com/takatakca/BEH4VIOR/actions/runs/49280060044/job/151620250954",
+    "syntheticAuth": "PASS",
+    "syntheticConsentIsolationExportDelete": "PASS",
+    "productionProbe": "https://github.com/takatakca/BEH4VIOR/actions/runs/49280060092/job/151694190504",
+    "productionRootAndHealth": "HTTP_503",
+    "productionBuild": "UNKNOWN",
+    "mainHead": "69e3aacc474f2979912352671d154c29ff05f143",
+    "mainCodeChangesSince04e": "NONE_DOCS_ONLY"
+  },
+  "requiredGates": {
+    "hosting": {
+      "status": "OWNER_INPUT_REQUIRED",
+      "evidence": []
+    },
+    "backupAndRetention": {
+      "status": "OWNER_INPUT_AND_OPERATOR_PROOF_REQUIRED",
+      "evidence": []
+    },
+    "privacyOfficer": {
+      "status": "OWNER_CONFIRMATION_REQUIRED",
+      "evidence": []
+    },
+    "privacyPolicy": {
+      "status": "OWNER_APPROVAL_REQUIRED",
+      "evidence": []
+    },
+    "parentalConsent": {
+      "status": "OWNER_APPROVAL_REQUIRED",
+      "evidence": []
+    },
+    "inactiveAccountRetention": {
+      "status": "OWNER_DECISION_REQUIRED",
+      "evidence": []
+    },
+    "incidentResponse": {
+      "status": "OWNER_INPUT_REQUIRED",
+      "evidence": []
+    },
+    "coolifyRecovery": {
+      "status": "AUTHORIZED_OPERATOR_ACCESS_REQUIRED",
+      "evidence": []
+    },
+    "productionSso": {
+      "status": "REAL_PRODUCTION_TEST_REQUIRED",
+      "evidence": []
+    },
+    "humanAndLegalReview": {
+      "status": "QUALIFIED_REVIEW_REQUIRED",
+      "evidence": []
+    },
+    "twoDeviceAndroidAndPrint": {
+      "status": "PHYSICAL_QA_REQUIRED",
+      "evidence": []
+    }
+  },
+  "rules": [
+    "No real child data before all privacy, consent, hosting and production gates are approved.",
+    "Synthetic CI evidence is not production evidence.",
+    "No merge or deployment is authorized by this gate."
+  ]
+}
