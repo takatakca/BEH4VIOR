@@ -136,12 +136,12 @@ jobs:
             response="$(curl --silent --show-error --max-time 12 --max-filesize 2097152 -H 'Cache-Control: no-cache' --output "$scratch/body" --write-out '%{http_code} %{content_type}' "https://beh4vior.takatak.ca$route" || true)"
             status="${response%% *}"
             type="${response#* }"
-            if node scripts/probe-response.cjs compare "$status" "$type" "$scratch/body" "main-tree/app/$file" "$mime"; then
+            if node scripts/probe-response.cjs compare-report "$status" "$type" "$scratch/body" "main-tree/app/$file" "$mime" > "$scratch/report"; then
               checks+=('200')
-              echo "$route HTTP 200; exact bytes and MIME PASS"
+              echo "$route $(cat "$scratch/report")"
             else
               checks+=('mismatch')
-              echo "$route HTTP ${status:-000}; exact release comparison FAIL"
+              echo "$route $(cat "$scratch/report")"
             fi
           done < "$scratch/routes"
           test "${#checks[@]}" -eq 12
