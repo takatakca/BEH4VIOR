@@ -17,7 +17,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .choice:focus-visible{outline:3px solid #1749c8;outline-offset:3px}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 .actions button{border:1px solid #1e3d8b;background:#fff;color:#193471;border-radius:9px;padding:10px 14px;font-weight:700}
-.actions #print{background:#1e3d8b;color:white}.lang{margin-left:12px;border:1px solid #1e3d8b;background:#fff;color:#193471;border-radius:999px;padding:4px 8px;font:700 .9rem inherit}.hint{margin:0;color:#485672;font-size:.9rem}
+.actions #print{background:#1e3d8b;color:white}.legal{max-width:850px;margin:18px auto;text-align:center;font-size:.9rem}@media print{.legal{display:none}}.lang{margin-left:12px;border:1px solid #1e3d8b;background:#fff;color:#193471;border-radius:999px;padding:4px 8px;font:700 .9rem inherit}.hint{margin:0;color:#485672;font-size:.9rem}
 .preview-wrap{overflow-x:auto;padding:18px 8px 30px;background:#e6e8ef}
 .paper{width:7.9in;min-height:10.4in;margin:0 auto;background:#fff;box-shadow:0 8px 24px #26324626;color:#000;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:5.2in 5.2in}
 .panel{padding:.18in;min-width:0;overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -66,5 +66,5 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <div class="panel"><h2 class="bubble" data-i18n="fold.legendH">Scoring legend</h2><div class="legend" id="legend"></div><div class="previous"><strong data-i18n="fold.previousH">Previous day</strong><br><span id="print-previous">Not scored</span></div><p class="mini-title" data-i18n="fold.traceH">I can trace my name:</p><div class="trace"><svg viewBox="0 0 340 80" aria-label="Dotted name tracing practice" data-i18n-label="fold.traceLabel"><line x1="8" x2="332" y1="13" y2="13"/><line class="mid" x1="8" x2="332" y1="39" y2="39"/><line x1="8" x2="332" y1="67" y2="67"/><g id="print-trace" aria-hidden="true"></g></svg></div></div>
 <div class="panel"><h2 class="bubble" id="challenge-title">My daily challenges</h2><div class="print-goals" id="print-goals"></div><div class="print-score"><span data-i18n="fold.score">My score:</span> <span id="print-score">— / 100</span></div><p class="print-footer" data-i18n="fold.footer">Every better choice helps me learn and grow!</p></div>
 </section></div>
-<script src="/i18n.js"></script><script src="/foldable-core.js"></script><script src="/tracing-core.js"></script><script src="/foldable.js"></script>
+<footer class="legal"><a href="/confidentialite">Confidentialité · Privacy</a></footer><script src="/i18n.js"></script><script src="/foldable-core.js"></script><script src="/tracing-core.js"></script><script src="/foldable.js"></script>
 </body></html>
