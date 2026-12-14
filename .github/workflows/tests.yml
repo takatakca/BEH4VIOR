@@ -294,3 +294,6 @@ jobs:
           set -euo pipefail
           docker build --tag beh4vior-candidate-ci:local .
           echo 'CANDIDATE DOCKER BUILD PASS'
+      - name: Exercise combined production image with synthetic HTTPS identity and isolated database
+        shell: bash
+        run: bash scripts/candidate-image-qa.sh
