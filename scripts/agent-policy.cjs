@@ -70,6 +70,13 @@ function validApproval(request, authority, purpose) {
   if (approval.actorRole !== 'PARENT') return false;
   if (approval.workspaceId !== principal.workspaceId) return false;
   if (approval.action !== request.action || approval.purpose !== purpose) return false;
+  if (purpose === 'TRACKER') {
+    if (!authority.consent || approval.consentVersion !== authority.consent.version) return false;
+    if (approval.contextType !== request.contextType || approval.supportId !== request.supportId) return false;
+  }
+  if (purpose === 'DATA_RIGHTS') {
+    if (request.deletionScope !== 'ALL_MY_DATA' || approval.deletionScope !== request.deletionScope) return false;
+  }
   if (typeof request.idempotencyKey !== 'string' ||
       request.idempotencyKey.length < 12 ||
       request.idempotencyKey.length > 128 ||
