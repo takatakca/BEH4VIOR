@@ -377,3 +377,26 @@ test('deletion scope is explicit and cannot be switched after approval', () => {
     }), a), 'PENDING_APPROVAL', 'CONFIRM_DELETION');
   }
 });
+
+test('candidate policy is absent from production Docker and shipped code imports', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const { SHIPPED } = require('../lib/build-id');
+  assert.deepEqual(SHIPPED, ['server.js', 'lib', 'app']);
+  const docker = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
+  assert.doesNotMatch(docker, /COPY\s+scripts(?:\/|\s)/i);
+  const walk = rel => {
+    const absolute = path.join(root, rel);
+    if (fs.statSync(absolute).isDirectory()) {
+      return fs.readdirSync(absolute).flatMap(name => walk(path.join(rel, name)));
+    }
+    return [rel];
+  };
+  for (const rel of SHIPPED.flatMap(walk)) {
+    const body = fs.readFileSync(path.join(root, rel));
+    if (/\.(js|cjs|html)$/.test(rel)) {
+      assert.equal(body.toString('utf8').includes('agent-policy.cjs'), false, rel);
+    }
+  }
+});
