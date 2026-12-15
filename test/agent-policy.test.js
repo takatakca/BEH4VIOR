@@ -39,6 +39,13 @@ const expectDecision = (actual, status, reason) => {
   assert.equal(actual.policyVersion, POLICY_VERSION);
 };
 
+test('callers cannot weaken prohibited-action policy via exported collections', () => {
+  assert.ok(Array.isArray(BLOCKED_ACTIONS));
+  assert.ok(Object.isFrozen(BLOCKED_ACTIONS));
+  assert.throws(() => BLOCKED_ACTIONS.push('ALLOW_DIAGNOSIS'), TypeError);
+  expectDecision(evaluate(request('DIAGNOSE'), authority()), 'BLOCKED', 'PROHIBITED_ACTION');
+});
+
 test('candidate status, support catalogue and output are immutable', () => {
   assert.match(POLICY_VERSION, /^candidate-/);
   assert.equal(Object.keys(SUPPORTS).length, 6);
