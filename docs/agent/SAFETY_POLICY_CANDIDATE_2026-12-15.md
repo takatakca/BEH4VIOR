@@ -14,7 +14,7 @@ The existing Dockerfile copies only server.js, lib/ and app/. \`lib/build-id.js\
 | Workspace | BEH4VIOR session | Exact workspace match | Server must verify tenant ownership |
 | Pilot | Deployment allowlist | Must be explicitly allowed | Server only |
 | Consent | Versioned stored consent | Tracker processing denied without active, verified consent | PR #27 needs owner approval; no inference from sign-in |
-| Human approval | Server-side approval store | Bound to actor, workspace, action, purpose, idempotency key, expiry | Verified by server, not a client flag |
+| Human approval | Server-side approval store | Bound to actor, workspace, action, purpose, idempotency key, expiry, requested support/context, consent version or deletion scope | Verified by server, not a client flag |
 | Time | Server clock | Approval valid for at most 15 further minutes | Never take client-supplied time |
 | Child choice | Explicit declined flag | Optional child-facing actions suppressed | Human-controlled interface |
 | Safeguarding | Validated safety category | Human handoff or emergency outcome | Designated human must actually handle case |
@@ -40,7 +40,7 @@ The existing Dockerfile copies only server.js, lib/ and app/. \`lib/build-id.js\
 |---|---|
 | PAUSE_AGENT, WITHDRAW_CONSENT | Accessible after identity and workspace verification, even with withdrawn consent |
 | EXPORT_DATA | Available after withdrawal unless guardian authority disputed |
-| DELETE_DATA | Requires verified, short-lived action-bound human approval |
+| DELETE_DATA | Requires verified, short-lived action-bound approval for the explicit ALL_MY_DATA scope |
 | VIEW_PLAN, SUMMARIZE_OBSERVATIONS | Consent and parent workspace required; descriptive only |
 | RECORD_OBSERVATION | Only parent-origin or parent-entered paper sheet provenance; missing opportunity cannot have a score |
 | SHOW_ACTIVITY | Learning available regardless of historical score |
@@ -106,3 +106,7 @@ No free-text prompt is interpreted. Unknown contexts, sources and evidence state
 No merge or deployment is approved by this document. Maintain all existing PRs #24/#27/#32/#35/#36 independently. Existing release issue #37 remains NO-GO. Real-child-data processing remains prohibited until the privacy, consent, hosting, backups, actual SSO and owner-approved release gates are closed.
 
 **Next:** run candidate CI, inspect the actual test count and exact head SHA, then prepare a separate proposal for server-backed immutable approval and audit contracts. Do not wire agent policy into production ahead of signed privacy approvals.
+
+## Approval replay and payload-substitution caveat
+
+An approval must bind the exact context and support, or the exact deletion scope. Consent-version changes invalidate tracker approvals. These are checked by the candidate policy, but persistent idempotency-key consumption, replay storage, transaction boundaries and immutable server-generated plan digests are **not implemented**. A real executor must implement them before any live use.
