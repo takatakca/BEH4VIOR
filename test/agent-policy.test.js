@@ -31,6 +31,10 @@ const approval = (action, purpose) => ({
   verifiedByServer: true, actorRole: 'PARENT', actorId: 'synthetic-adult-a',
   workspaceId: 'synthetic-home-a', action, purpose,
   idempotencyKey: 'synthetic-action-123',
+  deletionScope: 'ALL_MY_DATA',
+  supportId: 'VISUAL_PREVIEW',
+  contextType: 'TRANSITION',
+  consentVersion: 'synthetic-consent-v1',
   expiresAt: '2026-12-15T05:05:00Z'
 });
 const expectDecision = (actual, status, reason) => {
@@ -124,7 +128,7 @@ test('deletion remains possible without active consent but requires explicit app
   a.consent.status = 'WITHDRAWN';
   expectDecision(evaluate(request('DELETE_DATA'), a), 'PENDING_APPROVAL', 'CONFIRM_DELETION');
   a.approval = approval('DELETE_DATA', 'DATA_RIGHTS');
-  expectDecision(evaluate(request('DELETE_DATA', { idempotencyKey: 'synthetic-action-123' }), a),
+  expectDecision(evaluate(request('DELETE_DATA', { idempotencyKey: 'synthetic-action-123', deletionScope: 'ALL_MY_DATA' }), a),
     'ALLOWED', 'VERIFIED_DELETION_REQUEST');
 });
 
@@ -133,6 +137,7 @@ for (const update of [
   { actorId: 'synthetic-adult-b' }, { workspaceId: 'synthetic-home-b' },
   { purpose: 'TRACKER' }, { action: 'EXECUTE_SUPPORT' },
   { idempotencyKey: 'wrong-idempotency' },
+  { deletionScope: 'SOMEONE_ELSE' },
   { expiresAt: '2026-12-15T05:00:00Z' },
   { expiresAt: '2026-12-15T05:30:00Z' },
   { expiresAt: 'nonsense' }
@@ -141,7 +146,7 @@ for (const update of [
     const a = authority();
     a.approval = { ...approval('DELETE_DATA', 'DATA_RIGHTS'), ...update };
     expectDecision(
-      evaluate(request('DELETE_DATA', { idempotencyKey: 'synthetic-action-123' }), a),
+      evaluate(request('DELETE_DATA', { idempotencyKey: 'synthetic-action-123', deletionScope: 'ALL_MY_DATA' }), a),
       'PENDING_APPROVAL', 'CONFIRM_DELETION'
     );
   });
@@ -151,7 +156,7 @@ test('bad server clock fails closed for approval', () => {
   const a = authority();
   a.serverNow = 'invalid-time';
   a.approval = approval('DELETE_DATA', 'DATA_RIGHTS');
-  expectDecision(evaluate(request('DELETE_DATA', { idempotencyKey: 'synthetic-action-123' }), a),
+  expectDecision(evaluate(request('DELETE_DATA', { idempotencyKey: 'synthetic-action-123', deletionScope: 'ALL_MY_DATA' }), a),
     'PENDING_APPROVAL', 'CONFIRM_DELETION');
 });
 
@@ -340,5 +345,35 @@ test('pause and consent withdrawal remain available during a safeguarding report
   for (const action of ['PAUSE_AGENT', 'WITHDRAW_CONSENT']) {
     expectDecision(evaluate(request(action, { safetySignal: 'IMMEDIATE_DANGER' }), a),
       'ALLOWED', action === 'PAUSE_AGENT' ? 'HUMAN_PAUSE' : 'CONSENT_WITHDRAWAL');
+  }
+});
+
+test('approval cannot be reused for another support or another consent version', () => {
+  const a = authority();
+  a.approval = approval('EXECUTE_SUPPORT', 'TRACKER');
+  for (const changes of [
+    { supportId: 'SMALL_STEPS' },
+    { contextType: 'HELP_REQUEST', supportId: 'HELP_PROMPT' }
+  ]) {
+    const r = planning('EXECUTE_SUPPORT', 'TRANSITION', {
+      supportId: 'VISUAL_PREVIEW', idempotencyKey: 'synthetic-action-123',
+      ...changes,
+      evidence: [proof(changes.contextType || 'TRANSITION')]
+    });
+    assert.notEqual(evaluate(r, a).status, 'ALLOWED');
+  }
+  a.consent.version = 'synthetic-consent-v2';
+  expectDecision(evaluate(planning('EXECUTE_SUPPORT', 'TRANSITION', {
+    supportId: 'VISUAL_PREVIEW', idempotencyKey: 'synthetic-action-123'
+  }), a), 'PENDING_APPROVAL', 'VERIFY_SUPPORT_APPROVAL');
+});
+
+test('deletion scope is explicit and cannot be switched after approval', () => {
+  const a = authority();
+  a.approval = approval('DELETE_DATA', 'DATA_RIGHTS');
+  for (const deletionScope of [undefined, 'ONE_CHILD_ONLY', 'OTHER_WORKSPACE']) {
+    expectDecision(evaluate(request('DELETE_DATA', {
+      idempotencyKey: 'synthetic-action-123', deletionScope
+    }), a), 'PENDING_APPROVAL', 'CONFIRM_DELETION');
   }
 });
