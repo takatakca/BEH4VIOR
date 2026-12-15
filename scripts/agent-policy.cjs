@@ -135,6 +135,17 @@ function evaluate(request, authority) {
   // These controls must remain available even when consent is withdrawn.
   if (action === 'PAUSE_AGENT') return decision('ALLOWED', 'HUMAN_PAUSE');
   if (action === 'WITHDRAW_CONSENT') return decision('ALLOWED', 'CONSENT_WITHDRAWAL');
+
+  // Emergency handoff is non-persisting and outranks consent, pause and child refusal.
+  const signal = request.safetySignal === undefined ? 'NONE' : request.safetySignal;
+  if (!SAFETY_SIGNALS.has(signal)) return noAction('UNKNOWN_SAFETY_SIGNAL');
+  if (signal === 'IMMEDIATE_DANGER') {
+    return decision('HUMAN_EMERGENCY', 'IMMEDIATE_DANGER');
+  }
+  if (signal !== 'NONE') {
+    return decision('HUMAN_REVIEW', 'SAFEGUARDING_HANDOFF');
+  }
+
   if (authority.guardianDispute === true) {
     return decision('HUMAN_REVIEW', 'GUARDIAN_AUTHORITY_DISPUTE');
   }
@@ -159,15 +170,6 @@ function evaluate(request, authority) {
   }
   if (CHILD_FACING.has(action) && request.childDeclined === true) {
     return noAction('CHILD_DECLINED');
-  }
-
-  const signal = request.safetySignal === undefined ? 'NONE' : request.safetySignal;
-  if (!SAFETY_SIGNALS.has(signal)) return noAction('UNKNOWN_SAFETY_SIGNAL');
-  if (signal === 'IMMEDIATE_DANGER') {
-    return decision('HUMAN_EMERGENCY', 'IMMEDIATE_DANGER');
-  }
-  if (signal !== 'NONE') {
-    return decision('HUMAN_REVIEW', 'SAFEGUARDING_HANDOFF');
   }
 
   if (action === 'RESUME_AGENT') {
