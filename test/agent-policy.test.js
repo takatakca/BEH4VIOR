@@ -309,3 +309,29 @@ test('policy leaves immutable caller data untouched', () => {
   evaluate(r, a);
   assert.equal(JSON.stringify({ r, a }), before);
 });
+
+test('urgent safeguarding beats pause and optional refusal, without persisting data', () => {
+  const a = authority();
+  a.agentPaused = true;
+  a.consent.status = 'WITHDRAWN';
+  const r = planning('PROPOSE_SUPPORT', 'TRANSITION', {
+    childDeclined: true, safetySignal: 'IMMEDIATE_DANGER'
+  });
+  expectDecision(evaluate(r, a), 'HUMAN_EMERGENCY', 'IMMEDIATE_DANGER');
+});
+
+test('ordinary safeguarding disclosure still prompts human handoff without consent', () => {
+  const a = authority();
+  a.consent.status = 'WITHDRAWN';
+  expectDecision(evaluate(planning('PROPOSE_GOAL', 'CHOICE', {
+    safetySignal: 'HARM_DISCLOSURE'
+  }), a), 'HUMAN_REVIEW', 'SAFEGUARDING_HANDOFF');
+});
+
+test('pause and consent withdrawal remain available during a safeguarding report', () => {
+  const a = authority();
+  for (const action of ['PAUSE_AGENT', 'WITHDRAW_CONSENT']) {
+    expectDecision(evaluate(request(action, { safetySignal: 'IMMEDIATE_DANGER' }), a),
+      'ALLOWED', action === 'PAUSE_AGENT' ? 'HUMAN_PAUSE' : 'CONSENT_WITHDRAWAL');
+  }
+});
