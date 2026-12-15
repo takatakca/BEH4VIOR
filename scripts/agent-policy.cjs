@@ -216,7 +216,8 @@ function evaluate(request, authority) {
 module.exports = Object.freeze({
   POLICY_VERSION,
   SUPPORTS,
-  BLOCKED_ACTIONS,
-  ALLOWED_ACTIONS,
+  // Public snapshots, not mutable references to the internal enforcement sets.
+  BLOCKED_ACTIONS: Object.freeze([...BLOCKED_ACTIONS]),
+  ALLOWED_ACTIONS: Object.freeze([...ALLOWED_ACTIONS]),
   evaluate
 });
