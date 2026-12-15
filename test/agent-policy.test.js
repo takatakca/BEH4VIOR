@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   POLICY_VERSION, SUPPORTS, BLOCKED_ACTIONS, evaluate
-} = require('../lib/agent/policy');
+} = require('../scripts/agent-policy.cjs');
 
 const authority = () => ({
   principal: {
