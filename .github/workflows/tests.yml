@@ -99,3 +99,203 @@ jobs:
           ln -s "$PWD/node_modules" /tmp/b4-new/node_modules
           node scripts/upgrade-rehearsal.cjs /tmp/b4-old /tmp/b4-new
 
+  # Exercise the actual image and a restore on disposable CI infrastructure.
+  # No registry push, public port, production database or external identity call.
+  container-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build production Dockerfile locally
+        run: docker build --tag beh4vior-ci:${GITHUB_SHA} .
+      - name: Smoke image and restore synthetic records on isolated Docker network
+        shell: bash
+        run: |
+          set -euo pipefail
+          net="b4-smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          db="$net-db"
+          app="$net-app"
+          cleanup() {
+            docker rm -fv "$app" "$db" >/dev/null 2>&1 || true
+            docker network rm "$net" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker pull postgres:16
+          docker network create --internal "$net" >/dev/null
+          docker run -d --name "$db" --network "$net" --network-alias db \
+            -e POSTGRES_USER=b4 -e POSTGRES_PASSWORD=ci-fixture-only \
+            -e POSTGRES_DB=beh4vior_ci postgres:16 >/dev/null
+          for attempt in {1..30}; do
+            if docker exec "$db" pg_isready -h 127.0.0.1 -U b4 -d beh4vior_ci >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          docker exec "$db" pg_isready -h 127.0.0.1 -U b4 -d beh4vior_ci >/dev/null
+          docker run -d --name "$app" --network "$net" \
+            -e DATABASE_URL=postgres://b4:ci-fixture-only@db:5432/beh4vior_ci \
+            -e BEH4VIOR_PUBLIC_ORIGIN=https://beh4vior.example.invalid \
+            -e TAKATAK_BEH4VIOR_LAUNCH_URL=https://v1.example.invalid/launch \
+            -e TAKATAK_BEH4VIOR_EXCHANGE_URL=https://v1.example.invalid/exchange \
+            -e TAKATAK_BEH4VIOR_SERVICE_TOKEN=synthetic-ci-placeholder-not-real \
+            -e BEH4VIOR_SESSION_SECRET=synthetic-ci-placeholder-not-a-real-secret \
+            -e BEH4VIOR_PILOT_MASTER_IDS=ci-adult-a,ci-adult-b \
+            "beh4vior-ci:${GITHUB_SHA}" >/dev/null
+          for attempt in {1..45}; do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' "$app")" = healthy ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' "$app")" = healthy
+          expected="$(node lib/build-id.js)"
+          docker exec -i "$app" node - "$expected" <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const expected = process.argv[2];
+          const get = route => fetch('http://127.0.0.1:3000' + route, { redirect: 'manual', signal: AbortSignal.timeout(5000) });
+          (async () => {
+            assert.ok(process.getuid() !== 0, 'Image must run unprivileged');
+            const response = await get('/healthz');
+            assert.equal(response.status, 200);
+            const h = await response.json();
+            assert.equal(h.ok, true);
+            assert.equal(h.mode, 'app');
+            assert.equal(h.signIn, 'takatak-v1');
+            assert.equal(h.storage, 'postgres');
+            assert.equal(h.build, expected);
+            console.log('IMAGE HEALTH PASS, build=' + h.build);
+            const routes = [
+              ['/', 'index.html', 'text/html'],
+              ['/index.html', 'index.html', 'text/html'],
+              ['/foldable', 'foldable.html', 'text/html'],
+              ['/foldable.html', 'foldable.html', 'text/html'],
+              ['/app.js', 'app.js', 'text/javascript'],
+              ['/i18n.js', 'i18n.js', 'text/javascript'],
+              ['/foldable.js', 'foldable.js', 'text/javascript'],
+              ['/foldable-core.js', 'foldable-core.js', 'text/javascript'],
+              ['/tracing-core.js', 'tracing-core.js', 'text/javascript'],
+              ['/storage.js', 'storage-server.js', 'text/javascript'],
+              ['/fonts/fredoka.woff2', 'fonts/fredoka.woff2', 'font/woff2'],
+              ['/fonts/nunito.woff2', 'fonts/nunito.woff2', 'font/woff2']
+            ];
+            for (const [route, file, type] of routes) {
+              const r = await get(route);
+              assert.equal(r.status, 200, route);
+              assert.equal(r.headers.get('content-type').split(';')[0], type, route);
+              assert.ok(Buffer.from(await r.arrayBuffer()).equals(fs.readFileSync('/srv/app/' + file)), route + ' bytes differ');
+            }
+            console.log('IMAGE STATIC ROUTES PASS: ' + routes.length + '/' + routes.length);
+            const auth = await get('/auth/start');
+            assert.equal(auth.status, 303);
+            const to = new URL(auth.headers.get('location'));
+            assert.equal(to.origin + to.pathname, 'https://v1.example.invalid/launch');
+            assert.match(to.searchParams.get('state'), /^[A-Za-z0-9_-]{43}$/);
+            assert.match(auth.headers.get('set-cookie'), /; Secure/);
+            assert.equal((await get('/api/state')).status, 401);
+            console.log('IMAGE ANONYMOUS AUTH GUARD PASS (no redirect followed)');
+          })().catch(err => { console.error(err.message); process.exitCode = 1; });
+          NODE
+          # Both databases are newly created, disposable CI databases, never production.
+          docker exec -i "$db" psql -X -q -v ON_ERROR_STOP=1 -U b4 -d beh4vior_ci <<'SQL'
+          INSERT INTO beh4vior_docs (identity_id, kind, doc_key, data) VALUES
+            ('ci-adult-a', 'day', '2026-01-01', '{"fixture":"A"}'),
+            ('ci-adult-b', 'day', '2026-01-01', '{"fixture":"B"}');
+          SQL
+          docker exec "$db" createdb -U b4 beh4vior_restore
+          docker exec "$db" pg_dump --no-owner --no-privileges -U b4 beh4vior_ci | \
+            docker exec -i "$db" psql -X -q -v ON_ERROR_STOP=1 -U b4 -d beh4vior_restore
+          query="SELECT identity_id, kind, doc_key, data, updated_at FROM beh4vior_docs ORDER BY identity_id, kind, doc_key"
+          original="$(docker exec "$db" psql -X -At -v ON_ERROR_STOP=1 -U b4 -d beh4vior_ci -c "$query")"
+          restored="$(docker exec "$db" psql -X -At -v ON_ERROR_STOP=1 -U b4 -d beh4vior_restore -c "$query")"
+          test "$(printf '%s\n' "$restored" | wc -l)" -eq 2
+          test "$original" = "$restored"
+          echo 'DISPOSABLE BACKUP AND RESTORE PASS: 2/2 synthetic records'
+
+  # One-off, pinned integration rehearsal on draft #36. No remote refs are written.
+  # The privacy/consent PRs are tested only, not approved or published.
+  candidate-stack:
+    if: github.event_name == 'pull_request' && github.event.pull_request.number == 36
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: b4
+          POSTGRES_PASSWORD: throwaway-ci-only
+          POSTGRES_DB: beh4vior_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U b4 -d beh4vior_ci" --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble pinned candidate trees without pushing or merging any remote branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(git rev-parse HEAD)"
+          current="$base"
+          # Latest verified PR heads at 2026-12-14 06:46 EST; #27 contains #24.
+          # Retain both parents at each stage so the actual ancestry is preserved.
+          refs=(
+            '32:fe318ccb27b12260fdf23dc7cffec44de01df9ed'
+            '24:f044352f531b5b70645d2a019e3385de23c0831a'
+            '27:eeac42f0c3f633a1869faf779178f431ce82bd1c'
+            '35:4219ac514bd4aa04fdf1cf6ba4d754163d3c5966'
+          )
+          for entry in "${refs[@]}"; do
+            number="${entry%%:*}"
+            sha="${entry#*:}"
+            git cat-file -e "$sha^{commit}" || git fetch --no-tags origin "$sha"
+            tree="$(git merge-tree --write-tree "$current" "$sha")"
+            git cat-file -e "$tree^{tree}"
+            current="$(git -c user.name='CI rehearsal' -c user.email='ci@example.invalid' commit-tree "$tree" -p "$current" -p "$sha" -m "Disposable candidate PR $number")"
+            echo "CANDIDATE PR #$number $sha TREE $tree PASS"
+          done
+          git checkout --detach "$current"
+          echo "CANDIDATE TREE $(git rev-parse HEAD^{tree})"
+          fingerprint="$(node lib/build-id.js)"
+          echo "CANDIDATE BUILD $fingerprint"
+          # The four feature heads were previously rehearsed together. PR #36
+          # only changes CI and tests, so the shipped fingerprint must match.
+          test "$fingerprint" = de9b8a507c94
+      - run: npm ci
+      - name: Run all candidate unit and server tests (synthetic data only)
+        run: npm test
+      - name: Run candidate server tests against disposable PostgreSQL
+        env:
+          BEH4VIOR_TEST_DATABASE_URL: postgres://b4:throwaway-ci-only@127.0.0.1:5432/beh4vior_ci
+        run: node --test test/server.test.js
+      - name: Rehearse candidate upgrade and build offline output
+        shell: bash
+        env:
+          BEH4VIOR_TEST_DATABASE_URL: postgres://b4:throwaway-ci-only@127.0.0.1:5432/beh4vior_ci
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/candidate-old /tmp/candidate-new
+          git archive 6cf3919 server.js lib app | tar -x -C /tmp/candidate-old
+          git archive HEAD server.js lib app | tar -x -C /tmp/candidate-new
+          ln -s "$PWD/node_modules" /tmp/candidate-old/node_modules
+          ln -s "$PWD/node_modules" /tmp/candidate-new/node_modules
+          node scripts/upgrade-rehearsal.cjs /tmp/candidate-old /tmp/candidate-new
+          npm run build:offline
+          test -s dist/BEH4VIOR-Fourfold-Offline.html
+          echo 'CANDIDATE OFFLINE BUILD PASS'
+      - name: Build combined candidate Dockerfile locally (no registry publication)
+        run: |
+          set -euo pipefail
+          docker build --tag beh4vior-candidate-ci:local .
+          echo 'CANDIDATE DOCKER BUILD PASS'
+      - name: Exercise combined production image with synthetic HTTPS identity and isolated database
+        shell: bash
+        run: bash scripts/candidate-image-qa.sh
+      - name: Report privacy and production release blockers (fail-closed)
+        run: node scripts/privacy-readiness.cjs
