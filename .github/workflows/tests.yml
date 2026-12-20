@@ -17,6 +17,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Real Chrome keyboard and mobile-viewport interaction QA (invented data only)
+        run: node test/browser-keyboard-qa.cjs
       - run: node --check app/foldable.js
       - run: node --check app/foldable-core.js
       - run: node --check app/tracing-core.js
