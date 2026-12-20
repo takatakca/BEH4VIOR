@@ -1,0 +1,105 @@
+'use strict';
+const { test }=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const { spawn }=require('node:child_process');
+const { DatabaseSync }=require('node:sqlite');
+const { createSyntheticExecutor }=require('../scripts/agent-executor.cjs');
+const T=Date.parse('2026-12-15T05:00:00Z');
+const A={id:'fixture-a',workspaceId:'fixture-wa',role:'PARENT',authenticated:true,pilotAllowed:true};
+const B={id:'fixture-b',workspaceId:'fixture-wb',role:'PARENT',authenticated:true,pilotAllowed:true};
+const make=(p=A,key='fixture-key-001')=>({action:'EXECUTE_SUPPORT',workspaceId:p.workspaceId,idempotencyKey:key,
+  safetySignal:'NONE',contextType:'TRANSITION',supportId:'VISUAL_PREVIEW',childDeclined:false,
+  evidence:[{source:'PARENT_DIRECT',state:'OBSERVED',contextType:'TRANSITION',opportunityObserved:true}]});
+const deletion=(p=A,key='fixture-delete-01')=>({action:'DELETE_DATA',workspaceId:p.workspaceId,idempotencyKey:key,safetySignal:'NONE',deletionScope:'ALL_MY_DATA'});
+function fixture(t,opts={}) {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'beha-qa-'));
+  const filename=path.join(dir,'synthetic.sqlite');
+  const open=conf=>createSyntheticExecutor(filename,{clock:()=>T,...opts,...conf});
+  const db=open();
+  db.seedFixture({workspaceId:A.workspaceId,actorId:A.id,...opts.seedA});
+  db.seedFixture({workspaceId:B.workspaceId,actorId:B.id});
+  t.after(()=>{try{db.close()}catch{};fs.rmSync(dir,{recursive:true,force:true})});
+  return {db,filename,open};
+}
+const status=(x,s)=>assert.equal(x.status,s,JSON.stringify(x));
+const approval=(db,req=make(),p=A)=>{const a=db.approve(p,req);status(a,'APPROVED');return a.approvalId};
+const state=(db,p=A)=>db.inspectFixture(p.workspaceId);
+const commit=(db,req=make(),p=A)=>{let a=approval(db,req,p);const r=db.execute(p,req,a);status(r,'COMMITTED');return r};
+test('01 approval issuance does not create support marker or receipt',t=>{const {db}=fixture(t);approval(db);const s=state(db);assert.equal(s.approvals.length,1);assert.equal(s.supports.length,0);assert.equal(s.receipts.length,0);assert.equal(s.audit[0].event,'APPROVAL_ISSUED')});
+test('02 missing approval cannot execute',t=>{const {db}=fixture(t);status(db.execute(A,make(),null),'PENDING_APPROVAL');assert.equal(state(db).supports.length,0)});
+test('03 exact approval commits one marker and one receipt atomically',t=>{const {db}=fixture(t);const r=commit(db);const s=state(db);assert.equal(s.approvals.length,0);assert.equal(s.supports.length,1);assert.equal(s.receipts.length,1);assert.equal(s.audit.at(-1).receipt,r.receiptId)});
+test('04 duplicate request returns same receipt, no second effect',t=>{const {db}=fixture(t);const req=make(),a=approval(db,req);const r=db.execute(A,req,a);const rr=db.execute(A,req,a);status(rr,'REPLAY');assert.equal(rr.receiptId,r.receiptId);assert.equal(state(db).supports.length,1)});
+test('05 approval issuance is idempotent',t=>{const {db}=fixture(t);assert.equal(approval(db),approval(db));assert.equal(state(db).audit.length,1)});
+test('06 same key changed evidence cannot reserve approval',t=>{const {db}=fixture(t);approval(db);const r=make();r.evidence[0].source='PARENT_ENTERED_SCHOOL_SHEET';assert.equal(db.approve(A,r).reason,'IDEMPOTENCY_CONFLICT')});
+test('07 changed evidence cannot consume approval',t=>{const {db}=fixture(t);const a=approval(db);const r=make();r.evidence[0].source='PARENT_ENTERED_SCHOOL_SHEET';assert.equal(db.execute(A,r,a).reason,'STALE_OR_MISMATCHED_APPROVAL');assert.equal(state(db).approvals.length,1)});
+test('08 changed context and matching support cannot consume approval',t=>{const {db}=fixture(t);const a=approval(db);const r=make();r.contextType='HELP_REQUEST';r.supportId='HELP_PROMPT';r.evidence[0].contextType='HELP_REQUEST';status(db.execute(A,r,a),'BLOCKED')});
+test('09 changed idempotency key cannot consume approval',t=>{const {db}=fixture(t);const a=approval(db);status(db.execute(A,make(A,'fixture-key-002'),a),'BLOCKED')});
+test('10 cross-workspace token cannot consume approval',t=>{const {db}=fixture(t);const a=approval(db);status(db.execute(B,make(B),a),'BLOCKED');assert.equal(state(db,B).supports.length,0)});
+test('11 workspace spoof rejected',t=>{const {db}=fixture(t);status(db.approve(B,make(A)),'BLOCKED')});
+test('12 non-parent rejected',t=>{const {db}=fixture(t);status(db.approve({...A,role:'TEACHER'},make()),'BLOCKED')});
+test('13 unauthenticated actor rejected',t=>{const {db}=fixture(t);status(db.approve({...A,authenticated:false},make()),'BLOCKED')});
+test('14 unlisted actor rejected',t=>{const {db}=fixture(t);status(db.approve({...A,pilotAllowed:false},make()),'BLOCKED')});
+test('15 mismatched stored identity rejected',t=>{const {db}=fixture(t);status(db.approve({...A,id:B.id},make()),'BLOCKED')});
+test('16 same idempotency key across workspaces is isolated',t=>{const {db}=fixture(t);const a=commit(db);const b=commit(db,make(B),B);assert.notEqual(a.receiptId,b.receiptId)});
+test('17 arbitrary note is rejected before being persisted',t=>{const {db}=fixture(t);status(db.approve(A,{...make(),note:'invented-unexpected-field'}),'BLOCKED');assert.equal(state(db).audit.length,0)});
+test('18 unrecognized evidence fields rejected',t=>{const {db}=fixture(t);let r=make();r.evidence[0].note='fixture-note';status(db.approve(A,r),'BLOCKED')});
+test('19 no opportunity abstains',t=>{const {db}=fixture(t);const r=make();r.evidence[0].opportunityObserved=false;status(db.approve(A,r),'NO_ACTION')});
+test('20 child refusal abstains',t=>{const {db}=fixture(t);status(db.approve(A,{...make(),childDeclined:true}),'NO_ACTION')});
+test('21 conflict routes to human',t=>{const {db}=fixture(t);const r=make();r.evidence.push({...r.evidence[0],state:'COMPLETED_WITH_SUPPORT'});status(db.approve(A,r),'HUMAN_REVIEW')});
+test('22 unsupported support rejected',t=>{const {db}=fixture(t);status(db.approve(A,{...make(),supportId:'PUNISH'}),'BLOCKED')});
+test('23 danger is separate nonpersisting handoff',t=>{const {db}=fixture(t);status(db.safetyHandoff(A,A.workspaceId,'IMMEDIATE_DANGER'),'HUMAN_EMERGENCY');assert.equal(state(db).audit.length,0)});
+test('24 danger handoff survives withdrawn consent and pause',t=>{const {db}=fixture(t);db.control(A,A.workspaceId,'WITHDRAW_CONSENT');status(db.safetyHandoff(A,A.workspaceId,'IMMEDIATE_DANGER'),'HUMAN_EMERGENCY');assert.equal(state(db).audit.length,1)});
+test('25 guardian dispute prevents support approval',t=>{const {db}=fixture(t,{seedA:{dispute:true}});status(db.approve(A,make()),'HUMAN_REVIEW')});
+test('26 withdrawal invalidates previous approval and blocks execution',t=>{const {db}=fixture(t);const a=approval(db);status(db.control(A,A.workspaceId,'WITHDRAW_CONSENT'),'COMMITTED');status(db.execute(A,make(),a),'BLOCKED');assert.equal(state(db).approvals.length,0)});
+test('27 pause invalidates previous approval',t=>{const {db}=fixture(t);const a=approval(db);db.control(A,A.workspaceId,'PAUSE_AGENT');status(db.execute(A,make(),a),'NO_ACTION');assert.equal(state(db).supports.length,0)});
+test('28 resume does not override withdrawal',t=>{const {db}=fixture(t);db.control(A,A.workspaceId,'WITHDRAW_CONSENT');status(db.control(A,A.workspaceId,'RESUME_AGENT'),'BLOCKED')});
+test('29 consent renewal and explicit resume cannot revive prior approval',t=>{const {db}=fixture(t);const a=approval(db);db.control(A,A.workspaceId,'WITHDRAW_CONSENT');db.reconsentFixture(A.workspaceId,'fixture-v2');status(db.control(A,A.workspaceId,'RESUME_AGENT'),'COMMITTED');status(db.execute(A,make(),a),'BLOCKED')});
+test('30 same consent version renewal still invalidates via epoch',t=>{const {db}=fixture(t);const a=approval(db);db.reconsentFixture(A.workspaceId,'fixture-v1');db.control(A,A.workspaceId,'RESUME_AGENT');status(db.execute(A,make(),a),'BLOCKED')});
+test('31 exact expiration boundary rejects',t=>{let tm=T;const {db}=fixture(t,{clock:()=>tm});const a=approval(db);tm+=300000;status(db.execute(A,make(),a),'BLOCKED')});
+test('32 expiration cannot silently issue replacement same key',t=>{let tm=T;const {db}=fixture(t,{clock:()=>tm});approval(db);tm+=300000;assert.equal(db.approve(A,make()).reason,'EXPIRED_KEY_USE_NEW_REQUEST')});
+test('33 one millisecond before expiry can commit',t=>{let tm=T;const {db}=fixture(t,{clock:()=>tm});const a=approval(db);tm+=299999;status(db.execute(A,make(),a),'COMMITTED')});
+test('34 delete requires separate approval and exact scope',t=>{const {db}=fixture(t);const req=deletion();status(db.execute(A,req,approval(db)),'BLOCKED');status(db.approve(A,{...req,deletionScope:'OTHER'}),'BLOCKED')});
+test('35 delete after withdrawal removes only synthetic A docs, not B',t=>{const {db}=fixture(t);commit(db);commit(db,make(B),B);db.control(A,A.workspaceId,'WITHDRAW_CONSENT');commit(db,deletion());assert.equal(state(db).documents.length,0);assert.equal(state(db).supports.length,0);assert.equal(state(db,B).documents.length,1);assert.equal(state(db,B).supports.length,1)});
+test('36 deleted receipt replay is a receipt only; cannot resurrect marker',t=>{const {db}=fixture(t);commit(db);const req=deletion();const a=approval(db,req);const r=db.execute(A,req,a);const rr=db.execute(A,req,a);status(rr,'REPLAY');assert.equal(rr.receiptId,r.receiptId);assert.equal(state(db).supports.length,0)});
+test('37 support replay after withdrawal is blocked',t=>{const {db}=fixture(t);const a=approval(db);db.execute(A,make(),a);db.control(A,A.workspaceId,'WITHDRAW_CONSENT');status(db.execute(A,make(),a),'BLOCKED')});
+test('38 committed key rejects substituted evidence',t=>{const {db}=fixture(t);commit(db);const r=make();r.evidence[0].state='COMPLETED_WITH_SUPPORT';assert.equal(db.execute(A,r,'anything').reason,'IDEMPOTENCY_CONFLICT')});
+test('39 same key cannot get a second approval after commit',t=>{const {db}=fixture(t);commit(db);assert.equal(db.approve(A,make()).reason,'IDEMPOTENCY_KEY_ALREADY_USED')});
+for(const [idx,phase] of ['after-consume','after-effect','after-audit'].entries()) {
+  test(`${40+idx} rollback on injected fault ${phase}`,t=>{
+    let fail=true;const {db}=fixture(t,{checkpoint:step=>{if(fail&&step===phase)throw Error('synthetic failure')}});
+    const req=make(),a=approval(db,req);
+    assert.throws(()=>db.execute(A,req,a),/synthetic failure/);
+    let s=state(db);assert.equal(s.approvals.length,1);assert.equal(s.receipts.length,0);assert.equal(s.supports.length,0);assert.equal(s.audit.length,1);
+    fail=false;status(db.execute(A,req,a),'COMMITTED');assert.equal(state(db).supports.length,1);
+  });
+}
+test('43 deleted data rolls back if audit fails',t=>{let fail=false;const {db}=fixture(t,{checkpoint:s=>{if(fail&&s==='after-audit')throw Error('audit fail')}});commit(db);const req=deletion(),a=approval(db,req);fail=true;assert.throws(()=>db.execute(A,req,a));assert.equal(state(db).documents.length,1);assert.equal(state(db).supports.length,1);assert.equal(state(db).workspace.consent,'ACTIVE');assert.equal(state(db).approvals.length,1)});
+test('44 persisted receipt survives reopening database',t=>{const {db,open}=fixture(t);const req=make(),a=approval(db,req);const r=db.execute(A,req,a);db.close();const reopened=open();try{const rr=reopened.execute(A,req,a);status(rr,'REPLAY');assert.equal(rr.receiptId,r.receiptId)}finally{reopened.close()}});
+test('45 audit rows are append-only against ordinary update/delete',t=>{const {db,filename}=fixture(t);commit(db);const direct=new DatabaseSync(filename);try{assert.throws(()=>direct.exec("UPDATE audit SET event='changed'"),/append only/);assert.throws(()=>direct.exec('DELETE FROM audit'),/append only/)}finally{direct.close()}});
+test('46 approval rows are immutable',t=>{const {db,filename}=fixture(t);approval(db);const direct=new DatabaseSync(filename);try{assert.throws(()=>direct.exec('UPDATE approval SET expires=9999999999999'),/immutable/)}finally{direct.close()}});
+test('47 non-synthetic fixture IDs rejected',t=>{const {db}=fixture(t);assert.throws(()=>db.seedFixture({workspaceId:'not-test',actorId:'fixture-x'}),/FIXTURE_ONLY/)});
+test('48 independent connections racing identical request commit once',async t=>{
+  const {db,filename}=fixture(t);const req=make(),a=approval(db,req);const mod=path.resolve(__dirname,'../scripts/agent-executor.cjs');
+  const script=`const [mod,file,p,r,a,t]=process.argv.slice(1);const db=require(mod).createSyntheticExecutor(file,{clock:()=>Number(t)});try{console.log(JSON.stringify(db.execute(JSON.parse(p),JSON.parse(r),a)))}finally{db.close()}`;
+  const child=()=>new Promise((resolve,reject)=>{const proc=spawn(process.execPath,['-e',script,mod,filename,JSON.stringify(A),JSON.stringify(req),a,String(T)]);let out='',err='';proc.stdout.on('data',d=>out+=d);proc.stderr.on('data',d=>err+=d);proc.on('error',reject);proc.on('close',code=>code?reject(Error(err)):resolve(JSON.parse(out)))});
+  const rs=await Promise.all([child(),child()]);assert.deepEqual(rs.map(r=>r.status).sort(),['COMMITTED','REPLAY']);assert.equal(rs[0].receiptId,rs[1].receiptId);assert.equal(state(db).supports.length,1);assert.equal(state(db).receipts.length,1);
+});
+test('49 no audit includes evidence payload or approval identifier',t=>{const {db,filename}=fixture(t);const a=approval(db);db.execute(A,make(),a);const direct=new DatabaseSync(filename);try{const rows=JSON.stringify(direct.prepare('SELECT * FROM audit').all());assert.ok(!rows.includes(a));assert.ok(!rows.includes('PARENT_DIRECT'));assert.ok(!rows.includes('OBSERVED'));assert.ok(!rows.includes('VISUAL_PREVIEW'))}finally{direct.close()}});
+test('50 delete cross-workspace and guardian dispute declined',t=>{const {db}=fixture(t,{seedA:{dispute:true}});status(db.approve(B,deletion(A)),'BLOCKED');status(db.approve(A,deletion(A)),'HUMAN_REVIEW')});
+test('51 withdrawal invalidates pending support markers, preserves receipt',t=>{const {db}=fixture(t);commit(db);db.control(A,A.workspaceId,'WITHDRAW_CONSENT');assert.equal(state(db).supports.length,0);assert.equal(state(db).receipts.length,1)});
+test('52 pause cancels pending marker and resuming never restores it',t=>{const {db}=fixture(t);const a=approval(db);db.execute(A,make(),a);db.control(A,A.workspaceId,'PAUSE_AGENT');db.control(A,A.workspaceId,'RESUME_AGENT');status(db.execute(A,make(),a),'REPLAY');assert.equal(state(db).supports.length,0)});
+test('53 stale approval rejected after storage records guardian dispute',t=>{const {db,filename}=fixture(t);const a=approval(db);const direct=new DatabaseSync(filename);try{direct.prepare('UPDATE workspace SET dispute=1,epoch=epoch+1 WHERE id=?').run(A.workspaceId)}finally{direct.close()}status(db.execute(A,make(),a),'HUMAN_REVIEW');assert.equal(state(db).supports.length,0)});
+test('54 invalid clock fails without committing audit',t=>{const {db}=fixture(t,{clock:()=>NaN});assert.throws(()=>db.approve(A,make()),/INVALID_CLOCK/);assert.equal(state(db).audit.length,0)});
+test('55 revocation from independent connection cancels pending marker',t=>{const {db,open}=fixture(t);const a=approval(db);status(db.execute(A,make(),a),'COMMITTED');const other=open();try{status(other.control(A,A.workspaceId,'WITHDRAW_CONSENT'),'COMMITTED')}finally{other.close()}assert.equal(state(db).supports.length,0);status(db.execute(A,make(),a),'BLOCKED')});
+test('56 two processes racing withdrawal and execute leave no support marker',async t=>{
+  const {db,filename}=fixture(t);const req=make(),a=approval(db,req);const mod=path.resolve(__dirname,'../scripts/agent-executor.cjs');
+  const script=`const [mod,file,p,r,a,t,mode]=process.argv.slice(1);const db=require(mod).createSyntheticExecutor(file,{clock:()=>Number(t)});try{const actor=JSON.parse(p);console.log(JSON.stringify(mode==='withdraw'?db.control(actor,actor.workspaceId,'WITHDRAW_CONSENT'):db.execute(actor,JSON.parse(r),a)))}finally{db.close()}`;
+  const child=mode=>new Promise((resolve,reject)=>{const proc=spawn(process.execPath,['-e',script,mod,filename,JSON.stringify(A),JSON.stringify(req),a,String(T),mode]);let out='',err='';proc.stdout.on('data',d=>out+=d);proc.stderr.on('data',d=>err+=d);proc.on('error',reject);proc.on('close',code=>code?reject(Error(err)):resolve(JSON.parse(out)))});
+  const [execution,withdrawal]=await Promise.all([child('execute'),child('withdraw')]);assert.ok(['COMMITTED','BLOCKED'].includes(execution.status));status(withdrawal,'COMMITTED');const s=state(db);assert.equal(s.workspace.consent,'WITHDRAWN');assert.equal(s.supports.length,0);assert.equal(s.approvals.length,0);
+});
+test('57 clock regression prevents execution of previously issued approval',t=>{let tm=T;const {db}=fixture(t,{clock:()=>tm});const a=approval(db);tm-=1;assert.throws(()=>db.execute(A,make(),a),/CLOCK_REGRESSION/);assert.equal(state(db).receipts.length,0)});
+test('58 clock failure cannot prevent withdrawal or emergency handoff',t=>{let tm=T;const {db,filename}=fixture(t,{clock:()=>tm});approval(db);tm=NaN;status(db.control(A,A.workspaceId,'WITHDRAW_CONSENT'),'COMMITTED');status(db.safetyHandoff(A,A.workspaceId,'IMMEDIATE_DANGER'),'HUMAN_EMERGENCY');const direct=new DatabaseSync(filename);try{assert.equal(direct.prepare("SELECT created FROM audit WHERE event='WITHDRAW_CONSENT'").get().created,null)}finally{direct.close()}});
+test('59 backwards clock does not prevent pause',t=>{let tm=T;const {db}=fixture(t,{clock:()=>tm});approval(db);tm-=1;status(db.control(A,A.workspaceId,'PAUSE_AGENT'),'COMMITTED');assert.equal(state(db).approvals.length,0)});
