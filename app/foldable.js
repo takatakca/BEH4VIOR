@@ -20,14 +20,17 @@
   const kinds = ['sad', 'ok', 'happy'];
   let day = today();
   let state = core.newDay(day);
+  let pristine = false;
 
   function load(date) {
     let raw = null;
     try { raw = localStorage.getItem(key(date)); } catch { $('status').textContent = t('fold.noStorage'); }
+    pristine = !raw;
     try { return raw ? core.normalize(JSON.parse(raw), date, I18N.lang) : core.newDay(date, new URLSearchParams(location.search).get('mode') === 'three' ? 'three' : 'four', I18N.lang); }
     catch { return core.newDay(date, 'four', I18N.lang); }
   }
   function save() {
+    pristine = false; // Even a failed write can leave a user's words on screen.
     try { localStorage.setItem(key(day), JSON.stringify(state)); $('status').textContent = t('fold.saved'); }
     catch { $('status').textContent = t('fold.saveFail'); }
   }
@@ -39,13 +42,18 @@
     if (state.mode !== 'three' && index === 0 && kind === 'ok') return;
     state.goals[index].rating = state.goals[index].rating === kind ? null : kind;
     save();
-    drawGoals();
+    // Rating changes do not change the available choices; keep the existing DOM and focus.
+    const buttons = $('goals-editor').children[index].querySelectorAll('button.choice');
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.rating === state.goals[index].rating));
+    }
     drawPreview();
   }
   function makeChoice(index, kind) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'choice';
+    button.dataset.rating = kind;
     const n = core.points({rating: kind}, index, state.mode);
     button.innerHTML = faceSvg(kind) + '<span>' + t('fold.points', {n}) + '</span>';
     button.setAttribute('aria-pressed', state.goals[index].rating === kind ? 'true' : 'false');
@@ -176,8 +184,15 @@
     save(); populate();
   });
   $('day').addEventListener('change', e => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return;
-    day = e.target.value;
+    const next = e.target.value;
+    const dt = new Date(next + 'T12:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(next) || !Number.isFinite(dt.getTime()) ||
+        dt.toISOString().slice(0, 10) !== next) {
+      e.target.value = day;
+      return;
+    }
+    day = next;
+    $('status').textContent = '';
     state = load(day);
     populate();
   });
@@ -186,19 +201,26 @@
     state.previous = e.target.value === '' ? '' : Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
     save(); drawPreview();
   });
+  $('previous').addEventListener('change', e => { e.target.value = state.previous; });
   $('motivation').addEventListener('input', e => { state.motivation = e.target.value.slice(0, 200); save(); drawPreview(); });
   $('print').addEventListener('click', () => window.print());
   $('clear').addEventListener('click', () => {
     if (!window.confirm(t('fold.confirmClear'))) return;
-    try { localStorage.removeItem(key(day)); } catch {}
+    try { localStorage.removeItem(key(day)); }
+    catch { $('status').textContent = t('fold.noStorage'); return; }
     state = core.newDay(day, state.mode, I18N.lang);
+    pristine = true;
     populate();
     $('status').textContent = t('fold.cleared');
   });
   const langBtn = $('lang');
   const syncLangBtn = () => { if (langBtn) langBtn.value = I18N.lang; };
   if (langBtn) langBtn.addEventListener('change', () => I18N.set(langBtn.value));
-  I18N.onChange(() => { syncLangBtn(); populate(); }); // the worksheet's own saved words stay as they are
+  I18N.onChange(() => {
+    if (pristine) state = core.newDay(day, state.mode, I18N.lang);
+    syncLangBtn();
+    populate();
+  });
   syncLangBtn();
   drawLegend();
   state = load(day);

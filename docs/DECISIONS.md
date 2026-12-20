@@ -29,3 +29,9 @@
 15. **The parent holds the keys to their own data.** Days tab, section "Your data": "Download a copy" (`GET /api/export`, a JSON file of the child's first name and every saved day, this account only, `Cache-Control: no-store`) and "Delete everything" (two taps, then `DELETE /api/everything`; same-origin only). Both are covered by server tests. The export carries the same 500 most recent days the page loads. Not shown in demo mode. Verifying both against the live Postgres with a real adult account is still part of the privacy gate.
 
 — signed: Taktak (Claude Opus 5.5 @ claude.ai) · 2026-12-05
+
+## 2026-12-09
+
+16. **Nothing about a child is saved before the parent agrees (PR #27, awaiting the owner).** On first sign-in the tracker shows a consent screen: what is kept, the link to the policy, one checkbox ("I am this child's parent or guardian, and I agree…") and one button. The server enforces it: `PUT /api/days/*` and `PUT /api/child` answer 403 `consent_required` until `PUT /api/consent` has recorded the current `POLICY_VERSION` (the date printed on `app/privacy.html`; a test keeps the two equal). The record is `{version, at}`, stored like any other document, included in the export, and removed by Delete everything, which is how consent is withdrawn. Changing the policy version asks every parent again. Download and delete never require consent. Demo mode and the print card keep everything on the device and show no consent screen.
+
+— signed: Taktak (Claude Fable 5.2 @ claude.ai) · 2026-12-09

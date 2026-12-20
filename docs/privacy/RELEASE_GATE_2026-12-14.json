@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "project": "takatakca/BEH4VIOR",
+  "asOf": "2026-12-14T09:04:40-05:00",
+  "releaseStatus": "NO_GO",
+  "ownerApproval": "NOT_RECORDED",
+  "verifiedEvidence": {
+    "candidateCodeHead": "8c4316b972ad08c3dfaff6eb71df6292d701b044",
+    "exactHeadCiRun": "https://github.com/takatakca/BEH4VIOR/actions/runs/49304164528",
+    "candidateStackJob": "https://github.com/takatakca/BEH4VIOR/actions/runs/49304164528/job/151704045175",
+    "candidateBuild": "de9b8a507c94",
+    "candidateNodeTests": "77/77",
+    "candidatePostgresTests": "16/16",
+    "candidateCiJobs": "4/4 SUCCESS",
+    "candidateRuntime": "PASS",
+    "candidateStaticRoutes": "14/14",
+    "syntheticTlsAuth": "PASS",
+    "syntheticConsentIsolationExportDeleteWithdrawal": "PASS",
+    "privacyReadinessCi": "NO_GO; 11/11 gates missing; 15 EFVP placeholders; EFVP unsigned; 13 unanswered owner questions",
+    "productionProbe": "https://github.com/takatakca/BEH4VIOR/actions/runs/49304164511/job/151704045655",
+    "productionRoot": "HTTP_200; title Five Good Things; 9066 bytes",
+    "productionHealth": "HTTP_200; ok=true; mode=app; signIn=takatak-v1; storage=postgres; build absent",
+    "legacyAssetMatch": "8 routes exactly match six distinct files from commit 6cf3919",
+    "currentMainAssetMatch": "/tracing-core.js exact match",
+    "missingAssets": "/i18n.js HTTP 404; /fonts/fredoka.woff2 HTTP 404; /fonts/nunito.woff2 HTTP 404",
+    "productionBuild": "UNKNOWN; health build absent or invalid",
+    "mainHead": "69e3aacc474f2979912352671d154c29ff05f143",
+    "mainCodeChangesSince04e": "NONE_DOCS_ONLY"
+  },
+  "requiredGates": {
+    "hosting": {
+      "status": "OWNER_INPUT_REQUIRED",
+      "evidence": []
+    },
+    "backupAndRetention": {
+      "status": "OWNER_INPUT_AND_OPERATOR_PROOF_REQUIRED",
+      "evidence": []
+    },
+    "privacyOfficer": {
+      "status": "OWNER_CONFIRMATION_REQUIRED",
+      "evidence": []
+    },
+    "privacyPolicy": {
+      "status": "OWNER_APPROVAL_REQUIRED",
+      "evidence": []
+    },
+    "parentalConsent": {
+      "status": "OWNER_APPROVAL_REQUIRED",
+      "evidence": []
+    },
+    "inactiveAccountRetention": {
+      "status": "OWNER_DECISION_REQUIRED",
+      "evidence": []
+    },
+    "incidentResponse": {
+      "status": "OWNER_INPUT_REQUIRED",
+      "evidence": []
+    },
+    "coolifyRecovery": {
+      "status": "AUTHORIZED_OPERATOR_ACCESS_REQUIRED",
+      "evidence": []
+    },
+    "productionSso": {
+      "status": "REAL_PRODUCTION_TEST_REQUIRED",
+      "evidence": []
+    },
+    "humanAndLegalReview": {
+      "status": "QUALIFIED_REVIEW_REQUIRED",
+      "evidence": []
+    },
+    "twoDeviceAndroidAndPrint": {
+      "status": "PHYSICAL_QA_REQUIRED",
+      "evidence": []
+    }
+  },
+  "rules": [
+    "No real child data before all privacy, consent, hosting and production gates are approved.",
+    "Synthetic CI evidence is not production evidence.",
+    "No merge or deployment is authorized by this gate."
+  ]
+}
