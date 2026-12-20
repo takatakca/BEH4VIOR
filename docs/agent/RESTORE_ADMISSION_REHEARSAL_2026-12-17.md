@@ -1,10 +1,10 @@
 # BEH4VIOR — independent restore admission rehearsal (X15)
 2026-12-17 EST, ÉCRAN 2 successor. **Candidate only. No restore, activation, deploy, merge, real data or production access.**
 Base #39 146aab6e5e19c693225d4391222178042f6b28bf. The 15 Dec 16:36 EST handoff claims PostgreSQL adapter/transaction rehearsal; leave that lane and #27 private consent-concurrency review untouched. This branch adds a separate read-only synthetic recovery oracle to address documentation risk X15. Existing tests and runtime files remain unchanged.
- 
+
 ## Result and boundary
 The synthetic SQLite fixture includes consent/epoch, pending approvals, receipts, support markers, fixture docs, audit, and clock floor. A historic copy can lose subsequent withdrawal, deletion or receipt state. Merely restoring a consistent backup does not prove safe recommencement. The new oracle reads a closed fixture file, checks SQLite integrity, schema, row ownership and receipt relationships, hashes canonical ordered schema and all table rows (including sequence/clock), and compares with a **current, independently verified** checkpoint (generation + checkpoint ID + policy + digests + counts). It never writes to the candidate. Exact state parity with zero pending approvals and markers returns ELIGIBLE_FOR_MANUAL_REVIEW, explicitly activationAuthorized:false. Everything else is blocked.
- 
+
 | Invariant | Rehearsal proof | Production dependency |
 |---|---|---|
 | Backup cannot vouch for itself | Missing, wrong or stale independent checkpoint blocked | Authenticated witness outside DB backup and restoration domain; owner/operator control |
@@ -19,7 +19,7 @@ The synthetic SQLite fixture includes consent/epoch, pending approvals, receipts
 
 ## Tests and evidence
 35 new named checks, 59 existing executor checks run together on Node 24.24.0, 94/94 local PASS, none failed/skipped. Tests use fresh temporary files with invented IDs and do not contact a real service. A fixture-only counterexample confirms why the oracle is needed; this is not an assertion about the currently shipped app, which does not contain #39.
- 
+
 | Tests | Coverage | Result |
 |---|---|---|
 | 01–02 | Matching closed fixture, separate copy | PASS |
@@ -37,6 +37,6 @@ The synthetic SQLite fixture includes consent/epoch, pending approvals, receipts
 4. Revoke outstanding approvals/markers through authorized controlled recovery, prove all affected stores, invalidate old sessions + recovery generation and require newly authenticated adults, current consent and fresh approval. Reconciliation MUST preserve erasure and receipts; no replay of external action.
 5. Freeze candidate / isolate from writes until evidence is checked and independent reviewers agree. Snapshot checked here is only a consistent read at one point; it cannot prevent changes afterward (TOCTOU). PG needs protected immutable/staging identity and the same state at activation. Record exact build and backup/restore evidence, explicit rollback plan and authorization. No production activation by this candidate.
 
-Constraints: full exact parity intentionally rejects legitimate data loss/disaster restore until reconciliation, favoring safety over availability. Hashes are not anonymization; protect witness data/digests as sensitive. Full-table SQLite hashing is bounded and unsuitable for actual production scale. Need PG-compatible snapshot/transaction (consistent snapshot, role restrictions, backup/restore/replay), independently authenticated witness, durable atomic witness/commit protocol, retention resolution and operational sign-off. No production mutation or actual backup verification. An unavailable witness does not disable ordinary emergency information or human support; separate independent human channel is required. 
-   
+Constraints: full exact parity intentionally rejects legitimate data loss/disaster restore until reconciliation, favoring safety over availability. Hashes are not anonymization; protect witness data/digests as sensitive. Full-table SQLite hashing is bounded and unsuitable for actual production scale. Need PG-compatible snapshot/transaction (consistent snapshot, role restrictions, backup/restore/replay), independently authenticated witness, durable atomic witness/commit protocol, retention resolution and operational sign-off. No production mutation or actual backup verification. An unavailable witness does not disable ordinary emergency information or human support; separate independent human channel is required.
+
 LIVE status: external read-only probe 49987360137 on 17 Dec 00:53 EST root/health 200, V1 redirects 303/307, anonymous state 401, expected main 923a7d0e08b0, live build absent, i18n 404. Separate client direct request HTTP 000 timeouts (no origin status). NO-GO #37. Previous 15 Dec 16:36 operator login barrier remains last operator observation; not a fresh authenticated access. #24/#27/EFVP/retention/responsible/real SSO/Android/printed proof gates remain. This is NOT PostgreSQL restore or release certification.
