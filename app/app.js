@@ -123,15 +123,20 @@
       '<button type="button" class="primary" id="consent-yes"' + (checked ? '' : ' disabled') + '>' + t('consent.btn') + '</button></section>' +
       (route() === 'week' ? dataField() : '');
   }
-  let policyVersion = null;
+  let policyVersion = null, consentAt = null, refreshChild = false;
   function syncConsent() {
     const required = !!(db.needsConsent && db.needsConsent());
     const version = db.policyVersion ? db.policyVersion() : null;
-    if (consentOpen === required && policyVersion === version) return false;
+    // A second device can withdraw and renew consent between two refreshes.
+    const at = db.consentAt ? db.consentAt() : null;
+    if (consentOpen === required && policyVersion === version && consentAt === at) return false;
+    consentAt = at;
     policyVersion = version;
     consentOpen = required;
     armed = wipeArmed = dirty = false;
-    if (required) cancelPendingSaves();
+    cancelPendingSaves();
+    child = '';
+    refreshChild = true; // The day snapshot may arrive before the new name.
     const box = document.getElementById('consent-check');
     if (box) box.checked = false;
     return true;
@@ -268,9 +273,11 @@
   let slowShown = false;
   const slow = setTimeout(() => { slowShown = true; say(t('say.slow')); }, 10000);
   db.doc('settings/child').onSnapshot(s => {
+    // A new agreement takes priority over a focused input or delayed reply.
+    syncConsent();
     if (childTimer !== null) return; // An edit is waiting for its timer or the server's reply.
     child = s.exists ? (s.data().name || '') : '';
-    softRender();
+    if (refreshChild) { refreshChild = false; render(); } else softRender();
   }, () => {});
   db.collection('days').onSnapshot(snap => {
     // A change of consent takes priority even when an input still has focus.

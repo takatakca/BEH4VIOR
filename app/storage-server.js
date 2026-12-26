@@ -73,6 +73,7 @@
     },
     // Parental consent: the server saves nothing about a child until the parent has agreed to the current policy.
     needsConsent: function () { return !state.consent; },
+    consentAt: function () { return state.consent && state.consent.at || null; },
     policyVersion: function () { return state.policyVersion; },
     giveConsent: function () {
       var request = ++change, version = state.policyVersion, before = revision;

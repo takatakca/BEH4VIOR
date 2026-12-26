@@ -155,3 +155,62 @@ test('a concurrent successful write cannot suppress a withdrawal in a delayed sn
   await tick();
   checkBlocked(t);
 });
+
+const grant = at => ({ ...accepted, consent: { ...accepted.consent, at } });
+const firstGrant = grant('2026-12-01T00:00:00.000Z');
+const nextGrant = { ...grant('2026-12-01T00:00:01.000Z'), child: { name: 'New fixture' } };
+const input = (t, dataset, value) => t.events.input({ target: { dataset, value } });
+
+test('a renewed agreement under the same policy discards queued child and day edits', async () => {
+  const t = await tracker(firstGrant);
+  t.document.activeElement = { tagName: 'INPUT' };
+  input(t, { child: '' }, 'Old fixture');
+  input(t, { field: 'notes' }, 'Discard me');
+  await t.show(reply(nextGrant));
+  await t.flush();
+  assert.deepEqual(t.writes, []);
+  assert.match(t.main.innerHTML, /New fixture/);
+  assert.doesNotMatch(t.main.innerHTML, /Old fixture/);
+  input(t, { field: 'proud' }, 'Fresh edit');
+  await t.flush();
+  assert.equal(t.bodies.length, 1);
+  assert.equal(t.bodies[0].proud, 'Fresh edit');
+  assert.notEqual(t.bodies[0].notes, 'Discard me');
+});
+
+test('a delayed completion cannot restart a queued save under a newer agreement', async () => {
+  const t = await tracker(firstGrant);
+  const save = Promise.withResolvers();
+  t.respond(save.promise);
+  input(t, { field: 'notes' }, 'First edit');
+  await t.flush();
+  input(t, { field: 'notes' }, 'Do not retry');
+  await t.flush();
+  await t.show(reply(nextGrant));
+  save.resolve(reply({}));
+  await tick();
+  assert.equal(t.writes.length, 1);
+  t.respond(reply({}));
+  input(t, { field: 'proud' }, 'New edit');
+  await t.flush();
+  assert.equal(t.bodies.length, 2);
+  assert.equal(t.bodies[1].proud, 'New edit');
+  assert.notEqual(t.bodies[1].notes, 'Do not retry');
+});
+
+test('refreshing the same agreement preserves pending edits', async () => {
+  const t = await tracker(firstGrant);
+  input(t, { child: '' }, 'Keep me');
+  await t.show(reply(firstGrant));
+  await t.flush();
+  assert.deepEqual(t.bodies, [{ name: 'Keep me' }]);
+});
+
+test('a policy change also invalidates an unsent edit if the timestamp is unchanged', async () => {
+  const t = await tracker(firstGrant);
+  input(t, { child: '' }, 'Old fixture');
+  await t.show(reply({ ...firstGrant, policyVersion: '2026-12-02',
+    consent: { ...firstGrant.consent, version: '2026-12-02' } }));
+  await t.flush();
+  assert.deepEqual(t.writes, []);
+});
